@@ -515,7 +515,6 @@
             },
 
             loop(now) {
-                requestAnimationFrame((t) => this.loop(t));
                 if (document.hidden) {
                     this.lastFrameTime = now;
                     this.nextFrameTime = null;
@@ -552,6 +551,10 @@
             startLoop() {
                 this.renderBlockingOverlays = ['contractsOverlay', 'hangarOverlay', 'settingsOverlay'].map(id => document.getElementById(id)).filter(Boolean);
                 this.lastFrameTime = performance.now();
-                requestAnimationFrame((t) => this.loop(t));
+                const frame = (now) => {
+                    requestAnimationFrame(frame);
+                    this.loop(now);
+                };
+                requestAnimationFrame(frame);
             }
         });

@@ -273,50 +273,6 @@
         }
     }
 
-    const REAR_RIDGE = [
-        [-0.16, 0.47], [-0.035, 0.74], [0.04, 0.49], [0.10, 0.88],
-        [0.18, 0.43], [0.23, 0.57], [0.31, 0.30], [0.37, 0.39], [0.47, 0]
-    ];
-    const FRONT_RIDGE = [
-        [-0.16, 0.38], [-0.035, 0.69], [0.025, 0.33], [0.095, 1],
-        [0.16, 0.38], [0.205, 0.54], [0.26, 0.22], [0.302, 0.29], [0.393, 0]
-    ];
-
-    function makeMountains(width, ridgeHeight, nearer) {
-        const surface = canvas(width + 2 * MARGIN, ridgeHeight + 4);
-        const ctx = surface.getContext('2d');
-        const base = surface.height - 1;
-        const profile = nearer ? FRONT_RIDGE : REAR_RIDGE;
-        for (const side of [0, 1]) {
-            const points = profile.map(([x, altitude], i) => [
-                MARGIN + width * (side ? 1 - x * 0.86 : x),
-                base - ridgeHeight * altitude * (side ? 0.81 + (i % 3) * 0.065 : 1)
-            ]);
-            const first = points[0][0];
-            const last = points[points.length - 1][0];
-            fillPolygon(ctx, [...points, [last, base], [first, base]], nearer ? '#100b24' : '#231337');
-            ctx.lineWidth = nearer ? 1.05 : 0.8;
-            ctx.strokeStyle = side ? (nearer ? '#447483' : '#394569') : (nearer ? '#994874' : '#643d71');
-            ctx.beginPath();
-            ctx.moveTo(...points[0]);
-            for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
-            ctx.stroke();
-
-            for (let i = 1; i < points.length - 1; i += 2) {
-                const [x, y] = points[i];
-                const [nextX, nextY] = points[i + 1];
-                const footX = x + (nextX - x) * 0.39;
-                fillPolygon(ctx, [[x, y], [nextX, nextY], [nextX, base], [footX, base]], nearer ? '#21112e' : '#321942');
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-                ctx.lineTo(footX, base);
-                ctx.strokeStyle = side ? '#365967' : '#633451';
-                ctx.stroke();
-            }
-        }
-        return surface;
-    }
-
     function makeSkyline(width, height, mobile) {
         const random = randomSequence(991079);
         const colors = ['#ffc98b', '#f89ccc', '#84c9ef'];
@@ -583,7 +539,6 @@
         paintSky(ctx, width, height, horizon);
         paintWater(ctx, width, height, horizon, radius);
 
-        const ridgeHeight = Math.min(height * 0.16, width * 0.21);
         const reflection = randomSequence(51336);
         const reflectionBands = mobile ? 12 : 32;
         const ripples = Array.from({ length: reflectionBands }, (_, i) => ({
@@ -602,9 +557,7 @@
         return {
             width, height, horizon, radius, base, ripples, stars, banks, mobile, sunDim: 0, motion: null,
             sun: makeSun(radius),
-            skyline: makeSkyline(width, Math.min(horizon * 0.59, width * 0.41), mobile),
-            rear: makeMountains(width, ridgeHeight * 0.75, false),
-            front: makeMountains(width, ridgeHeight, true)
+            skyline: makeSkyline(width, Math.min(horizon * 0.59, width * 0.41), mobile)
         };
     }
 
@@ -767,6 +720,10 @@
             const { surface, lights, beacons } = skyline.layers[i];
             const x = -MARGIN - steer * (7 + i * 6) + sway * (2 + i * 3);
             const y = horizon - surface.height + 2;
+            if (!lights.length && !beacons.length) {
+                ctx.drawImage(surface, x, y);
+                continue;
+            }
             ctx.save();
             ctx.translate(x, y);
             ctx.drawImage(surface, 0, 0);
@@ -813,8 +770,9 @@
             const edge = width / 2 + side * width * (0.274 + inset + depth * (distant ? 0.16 : 0.20));
             const anchor = palm ? (side < 0 ? 0.71 : 0.29) : (side < 0 ? 0.89 : 0.11);
             const x = edge - spriteWidth * anchor - steer * (distant ? 8 : 16);
-            const fade = smoothstep(depth / 0.17) * smoothstep((1 - depth) / 0.2);
             if (x > width + MARGIN || x + spriteWidth < -MARGIN || y - spriteHeight > height + MARGIN) continue;
+            const fade = smoothstep(depth / 0.17) * smoothstep((1 - depth) / 0.2);
+            if (fade === 0) continue;
             ctx.globalAlpha = fade * (distant ? 0.74 : 0.96);
             ctx.drawImage(sprite, x, y - spriteHeight, spriteWidth, spriteHeight);
         }
@@ -856,7 +814,7 @@
             motion.wind += (targetWind - motion.wind) * follow;
             const { distance, steer } = motion;
             const skyShift = -steer * Math.min(12, width * 0.019);
-            const { horizon, base, rear, front, stars, banks } = scene;
+            const { horizon, base, stars, banks } = scene;
             // Lower the disc's contrast during a boss fight so its HUD and laser remain distinct.
             const targetDim = this.driveBoss ? 0.56 : 0.06;
             scene.sunDim += (targetDim - scene.sunDim) * (1 - Math.exp(-elapsed * 8));
@@ -877,8 +835,6 @@
             drawSun(ctx, scene, skyShift, runTime);
             ctx.restore();
 
-            ctx.drawImage(rear, -MARGIN - steer * 12, horizon - rear.height + 1);
-            ctx.drawImage(front, -MARGIN - steer * 23, horizon - front.height + 1);
             drawSkyline(ctx, scene, steer, distance, runTime);
             if (this.state !== 'GAMEOVER') {
                 const ship = this.getActiveShipConfig();

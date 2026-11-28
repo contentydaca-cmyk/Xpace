@@ -21,6 +21,13 @@
             },
 
             bindEvents() {
+                document.getElementById('upgradeGarage').addEventListener('click', event => this.onGarageAction(event));
+                document.getElementById('upgradeGarage').addEventListener('keydown', event => {
+                    if (event.key !== 'Escape') return;
+                    event.stopPropagation();
+                    const action = Number.isInteger(this.garageSlot) ? 'back' : 'shop';
+                    document.querySelector('#upgradeGarage [data-garage-action="' + action + '"]').click();
+                });
                 this.bindClick('btnStartExpedition', () => {
                     this.gameMode = 'EXPEDITION';
                     this.saveSettings({ lastMode: this.gameMode });
@@ -37,9 +44,26 @@
 
                 const releaseInput=()=>{this.keys={};this.pointerActive=false;this.activePointerId=null;};
                 window.addEventListener('blur',()=>{releaseInput();if(this.state==='PLAYING')this.pauseGame();});
-                document.addEventListener('visibilitychange', () => {
-                    if(document.hidden){releaseInput();if(this.state==='PLAYING')this.pauseGame();}
+                let pageShown = true;
+                const syncForeground = () => {
+                    const foreground = pageShown && !document.hidden && !window.__xpaceAndroidPaused;
+                    this.sound.setForeground(foreground);
+                    if (!foreground) {
+                        releaseInput();
+                        if (this.state === 'PLAYING') this.pauseGame();
+                    }
+                };
+                document.addEventListener('visibilitychange', syncForeground);
+                window.addEventListener('xpace-android-visibility', syncForeground);
+                window.addEventListener('pagehide', () => {
+                    pageShown = false;
+                    syncForeground();
                 });
+                window.addEventListener('pageshow', () => {
+                    pageShown = true;
+                    syncForeground();
+                });
+                syncForeground();
 
                 this.canvas.addEventListener('pointerdown', (e) => {
                     e.preventDefault();
@@ -358,9 +382,12 @@
                     this.renderHangarModal();
                 }, 'click');
                 this.bindClick('shopTabMasks', () => {
+                    this.garageSlot = null;
+                    document.getElementById('garageFeedback').textContent = '';
                     this.activeShopTab = 'MASKS';
                     this.trailPage = 0;
                     this.renderHangarModal();
+                    document.querySelector('#garageControls button').focus();
                 }, 'click');
                 this.bindClick('shopTabTrails', () => {
                     this.activeShopTab = 'TRAILS';
@@ -371,6 +398,14 @@
                     this.trailPage = 0;
                     this.renderHangarModal();
                 }, 'click');
+                for (const [buttonId, section] of [['shopStyleColors', 'COLORS'], ['shopStyleFrames', 'FRAMES']]) {
+                    this.bindClick(buttonId, () => {
+                        if (this.activeShopStyle === section) return;
+                        this.activeShopStyle = section;
+                        this.renderHangarModal();
+                        document.getElementById('hangarShipsList').scrollTop = 0;
+                    }, 'click');
+                }
                 this.bindClick('shopTabBundles', () => {
                     this.activeShopTab = 'BUNDLES';
                     this.trailPage = 0;
@@ -618,7 +653,7 @@
                     st.unlockedShips = Array.from(new Set([...(st.unlockedShips || []), ...SHIP_CATALOG.filter(s => !s.adminOnly && !s.bundleOnly).map(s => s.id)]));
                     st.unlockedMasks = Array.from(new Set([...(st.unlockedMasks || []), ...MASK_CATALOG.map(m => m.id)]));
                     st.unlockedTrails = Array.from(new Set([...(st.unlockedTrails || []), ...TRAIL_CATALOG.map(t => t.id)]));
-                    st.unlockedThemes = Array.from(new Set([...(st.unlockedThemes || []), ...PROFILE_THEMES.filter(th => !th.bundleOnly).map(th => th.id)]));
+                    st.unlockedThemes = Array.from(new Set([...(st.unlockedThemes || []), ...PROFILE_THEMES.filter(th => !th.bundleOnly && !th.retired).map(th => th.id)]));
                     st.unlockedTitles = Array.from(new Set([...(st.unlockedTitles || []), ...PLAYER_TITLES.filter(ti => !ti.bundleOnly).map(ti => ti.id)]));
                     this.pass.triggerSave();
                     this.updateAllUI();
@@ -655,8 +690,15 @@
                         this.showToast('Сначала начните забег!');
                         return;
                     }
-                    this.overdriveCharge = 100;
-                    this.addOverdriveCharge(1);
+                    if (!this.runSuper) {
+                        this.showToast('Сначала установите супер в ангаре');
+                        return;
+                    }
+                    if (!this.canUseRunSuper()) {
+                        this.showToast('Этот супер недоступен в текущем режиме');
+                        return;
+                    }
+                    this.addOverdriveCharge(Infinity);
                     document.getElementById('devOverlay').classList.add('hidden');
                     if (this.state === 'PAUSED') this.resumeGame();
                 }, 'click');
