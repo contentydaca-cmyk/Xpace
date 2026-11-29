@@ -32,6 +32,7 @@
                 this.sound = new SoundEngine();
                 this.settings = this.loadSettings();
                 this.sound.muted = Boolean(this.settings.muted);
+                this.sound.setVolumes(this.settings.musicVolume, this.settings.effectsVolume);
                 this.gameMode = ['CLEARANCE', 'EXPEDITION'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
                 this.online = new XpaceOnline();
                 // Отладочная ссылка на экземпляр игры (удобно для диагностики в консоли)
@@ -58,6 +59,8 @@
                     if (settingsOverlay && !settingsOverlay.classList.contains('hidden')) {
                         this.renderSettingsModal();
                     }
+                    const contractsOverlay = document.getElementById('contractsOverlay');
+                    if (contractsOverlay && !contractsOverlay.classList.contains('hidden')) this.renderContractsModal();
                     const passOverlay = document.getElementById('passOverlay');
                     if (passOverlay && !passOverlay.classList.contains('hidden')) {
                         this.renderPassModal(false);
@@ -69,7 +72,8 @@
                 });
                 this.pass.onContractCompleted = (contract) => {
                     if (!contract) return;
-                    this.showToast(`[[xp:flag]] Контракт готов: «${contract.name}» · заберите +${contract.sparks} [[xp:spark]] в меню контрактов`);
+                    const sparks = this.pass.previewSparkReward(contract.sparks);
+                    this.showToast(`[[xp:flag]] Контракт готов: «${contract.name}» · заберите +${sparks} [[xp:spark]] в меню контрактов`);
                 };
 
                 try {
@@ -92,6 +96,7 @@
                 this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
                 this.activePassTab = 'TRACK'; // TRACK | QUESTS
                 this.activeShopTab = 'SHIPS'; // SHIPS | MASKS | TRAILS | THEMES
+                this.activeShopStyle = 'COLORS';
                 this.trailPage = 0; // 0 = следы магазина, 1 = следы со скинов
                 this.contractFilter = 'ALL'; // ALL | ACTIVE | READY | HARD | CLAIMED
                 this.activeLeaderboardMode = 'DRIVE';
@@ -238,11 +243,13 @@
             }
 
             loadSettings() {
-                const defaults = { muted: false, shakeEnabled: true, lastMode: 'DRIVE', onlineVisible: true, perfMode: 'normal', customFps: 90 };
+                const defaults = { muted: false, shakeEnabled: true, lastMode: 'DRIVE', onlineVisible: true, perfMode: 'normal', customFps: 90, ...AUDIO_VOLUME_DEFAULTS };
                 try {
                     const raw = localStorage.getItem('xpace_settings_v1');
                     if (!raw) return defaults;
-                    return { ...defaults, ...JSON.parse(raw) };
+                    const settings = { ...defaults, ...JSON.parse(raw) };
+                    for (const key of Object.keys(AUDIO_VOLUME_DEFAULTS)) settings[key] = normalizeSoundVolume(settings[key], defaults[key]);
+                    return settings;
                 } catch (e) {
                     return defaults;
                 }
@@ -351,16 +358,6 @@
                 const offIcon = document.getElementById('iconSoundOff');
                 if (onIcon) onIcon.style.display = isMuted ? 'none' : 'block';
                 if (offIcon) offIcon.style.display = isMuted ? 'block' : 'none';
-                if (!isMuted && this.state === 'PLAYING') {
-                    this.sound.startBgm(this.flightMode(), this.overdriveActive);
-                } else if (!isMuted) {
-                    const hangarOpen = document.getElementById('hangarOverlay');
-                    if (hangarOpen && !hangarOpen.classList.contains('hidden')) {
-                        this.sound.startBgm('SHOP');
-                    } else if (this.state === 'MENU') {
-                        this.sound.startBgm('MENU');
-                    }
-                }
                 this.saveSettings({ muted: isMuted });
                 this.renderSettingsModal();
                 this.showToast(isMuted ? 'Звук и музыка выключены' : 'Звук и музыка включены');
@@ -378,7 +375,6 @@
                     if (this.combo >= mark && !this.comboMilestones.has(mark)) {
                         this.comboMilestones.add(mark);
                         this.addFloatingText(this.player.x, this.player.y - 34, `КОМБО x${mark}!`, mark >= 10 ? '#ffd60a' : '#7dd3fc');
-                        this.addOverdriveCharge(mark >= 10 ? 14 : 7);
                         this.triggerShake(3, 0.16);
                         this.sound.playRareCoin(mark);
                     }

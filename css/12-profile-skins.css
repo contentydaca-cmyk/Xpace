@@ -89,7 +89,7 @@
     border-radius: calc(var(--frame-radius, 12px) + 5px);
 }
 
-.profile-card > .profile-frame-trim {
+:is(.profile-card, .dev-frame-preview) > .profile-frame-trim {
     inset: -1px;
     border-radius: inherit;
     --frame-corner-size: clamp(24px, 7vw, 32px);
@@ -185,6 +185,9 @@
 [data-profile-frame="gold_meridian"] { --frame-radius: 13px; --frame-inner-inset: 5px; }
 [data-profile-frame="signal_77"] { --frame-radius: 7px; }
 [data-profile-frame="honeycomb_guard"] { --frame-radius: 9px; }
+[data-profile-frame="gravity_lock"] { --frame-radius: 16px; }
+[data-profile-frame="chrono_fracture"] { --frame-radius: 8px; }
+[data-profile-frame="neuro_jelly"] { --frame-radius: 18px; }
 
 [data-profile-frame="polar_arc"] .frame-corner-etching { fill: #e1fff5; }
 [data-profile-frame="red_sector"] .profile-frame-trim::before { border-style: dashed solid; }
@@ -200,7 +203,8 @@
     border-radius: 6px;
 }
 
-:is([data-profile-frame="signal_77"], [data-profile-frame="honeycomb_guard"]) > :is(.lb-header, .profile-scroll-area, .pilot-inspect-scroll, .account-info, .btn-open-profile-pill) {
+:is([data-profile-frame="signal_77"], [data-profile-frame="honeycomb_guard"], [data-profile-frame="gravity_lock"],
+    [data-profile-frame="chrono_fracture"], [data-profile-frame="neuro_jelly"]) > :is(.lb-header, .profile-scroll-area, .pilot-inspect-scroll, .account-info, .btn-open-profile-pill) {
     position: relative;
     z-index: 2;
 }
@@ -308,12 +312,91 @@
 .frame-honeycomb-facets { fill: var(--frame-light); opacity: .72; }
 .frame-honeycomb-seams { fill: none; stroke: #71384e; stroke-width: 1.2; }
 
+[data-profile-frame="gravity_lock"] > .profile-frame-trim--custom::before {
+    background:
+        linear-gradient(90deg, transparent, var(--frame-metal) 36%, var(--frame-shade) 50%, var(--frame-metal) 64%, transparent) center top 4px / 86% 1px no-repeat,
+        linear-gradient(90deg, transparent, var(--frame-shade) 32%, var(--frame-metal) 50%, var(--frame-shade) 68%, transparent) center bottom 4px / 86% 1px no-repeat;
+}
+
+.frame-gravity-rail {
+    top: 13%;
+    height: 74%;
+    width: var(--frame-rail-width, 26px);
+}
+
+.frame-gravity-rail:first-child { left: 1px; }
+.frame-gravity-rail:nth-child(2) { right: 1px; transform: scaleX(-1); }
+
+.frame-gravity-lock {
+    left: 50%;
+    width: var(--frame-lock-width, 84px);
+    filter: drop-shadow(0 2px 3px var(--frame-shade));
+}
+
+.frame-gravity-lock:nth-child(3) { top: 0; transform: translateX(-50%); }
+.frame-gravity-lock:last-child { bottom: 0; transform: translateX(-50%) rotate(180deg); }
+.frame-orbit-bed { fill: var(--frame-shade); stroke: var(--frame-metal); }
+.frame-orbit-core { fill: #151831; stroke: var(--frame-metal); }
+.frame-orbit-rim { fill: none; stroke: var(--frame-light); stroke-width: 1.15; }
+.frame-orbit-ticks { fill: none; stroke: var(--frame-metal); stroke-width: .9; }
+.frame-orbit-flare { fill: var(--frame-light); }
+.frame-gravity-rail > path { vector-effect: non-scaling-stroke; }
+.frame-gravity-rotor { transform-box: view-box; transform-origin: center; }
+
+[data-profile-frame="chrono_fracture"] > .profile-frame-trim--custom::before {
+    background:
+        linear-gradient(90deg, transparent, var(--frame-metal) 26%, var(--frame-shade) 27% 71%, transparent) right top 5px / 60% 1px no-repeat,
+        linear-gradient(270deg, transparent, var(--frame-light) 26%, var(--frame-shade) 27% 71%, transparent) left bottom 5px / 60% 1px no-repeat,
+        linear-gradient(transparent, var(--frame-metal) 30%, transparent 32% 37%, var(--frame-shade) 38% 79%, transparent) right 2px top 8px / 1px 65% no-repeat,
+        linear-gradient(0deg, transparent, var(--frame-light) 30%, transparent 32% 37%, var(--frame-shade) 38% 79%, transparent) left 2px bottom 8px / 1px 65% no-repeat;
+}
+
+.frame-fracture-corner {
+    width: var(--frame-fracture-width, 108px);
+    filter: drop-shadow(0 2px 3px var(--frame-shade));
+}
+
+.frame-fracture-corner:first-child { top: 0; left: 0; }
+.frame-fracture-corner:last-child { bottom: 0; right: 0; transform: rotate(180deg); }
+.frame-fracture-plates { fill: var(--frame-shade); stroke: var(--frame-metal); }
+.frame-fracture-facets { fill: var(--frame-metal); opacity: .57; }
+.frame-fracture-cut { fill: none; stroke: var(--frame-light); stroke-width: 1.15; }
+.frame-fracture-echo { fill: var(--frame-light); opacity: .67; }
+.frame-fracture-echo path:last-child { fill: var(--frame-metal); }
+
+[data-profile-frame="neuro_jelly"] > .profile-frame-trim--custom::before {
+    background:
+        radial-gradient(ellipse at 0 12%, var(--frame-light), var(--frame-metal) 34%, transparent 76%) left top / 3px 76% no-repeat,
+        radial-gradient(ellipse at 100% 88%, var(--frame-light), var(--frame-metal) 34%, transparent 76%) right bottom / 3px 76% no-repeat,
+        linear-gradient(90deg, var(--frame-shade), var(--frame-metal) 14%, transparent 82%) left top 2px / 68% 1px no-repeat,
+        linear-gradient(270deg, var(--frame-shade), var(--frame-metal) 14%, transparent 82%) right bottom 2px / 68% 1px no-repeat;
+}
+
+.frame-jelly-cluster {
+    width: var(--frame-jelly-width, 120px);
+    filter: drop-shadow(0 2px 4px var(--frame-shade));
+}
+
+.frame-jelly-cluster:first-child { bottom: 0; right: 1px; }
+.frame-jelly-cluster:last-child { top: 0; left: 1px; width: calc(var(--frame-jelly-width, 120px) * .78); transform: rotate(180deg); }
+.frame-jelly-halo { fill: var(--frame-shade); opacity: .76; }
+.frame-jelly-bell { fill: #294756; stroke: var(--frame-metal); stroke-width: 1.4; }
+.frame-jelly-sheen { fill: var(--frame-light); opacity: .72; }
+.frame-jelly-pearl, .frame-jelly-tendrils circle { fill: var(--frame-light); }
+.frame-jelly-veins, .frame-jelly-tendrils path { fill: none; stroke: var(--frame-light); stroke-width: 1.1; stroke-linecap: round; }
+.frame-jelly-tendrils .frame-jelly-fine { stroke: #ed9aca; opacity: .84; }
+.frame-jelly-tendrils { transform-box: fill-box; transform-origin: 91% 3%; }
+
 .account-bar > .profile-frame-trim--custom {
     --frame-module-width: 42px;
     --frame-receiver-width: 13px;
     --frame-wave-height: 13px;
     --frame-wave-bottom: -3px;
     --frame-cluster-width: 43px;
+    --frame-rail-width: 11px;
+    --frame-lock-width: 34px;
+    --frame-fracture-width: 45px;
+    --frame-jelly-width: 52px;
 }
 
 .profile-frame-shop-preview > .profile-frame-trim--custom {
@@ -322,6 +405,37 @@
     --frame-wave-height: 12px;
     --frame-wave-bottom: -2px;
     --frame-cluster-width: 30px;
+    --frame-rail-width: 9px;
+    --frame-lock-width: 26px;
+    --frame-fracture-width: 32px;
+    --frame-jelly-width: 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.profile-card, .dev-frame-preview, .profile-frame-shop-row:is(.selected, :hover, :focus-within) .profile-frame-shop-preview) .frame-gravity-rotor {
+        animation: profile-gravity-orbit 9s linear infinite;
+    }
+
+    :is(.profile-card, .dev-frame-preview, .profile-frame-shop-row:is(.selected, :hover, :focus-within) .profile-frame-shop-preview) .frame-fracture-echo {
+        animation: profile-fracture-displace 5.6s ease-in-out infinite;
+    }
+
+    :is(.profile-card, .dev-frame-preview, .profile-frame-shop-row:is(.selected, :hover, :focus-within) .profile-frame-shop-preview) .frame-jelly-tendrils {
+        animation: profile-jelly-drift 4.8s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes profile-gravity-orbit { to { transform: rotate(360deg); } }
+
+@keyframes profile-fracture-displace {
+    0%, 72%, 100% { transform: translate(0); }
+    82% { transform: translate(3px, 3px); }
+    90% { transform: translate(-1px, 1px); }
+}
+
+@keyframes profile-jelly-drift {
+    from { transform: skewY(-3deg); }
+    to { transform: skewY(6deg) scaleY(.92); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -761,6 +875,33 @@
         linear-gradient(112deg, transparent 36%, var(--profile-motion-tint) 48%, var(--profile-motion-echo) 52%, transparent 68%);
     opacity: .55;
     animation: profileChromeSweep 3.2s ease-in-out var(--profile-motion-loops) alternate;
+}
+
+.theme-capsule_ion {
+    background:
+        linear-gradient(90deg, #1d0e2cf0, #29122b80 48%, transparent 80%),
+        radial-gradient(ellipse at 98% -35%, #bb5280 0 18%, #6c285c 43%, transparent 53%),
+        radial-gradient(ellipse at 68% 146%, #6f2f88, #3b1b72 47%, transparent 62%),
+        linear-gradient(128deg, #271232, #47163e 56%, #1c102e) !important;
+    border-color: #ec986e !important;
+    color: #fff0e2 !important;
+}
+
+[data-profile-motion="ion-silk"] > .profile-theme-motion::before {
+    content: "";
+    inset: -67% -30% -55% 17%;
+    background:
+        radial-gradient(ellipse at 64% -8%, transparent 40%, #fe83b540 44%, #ffbc83a8 48%, #d45b9361 50%, #62244918 55%, transparent 60%),
+        radial-gradient(ellipse at 55% 108%, transparent 36%, #7c3ab945 42%, #b76ceb83 47%, #e078b65e 49%, #64234d33 55%, transparent 61%);
+    mask-image: linear-gradient(90deg, transparent, #000 32%, #000 78%, transparent);
+    opacity: .83;
+    transform: rotate(-14deg);
+    animation: profileIonSilkFlow 5.4s ease-in-out var(--profile-motion-loops) alternate;
+}
+
+@keyframes profileIonSilkFlow {
+    from { transform: translate(3%, -6%) rotate(-18deg); opacity: .67; }
+    to { transform: translate(-9%, 7%) rotate(-6deg); opacity: .94; }
 }
 
 [data-profile-motion="sunset"] > .profile-theme-motion::before {

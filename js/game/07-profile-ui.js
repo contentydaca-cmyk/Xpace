@@ -9,6 +9,42 @@
             <path class="frame-honeycomb-facets" d="M43 4 50 15 36 15Z M50 15 57 26H43Z M65 15 72 26H58Z M72 26 79 37H65Z M65 38 72 49H58Z M72 49 79 56H65Z M21 4 28 15H14Z"/>
             <path class="frame-honeycomb-seams" d="M41 23 49 15 57 8 M63 34 72 26 80 19 M63 54 72 49 80 42 M19 17H34 M8 14H12 M83 48H88"/>
         </svg>`;
+        const frameGravityRail = `<svg class="frame-gravity-rail" viewBox="0 0 30 160" preserveAspectRatio="none" focusable="false">
+            <path class="frame-orbit-bed" d="M1 15 12 3 28 0 24 8C4 22 4 138 24 152L28 160 12 157 1 145Z"/>
+            <path class="frame-orbit-rim" d="M27 1 14 6C-3 23-3 137 14 154L27 159 M17 20C7 49 7 111 17 140"/>
+            <path class="frame-orbit-ticks" d="M3 59H9 M2 67H8 M1 75H7 M1 85H7 M2 93H8 M3 101H9"/>
+        </svg>`;
+        const frameGravityLock = `<svg class="frame-gravity-lock" viewBox="0 0 76 28" focusable="false">
+            <path class="frame-orbit-bed" d="M1 2H25L30 7H46L51 2H75L67 9H56L49 21H27L20 9H9Z"/>
+            <path class="frame-orbit-rim" d="M5 3H24L31 10H45L52 3H71 M11 6H21 M55 6H65 M25 17 28 21H48L51 17"/>
+            <circle class="frame-orbit-core" cx="38" cy="14" r="9"/>
+            <circle class="frame-orbit-ticks" cx="38" cy="14" r="5.3" stroke-dasharray="2 2"/>
+            <g class="frame-gravity-rotor">
+                <path class="frame-orbit-rim" d="M31 14A7 7 0 0 1 38 7 M45 14A7 7 0 0 1 38 21"/>
+                <path class="frame-orbit-flare" d="M37 13 38 10 39 13 42 14 39 15 38 18 37 15 34 14Z"/>
+            </g>
+        </svg>`;
+        const frameFractureCorner = `<svg class="frame-fracture-corner" viewBox="0 0 96 56" focusable="false">
+            <path class="frame-fracture-plates" d="M1 44V14L12 3H40L33 11H16L7 21V37Z M42 3H67L60 9H38Z M70 3H95L85 7H65Z M4 47 12 39 10 51 6 55Z"/>
+            <path class="frame-fracture-facets" d="M3 36V15L13 5H27L16 8 6 18Z M43 4H60L54 7H41Z M72 4H86L76 6H69Z M5 48 9 44 7 51Z"/>
+            <path class="frame-fracture-cut" d="M1 33V14L12 3H30 M37 8 29 15H17L11 21 M42 3H61 M65 9 58 13H46 M71 3H94 M3 47 9 42"/>
+            <g class="frame-fracture-echo">
+                <path d="M11 47 18 32 17 43Z M33 15 48 11 42 16Z M62 12 73 9 69 14Z"/>
+                <path d="M22 20 28 17 25 23Z M82 12 89 9 86 13Z"/>
+            </g>
+        </svg>`;
+        const frameJellyCluster = `<svg class="frame-jelly-cluster" viewBox="0 0 122 70" focusable="false">
+            <path class="frame-jelly-halo" d="M80 38C73 19 89 9 104 14 115 18 121 27 121 39 113 51 94 54 80 38Z"/>
+            <g class="frame-jelly-tendrils">
+                <path d="M95 37C83 40 88 56 66 57S37 47 26 59Q18 68 9 64 M101 38C97 49 83 63 68 65 56 67 49 63 43 64 M109 38C104 47 106 55 93 62S77 63 69 69 M116 35C118 51 108 56 106 64"/>
+                <path class="frame-jelly-fine" d="M91 41C82 52 75 44 63 51S51 59 42 52 M106 37C98 51 98 60 86 65 M84 57C75 64 62 60 57 63 M71 61Q56 67 53 69"/>
+                <circle cx="42" cy="52" r="1.3"/><circle cx="26" cy="59" r="1.1"/><circle cx="69" cy="68" r="1.2"/>
+            </g>
+            <path class="frame-jelly-bell" d="M85 37C79 24 91 13 103 17 112 19 119 26 119 36C112 41 94 45 85 37Z"/>
+            <path class="frame-jelly-sheen" d="M87 31C85 24 95 18 103 20 109 21 112 24 114 27 106 24 93 24 87 31Z"/>
+            <path class="frame-jelly-veins" d="M88 34C92 28 98 26 103 26 M95 39Q101 34 102 28 M106 38Q109 32 107 28 M114 36 113 31 M84 36C96 41 110 38 119 34"/>
+            <circle class="frame-jelly-pearl" cx="98" cy="32" r="1.7"/><circle class="frame-jelly-pearl" cx="108" cy="30" r="1.2"/>
+        </svg>`;
         const profileFrameArt = {
             signal: `<svg class="frame-signal-transmitter" viewBox="0 0 76 28" focusable="false">
                 <path class="frame-signal-housing" d="M1 26V10L10 1H49L56 7H73L65 12H27L21 18H11L7 26Z"/>
@@ -23,7 +59,10 @@
             <svg class="frame-signal-receiver" viewBox="0 0 24 24" focusable="false">
                 <path class="frame-signal-antenna" d="M2 22H14L22 14V2 M8 17H13L17 13V8 M13 21V16 M21 13H16"/>
             </svg>`,
-            honeycomb: frameHoneycombCluster.repeat(2)
+            honeycomb: frameHoneycombCluster.repeat(2),
+            gravity: frameGravityRail.repeat(2) + frameGravityLock.repeat(2),
+            fracture: frameFractureCorner.repeat(2),
+            jelly: frameJellyCluster.repeat(2)
         };
 
         defineNeonDriftGameMethods({
@@ -73,7 +112,7 @@
                         ...this.pass.state,
                         ...parsed.s
                     };
-                    this.pass.state = Object.assign(state, mergeProfileFrames(state));
+                    this.pass.state = Object.assign(state, mergeProfileFrames(state), mergeCapsuleProgress(state));
                     this.pass.ensureQuests();
                     this.pass.evaluateAutoTitles();
                     this.pass.triggerSave();
@@ -164,6 +203,14 @@
                 document.getElementById('settingsOverlay').classList.remove('hidden');
             },
 
+            renderAudioVolume(key) {
+                const input = document.getElementById(key);
+                const output = document.getElementById(key + 'Value');
+                const volume = this.settings[key];
+                if (input && document.activeElement !== input) input.value = String(volume);
+                if (output) output.textContent = `${volume}%`;
+            },
+
             renderSettingsModal() {
                 const sndBtn = document.getElementById('btnSettingsSound');
                 if (sndBtn) {
@@ -171,6 +218,7 @@
                     sndBtn.textContent = isMuted ? 'ВЫКЛ [[xp:mute]]' : 'ВКЛ [[xp:volume]]';
                     sndBtn.classList.toggle('off', isMuted);
                 }
+                for (const key of Object.keys(AUDIO_VOLUME_DEFAULTS)) this.renderAudioVolume(key);
 
                 const shkBtn = document.getElementById('btnSettingsShake');
                 if (shkBtn) {
@@ -550,14 +598,17 @@
                 });
             },
 
-            openContractsModal() {
+            openContractsModal(section = 'contracts') {
+                this.contractSection = section;
                 this.renderContractsModal();
                 document.getElementById('contractsOverlay').classList.remove('hidden');
+                if (section === 'capsules') document.getElementById('btnCapsuleSection').focus();
             },
 
             renderContractsModal() {
                 const sparksCounterEl = document.getElementById('profileSparksCounter');
                 if (sparksCounterEl) sparksCounterEl.textContent = `${this.pass.state.sparks} [[xp:spark]]`;
+                if (this.renderContractSections()) return;
 
                 const activeIds = this.pass.getActiveContractIds();
                 const claimedContracts = this.pass.state.claimedContracts || [];

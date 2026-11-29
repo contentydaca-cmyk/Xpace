@@ -13,6 +13,7 @@
             presenceWindowMs: 90 * 1000,
             presenceIntervalMs: 55 * 1000,
             requestTimeoutMs: 7500,
+            leaderboardFreshMs: 30000,
             cacheKey: 'xpace_online_board_v1'
         };
 
@@ -74,19 +75,36 @@
         }
 
         function visibleLeaderboardProfiles(records, myUid) {
+            const pilotLogin = 'govnoed';
+            const pilotUid = `acc:${pilotLogin}`;
+            const identityKey = value => typeof value === 'string' ? value.normalize('NFKC').trim().toLowerCase() : '';
+            const matchesPilotId = value => {
+                const id = identityKey(value);
+                return id === pilotLogin || id === pilotUid;
+            };
             // Pre-migration snapshots sometimes have no link back to their new profile.
             // Collapse exact legacy copies in the view only, retaining both source records.
             const groups = new Map();
             for (const rec of records) {
-                const nick = String(rec.nickname || '').trim().toLowerCase();
-                const key = nick && nick !== 'пилот' && (rec.bestScore || rec.bestExpeditionSectors)
-                    ? JSON.stringify([nick, rec.bestScore, rec.bestScoreDrive, rec.bestScoreClearance, rec.bestExpeditionSectors,
-                        rec.passLevel, rec.equippedTitle, rec.equippedTheme, rec.dailyStreak || 0])
-                    : rec.uid;
+                const nick = identityKey(rec.nickname);
+                const ids = [rec.uid, rec.legacyUid, rec.previousGuestUid, ...(Array.isArray(rec.legacyUids) ? rec.legacyUids : [])];
+                const isKnownPilot = nick === pilotLogin || ids.some(matchesPilotId);
+                let key = rec.uid;
+                if (isKnownPilot) key = pilotUid;
+                else if (nick && nick !== 'пилот' && (rec.bestScore || rec.bestExpeditionSectors)) {
+                    key = JSON.stringify([nick, rec.bestScore, rec.bestScoreDrive, rec.bestScoreClearance, rec.bestExpeditionSectors,
+                        rec.passLevel, rec.equippedTitle, rec.equippedTheme, rec.dailyStreak || 0]);
+                }
                 if (!groups.has(key)) groups.set(key, []);
                 groups.get(key).push(rec);
             }
-            return [...groups.values()].flatMap(group => {
+            return [...groups].flatMap(([key, group]) => {
+                if (key === pilotUid) {
+                    // The registered profile takes precedence over older rows with the same nickname.
+                    return group.find(rec => identityKey(rec.uid) === pilotUid)
+                        || group.find(rec => identityKey(rec.uid) === pilotLogin)
+                        || group.find(rec => rec.uid === myUid) || group[0];
+                }
                 const identified = group.filter(rec => rec.uid.startsWith('acc:') || rec.ownedShips !== undefined);
                 if (identified.length > 1) return group;
                 return group.find(rec => rec.uid === myUid) || identified[0] || group[0];
@@ -166,7 +184,7 @@
                 } catch (e) {}
             }
 
-            async request(url, options = {}) {
+            async request(url, options = {}, readResponse = response => response) {
                 const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
                 const timer = controller
                     ? setTimeout(() => controller.abort(), ONLINE_CONFIG.requestTimeoutMs)
@@ -177,7 +195,7 @@
                         signal: controller ? controller.signal : undefined,
                         cache: 'no-store'
                     });
-                    return response;
+                    return await readResponse(response);
                 } finally {
                     if (timer) clearTimeout(timer);
                 }
@@ -191,14 +209,16 @@
 
             // Опрос публичного канала и объединение с уже сохранёнными рекордами.
             async probe(force = false) {
-                if (this.probePromise && !force) return this.probePromise;
+                if (this.probePromise) return this.probePromise;
+                if (!force && this.status === 'ONLINE' && Date.now() - this.lastSyncAt < ONLINE_CONFIG.leaderboardFreshMs) return true;
                 this.emit('CHECKING');
                 this.probePromise = (async () => {
                     try {
                         const url = `${ONLINE_CONFIG.relay}/${ONLINE_CONFIG.topic}/json?poll=1&since=all`;
-                        const res = await this.request(url);
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        const text = await res.text();
+                        const text = await this.request(url, {}, res => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.text();
+                        });
                         const entries = this.parseEntries(text);
                         this.pilotsOnline = this.countOnline(entries);
                         this.lastSyncAt = Date.now();
@@ -264,12 +284,11 @@
                 } catch (e) {}
             }
 
-            isExcludedTesterRecord(rec) {
+            isExcludedTesterRecord(rec, rules = this.getHiddenLeaderboardRules()) {
                 if (!rec) return true;
                 if (rec.isDev) return true;
                 const u = String(rec.uid || '').toLowerCase();
                 if (u.startsWith('acc:dev_') || u.startsWith('acc:test_') || u.endsWith('_dev')) return true;
-                const rules = this.getHiddenLeaderboardRules();
                 if (rules.hideGuests && !u.startsWith('acc:')) return true;
                 if (rules.uids.some(x => x.toLowerCase() === u)) return true;
                 const nickLower = String(rec.nickname || '').trim().toLowerCase();
@@ -278,7 +297,8 @@
             }
 
             deduplicateRecords(records) {
-                const eligible = records.filter(record => !this.isExcludedTesterRecord(record));
+                const rules = this.getHiddenLeaderboardRules();
+                const eligible = records.filter(record => !this.isExcludedTesterRecord(record, rules));
                 return mergeLeaderboardRecords(eligible);
             }
 
@@ -416,11 +436,6 @@
                 };
                 setTimeout(tick, 1200);
                 this.presenceTimer = setInterval(tick, ONLINE_CONFIG.presenceIntervalMs);
-            }
-
-            async getLeaderboard(localEntry, force = false) {
-                await this.probe(force);
-                return this.rememberLeaderboard(localEntry ? [localEntry] : []);
             }
 
             async publishAccountSync(loginName, passHash, profileData) {

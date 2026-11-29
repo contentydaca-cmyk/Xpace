@@ -280,18 +280,22 @@ function paintGarageDust(c, w, h, t) {
     c.restore();
 }
 
+function garageModuleName(item) {
+    return item.parts ? item.parts.map(part => `<span>${part.name}</span>`).join(' + ') : item.name;
+}
+
 function garageSlotRow(state, slot, selected) {
     const isOpen = slotOpen(state, slot);
-    const item = isOpen && (slot === 2 ? SUPER_BY_ID.get(state.equippedSuper) : MODULE_BY_ID.get(state.equippedModules[slot]));
+    const item = isOpen && (slot === 2 ? SUPER_BY_ID.get(state.equippedSuper) : getModule(state.equippedModules[slot]));
     const { name, cost } = LOADOUT_SLOTS[slot];
     const requirement = isOpen ? '' : slotRequirement(state, slot);
     const affordable = !requirement && state.sparks >= cost;
     const status = item ? 'equipped' : isOpen ? 'empty' : 'locked';
     const tag = ['SLOT 01', 'SLOT 02', 'ULTIMATE'][slot];
-    const statusLabel = isOpen ? (item?.name || 'Свободно') : 'Слот закрыт';
+    const statusLabel = isOpen ? (item ? garageModuleName(item) : 'Свободно') : 'Слот закрыт';
     const badge = item ? `<small class="garage-slot-draw">[[xp:bolt]] ${item.power} ед.</small>`
         : isOpen ? '' : `<span class="garage-slot-price${affordable ? '' : ' cant-afford'}">${xpPriceHTML(cost)}</span>`;
-    const icon = garageEmblem(item?.id || status, 'slot-' + slot);
+    const icon = garageEmblem(item?.parts ? 'fusion' : item?.id || status, 'slot-' + slot);
     return `<button type="button" class="garage-slot${item || slot === selected ? ' selected' : ''}" data-garage-action="slot" data-slot="${slot}" data-status="${status}" aria-pressed="${slot === selected}">
         <span class="garage-slot-copy">
             <span class="garage-slot-heading"><strong>${name}</strong><span class="garage-plate-mark" aria-hidden="true">${tag}</span></span>
@@ -301,11 +305,77 @@ function garageSlotRow(state, slot, selected) {
         <span class="garage-socket" aria-hidden="true">${icon}</span></button>`;
 }
 
+function garageCraftEntry(state, selected) {
+    return `<button type="button" class="btn-ship-action select garage-craft-entry" data-garage-action="craft" aria-controls="garageSelector" aria-pressed="${selected}">
+        <span class="garage-craft-entry-label"><span class="garage-craft-entry-icon" aria-hidden="true">[[xp:craft-tools]]</span>
+            <strong>Крафт модулей</strong></span>${state.craftedModules?.length ? '' : '<small>Первый крафт бесплатно</small>'}
+    </button>`;
+}
+
+function garageCraftPicker(owned, parts, active) {
+    if (active === null) return '';
+    return `<section id="garageCraftPicker" class="garage-craft-picker" aria-labelledby="garageCraftPickerTitle">
+        <header>
+            <h4 id="garageCraftPickerTitle">${active === 0 ? 'Выберите первый модуль' : 'Выберите второй модуль'}</h4>
+            ${parts[active] ? '<button type="button" class="btn-ship-action select" data-garage-action="craft-clear">Снять</button>' : ''}
+        </header>
+        <div class="garage-craft-choices">${owned.map(item => `<button type="button" class="garage-craft-choice"
+            data-garage-action="craft-pick" data-item="${item.id}" aria-pressed="${parts[active] === item.id}"
+            ${parts[1 - active] === item.id ? 'disabled' : ''}>
+            ${garageEmblem(item.id, 'craft-picker-' + item.id)}
+            <span><strong>${item.name}</strong><small>${item.power} ед.</small></span>
+        </button>`).join('')}</div>
+    </section>`;
+}
+
+function garageCraftPanel(state, parts, active = null, flashResult = false) {
+    const owned = MASK_CATALOG.filter(item => state.unlockedMasks.includes(item.id));
+    const canChoose = owned.length >= 2;
+    const recipe = getModuleRecipe(state, ...parts);
+    const exists = recipe && state.craftedModules?.includes(recipe.id);
+    const cost = recipe ? moduleCraftCost(state, recipe) : 0;
+    const sockets = LOADOUT_SLOTS.slice(0, 2).map(({ name }, index) => {
+        const item = owned.find(module => module.id === parts[index]);
+        return `<button type="button" class="garage-craft-component" data-craft-part="${index}" data-garage-action="craft-socket"
+            aria-expanded="${canChoose && active === index}" ${canChoose && active !== null ? 'aria-controls="garageCraftPicker"' : ''}
+            data-filled="${Boolean(item)}" ${canChoose ? '' : 'disabled'}>
+            <span class="garage-craft-label">${name}</span>
+            <span class="garage-craft-socket">${garageEmblem(item?.id || 'empty', 'craft-socket-' + index)}</span>
+            <strong>${item?.name || 'Выберите модуль'}</strong>
+            ${item ? `<small>${item.power} ед.</small>` : ''}
+        </button>`;
+    });
+
+    return `<div class="garage-craft-panel">
+        <div class="garage-craft-equation" role="group" aria-label="Схема крафта">
+            ${sockets[0]}<span class="garage-craft-operator" aria-hidden="true">+</span>
+            ${sockets[1]}<span class="garage-craft-operator" aria-hidden="true">=</span>
+            <div class="garage-craft-component garage-craft-result" data-filled="${Boolean(recipe)}" ${flashResult && recipe ? 'data-flash' : ''}>
+                <span class="garage-craft-label">Сплав</span>
+                <span class="garage-craft-socket">${garageEmblem('fusion', 'craft-result')}</span>
+                <strong>1 слот</strong>
+            </div>
+        </div>
+        ${canChoose ? garageCraftPicker(owned, parts, active) : ''}
+        <div class="garage-craft-summary">
+            <div class="garage-craft-quote" aria-live="polite">
+                <span>Мощность</span><strong>${recipe ? `${recipe.basePower} → ${recipe.power} <small>ед.</small>` : '−15%'}</strong>
+                ${recipe ? `<span class="garage-craft-saving">−${recipe.basePower - recipe.power} <small>ед.</small></span>` : ''}
+            </div>
+            <button type="button" class="btn-ship-action buy garage-fuse-button${cost > state.sparks ? ' cant-afford' : ''}"
+                data-garage-action="fuse" ${!recipe || exists ? 'disabled' : ''}>
+                <span>${exists ? 'Уже в коллекции' : 'Скрафтить'}</span>${recipe && !exists ? (cost ? xpPriceHTML(cost) : '<span>Бесплатно</span>') : ''}
+            </button>
+            <p>${canChoose ? 'Исходные модули сохраняются.' : 'Для крафта нужны два разных модуля из вашей коллекции.'}</p>
+        </div>
+    </div>`;
+}
+
 function garagePowerBlock(state) {
     const level = state.powerLimitLevel;
     const used = installedPower(state), cap = powerCapacity(level), percent = Math.round(100 * used / cap);
-    const price = POWER_PRICES[level], need = level + 2, count = collectionCount(state);
-    const affordable = count >= need && state.sparks >= price;
+    const price = POWER_PRICES[level];
+    const affordable = state.sparks >= price;
     const load = percent >= 90 ? 'high' : percent >= 65 ? 'medium' : 'low';
     const cellCount = 12;
     const cells = Array.from({ length: cellCount }, (_, index) => {
@@ -319,9 +389,9 @@ function garagePowerBlock(state) {
         <div class="garage-power-detail">
             <div class="garage-power-readout">
                 <span>${used} / ${cap} <small>ед.</small> <b class="garage-power-percent">${percent}%</b></span>
-                ${price ? `<small title="Куплено модулей и суперов">Куплено · ${Math.min(need, count)}/${need}</small>` : '<small>Максимум</small>'}
+                ${price ? '' : '<small>Максимум</small>'}
             </div>
-            ${price ? `<button type="button" class="btn-ship-action buy${affordable ? '' : ' cant-afford'}" data-garage-action="power" ${count < need ? 'disabled' : ''}><span class="garage-power-delta">+10</span>${xpPriceHTML(price)}</button>` : ''}
+            ${price ? `<button type="button" class="btn-ship-action buy${affordable ? '' : ' cant-afford'}" data-garage-action="power"><span class="garage-power-delta">+10</span>${xpPriceHTML(price)}</button>` : ''}
         </div>
     </div>`;
 }
@@ -330,7 +400,8 @@ function garageCatalog(state, slot) {
     const isSuper = slot === 2;
     const open = slotOpen(state, slot);
     const gate = slotRequirement(state, slot);
-    const items = isSuper ? SUPER_CATALOG : [...MODULE_BY_ID.values()];
+    const crafted = state.craftedModules || [];
+    const items = isSuper ? SUPER_CATALOG : [...crafted.map(getModule), ...MASK_CATALOG];
     const installed = isSuper ? state.equippedSuper : state.equippedModules[slot];
     const owned = isSuper ? state.unlockedSupers : state.unlockedMasks;
     const unlockPrice = LOADOUT_SLOTS[slot].cost;
@@ -340,9 +411,10 @@ function garageCatalog(state, slot) {
     const chargeHint = isSuper ? '<p class="garage-charge-hint">Собирайте синие искры. При 100% заряда супер срабатывает автоматически.</p>' : '';
     const modeLabels = { DRIVE: 'Драйв и скоростные секторы Экспедиции', CLEARANCE: 'Зачистка и боевые секторы Экспедиции',
         EXPEDITION: 'Только в режиме «Экспедиция»' };
-    return unlock + chargeHint + items.map(item => {
+    return unlock + chargeHint + items.map((item, index) => {
         const other = !isSuper && item.id === state.equippedModules[1 - slot];
-        const have = owned.includes(item.id), active = installed === item.id;
+        const conflict = !isSuper && !other && modulesOverlap(item, getModule(state.equippedModules[1 - slot]));
+        const have = (item.parts ? crafted : owned).includes(item.id), active = installed === item.id;
         const action = active ? 'remove' : have ? 'equip' : 'buy';
         const locked = !open || other || (!have && item.contractOnly);
         const label = active ? 'Снять' : other ? LOADOUT_SLOTS[1 - slot].name : have ? 'Установить'
@@ -350,9 +422,10 @@ function garageCatalog(state, slot) {
         const style = active ? 'btn-ship-action equipped' : have ? 'btn-ship-action select'
             : item.contractOnly ? 'btn-equip-title lock'
             : `btn-ship-action buy${locked || state.sparks < item.cost ? ' cant-afford' : ''}`;
+        const details = moduleParts(item).map(part => `<p>${part.desc}${part.mode ? `<strong class="garage-item-mode">${modeLabels[part.mode]}</strong>` : ''}</p>`).join('');
         return `<article class="ship-card garage-item${active ? ' selected' : ''}">
-            <span class="garage-item-icon" aria-hidden="true">${garageEmblem(item.id, 'catalog-' + item.id)}</span>
-            <div><h4>${item.name}</h4><p>${item.desc}${item.mode ? `<strong class="garage-item-mode">${modeLabels[item.mode]}</strong>` : ''}</p>
+            <span class="garage-item-icon" aria-hidden="true">${garageEmblem(item.parts ? 'fusion' : item.id, 'catalog-' + index)}</span>
+            <div><h4>${garageModuleName(item)}</h4>${details}${conflict ? '<p class="garage-item-mode">Снимите общий модуль из другого слота</p>' : ''}
                 <footer><small>[[xp:bolt]] ${item.power} ед.</small>
                 <button type="button" class="${style}" data-garage-action="${action}" data-item="${item.id}" ${locked ? 'disabled' : ''}>${label}</button></footer>
             </div></article>`;
@@ -360,21 +433,26 @@ function garageCatalog(state, slot) {
 }
 
 defineNeonDriftGameMethods({
-    renderUpgradeGarage() {
+    renderUpgradeGarage(flashResult = false) {
         const root = document.getElementById('upgradeGarage');
         const state = this.pass.state, slot = this.garageSlot;
-        const selecting = Number.isInteger(slot);
+        const crafting = slot === 'craft';
+        const selecting = crafting || Number.isInteger(slot);
         const inventory = document.getElementById('garageInventory');
         const position = inventory.scrollTop;
         const focused = root.contains(document.activeElement) ? document.activeElement.dataset : null;
+        root.classList.toggle('garage-crafting', crafting);
+        inventory.classList.toggle('garage-craft-inventory', crafting);
         document.getElementById('garageBalance').textContent = state.sparks.toLocaleString('ru-RU');
         document.getElementById('garageControls').innerHTML = garageSlotRow(state, 0, slot) + garageSlotRow(state, 1, slot)
-            + garagePowerBlock(state) + garageSlotRow(state, 2, slot);
+            + garageCraftEntry(state, crafting) + garagePowerBlock(state) + garageSlotRow(state, 2, slot);
         document.getElementById('garageDisplay').classList.toggle('hidden', selecting);
-        document.getElementById('garageSelector').classList.toggle('hidden', !selecting);
+        const selector = document.getElementById('garageSelector');
+        selector.classList.toggle('hidden', !selecting);
+        selector.setAttribute('aria-label', crafting ? 'Крафт модулей' : 'Выбор оборудования');
         if (selecting) {
-            document.getElementById('garageSelectionName').textContent = LOADOUT_SLOTS[slot].name;
-            inventory.innerHTML = garageCatalog(state, slot);
+            document.getElementById('garageSelectionName').textContent = crafting ? 'Крафт модулей' : LOADOUT_SLOTS[slot].name;
+            inventory.innerHTML = crafting ? garageCraftPanel(state, this.garageCraftParts, this.garageCraftSlot, flashResult) : garageCatalog(state, slot);
             inventory.scrollTop = this.garagePreviousSlot === slot ? position : 0;
         } else {
             inventory.replaceChildren();
@@ -382,7 +460,8 @@ defineNeonDriftGameMethods({
         }
         this.garagePreviousSlot = slot;
         this.garagePose = null;
-        if (focused?.item) root.querySelector(`button[data-item="${focused.item}"]`)?.focus({ preventScroll: true });
+        if (focused?.craftPart !== undefined) root.querySelector(`button[data-craft-part="${focused.craftPart}"]`)?.focus({ preventScroll: true });
+        else if (focused?.item) root.querySelector(`button[data-item="${focused.item}"]`)?.focus({ preventScroll: true });
         else if (focused?.slot) root.querySelector(`button[data-slot="${focused.slot}"]`)?.focus({ preventScroll: true });
         else if (focused?.garageAction === 'power') root.querySelector('[data-garage-action="power"]')?.focus({ preventScroll: true });
     },
@@ -396,6 +475,35 @@ defineNeonDriftGameMethods({
         clearTimeout(this.garageFeedbackTimer);
         status.replaceChildren(banner);
         this.garageFeedbackTimer = setTimeout(() => banner.remove(), warning ? 4600 : 3300);
+    },
+
+    onGarageCraftSelection(button) {
+        const { garageAction, craftPart, item } = button.dataset;
+        if (garageAction === 'craft-socket') {
+            const slot = Number(craftPart);
+            if (slot !== 0 && slot !== 1) return;
+            this.garageCraftSlot = slot === this.garageCraftSlot ? null : slot;
+            this.sound.playUiClick();
+            this.renderUpgradeGarage();
+            if (this.garageCraftSlot === null) {
+                document.querySelector(`#garageInventory button[data-craft-part="${slot}"]`)?.focus();
+                return;
+            }
+            const picker = document.getElementById('garageCraftPicker');
+            (picker?.querySelector('[aria-pressed="true"]') || picker?.querySelector('.garage-craft-choice:not(:disabled)'))?.focus();
+            return;
+        }
+
+        const slot = this.garageCraftSlot;
+        if (slot !== 0 && slot !== 1) return;
+        const next = garageAction === 'craft-clear' ? '' : item;
+        if (garageAction === 'craft-pick' && (!this.pass.state.unlockedMasks.includes(next) || next === this.garageCraftParts[1 - slot])) return;
+        const changed = next !== this.garageCraftParts[slot];
+        this.garageCraftParts[slot] = next;
+        this.garageCraftSlot = null;
+        this.sound.playUiClick();
+        this.renderUpgradeGarage(changed);
+        document.querySelector(`#garageInventory button[data-craft-part="${slot}"]`)?.focus();
     },
 
     onGarageAction(event) {
@@ -412,15 +520,26 @@ defineNeonDriftGameMethods({
             document.getElementById('shopTabShips').focus();
             return;
         }
-        if (action === 'slot' || action === 'back') {
-            this.garageSlot = action === 'slot' ? Number(button.dataset.slot) : null;
+        if (action === 'slot' || action === 'craft' || action === 'back') {
+            if (action === 'craft') {
+                if (slot === 'craft') return;
+                this.garageCraftParts = ['', ''];
+                this.garageCraftSlot = null;
+            }
+            this.garageSlot = action === 'back' ? null : action === 'craft' ? 'craft' : Number(button.dataset.slot);
             this.sound.playUiClick();
             this.renderUpgradeGarage();
-            const target = action === 'slot' ? '[data-garage-action="back"]' : `[data-slot="${slot}"]`;
+            const target = action !== 'back' ? '[data-garage-action="back"]'
+                : slot === 'craft' ? '[data-garage-action="craft"]' : `[data-slot="${slot}"]`;
             document.querySelector('#upgradeGarage ' + target)?.focus();
             return;
         }
-        const error = changeLoadout(this.pass.state, action, slot, button.dataset.item);
+        if (slot === 'craft' && ['craft-socket', 'craft-pick', 'craft-clear'].includes(action)) {
+            this.onGarageCraftSelection(button);
+            return;
+        }
+        const error = action === 'fuse' && slot === 'craft' ? craftModule(this.pass.state, ...this.garageCraftParts)
+            : changeLoadout(this.pass.state, action, slot, button.dataset.item);
         if (error) {
             this.sound.playUiBack();
             this.showGarageFeedback(error, true);
@@ -432,12 +551,15 @@ defineNeonDriftGameMethods({
             }
             return;
         }
+        if (action === 'fuse') this.garageCraftSlot = null;
         this.pass.triggerSave(true);
         this.updateAllUI();
         this.renderUpgradeGarage();
-        if (['power', 'unlock', 'buy'].includes(action)) this.sound.playLevelUp();
+        if (['power', 'unlock', 'buy', 'fuse'].includes(action)) this.sound.playLevelUp();
         else this.sound.playUiClick();
-        this.showGarageFeedback({ power: 'Лимит увеличен на 10 ед.', unlock: 'Слот открыт', buy: 'Добавлено в коллекцию', equip: 'Установлено', remove: 'Снято' }[action]);
+        this.showGarageFeedback({ power: 'Лимит увеличен на 10 ед.', unlock: 'Слот открыт', buy: 'Добавлено в коллекцию', equip: 'Установлено',
+            remove: 'Снято', fuse: 'Сплав создан. Установите его в слоте модуля.' }[action]);
+        if (action === 'fuse') document.querySelector('#garageInventory button[data-craft-part="0"]')?.focus({ preventScroll: true });
         if (action === 'unlock') document.querySelector('#garageInventory button:not(:disabled)')?.focus({ preventScroll: true });
     },
 
@@ -481,7 +603,7 @@ defineNeonDriftGameMethods({
             this.garageGeometry = geometry;
         }
 
-        const selecting = Number.isInteger(this.garageSlot);
+        const selecting = this.garageSlot === 'craft' || Number.isInteger(this.garageSlot);
         const view = this.garageWindowView;
         if (!selecting || view.time === null) {
             this.garageWindowStartedAt ??= now;

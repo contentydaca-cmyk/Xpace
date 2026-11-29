@@ -49,12 +49,29 @@ const XpaceLanguage = (() => {
 Супер|Super
 В магазин|Back to shop
 Лимит мощности|Power capacity
-Куплено модулей и суперов|Modules and supers purchased
 Свободно|Empty
 Максимум|Maximum
 ед.|power
 Назад к кораблю|Back to ship
 Выбор оборудования|Equipment selection
+Крафт модулей|Module crafting
+Первый крафт бесплатно|First craft is free
+Для крафта нужны два разных модуля из вашей коллекции.|Crafting requires two different modules from your collection.
+Выберите модуль|Choose a module
+Выберите первый модуль|Choose the first module
+Выберите второй модуль|Choose the second module
+Схема крафта|Crafting recipe
+Сплав|Fusion
+1 слот|1 slot
+Исходные модули сохраняются.|You keep both original modules.
+Мощность|Power draw
+Уже в коллекции|Already owned
+Скрафтить|Craft
+Бесплатно|Free
+Выберите два разных модуля из коллекции|Choose two different modules from your collection
+Такой сплав уже в коллекции|You already own this fusion
+Сплав создан. Установите его в слоте модуля.|Fusion crafted. Equip it in a module slot.
+Снимите общий модуль из другого слота|Remove the shared module from the other slot
 Откройте первый слот и купите модуль|Unlock the first slot and buy a module
 Купите хотя бы один модуль|Buy at least one module
 Сначала откройте первый слот|Unlock the first slot first
@@ -69,7 +86,6 @@ const XpaceLanguage = (() => {
 Перегрузка! Улучшите лимит мощности или снимите оборудование.|Over capacity! Upgrade the reactor or remove equipment.
 Уже установлен в другом слоте|Equipped in the other slot
 Достигнут максимальный уровень|Maximum level reached
-Пополните коллекцию модулей и суперов|Buy more modules or supers
 Лимит увеличен на 10 ед.|Capacity increased by 10
 Слот открыт|Slot unlocked
 Добавлено в коллекцию|Added to collection
@@ -227,7 +243,9 @@ XPACE ПАСС|XPACE PASS
 ведите пальцем по экрану для маневрирования.|drag to steer.
 НАСТРОЙКИ|SETTINGS
 ЗВУК И ЭКРАН|SOUND AND DISPLAY
-Звук и синтвейв-музыка|Sound and synthwave music
+Весь звук|All sound
+Громкость музыки|Music volume
+Громкость звуковых эффектов|Sound effects volume
 Тряска экрана при взрывах|Screen shake on explosions
 Полноэкранный режим|Fullscreen
 ВКЛ|ON
@@ -340,10 +358,16 @@ XPACE ПАСС|XPACE PASS
 Мятные дуги с серебристыми кристаллами на углах.|Mint-colored arcs with silver crystals at the corners.
 КРАСНЫЙ СЕКТОР|RED SECTOR
 Бронепластины аварийного сектора с янтарными метками.|Emergency-sector armor plates with amber markings.
+ГРАВИШЛЮЗ|GRAVITY AIRLOCK
+Изогнутые створки шлюза и два гироскопических замка.|Curved airlock doors with twin gyroscopic locks.
 ЗОЛОТОЙ МЕРИДИАН|GOLD MERIDIAN
 Двойная латунная окантовка с вырезами и ромбами в углах.|Double brass trim with notches and diamond-cut corners.
 СИГНАЛ-77|SIGNAL-77
 Радиомодуль в углу и бегущий импульс по шкале осциллографа.|A corner radio module and a pulse traveling across an oscilloscope trace.
+ХРОНОРАЗЛОМ|CHRONO FRACTURE
+Осколки рамки на мгновение расходятся и сходятся вдоль разлома.|Frame fragments drift apart for a moment, then snap back along the fracture.
+НЕЙРОМЕДУЗА|NEURO JELLY
+Две светящиеся медузы тянутся друг к другу вдоль краёв профиля.|Two glowing jellyfish reach toward each other along the profile’s edges.
 СОТОВЫЙ ЩИТ|HONEYCOMB GUARD
 Разомкнутый контур из гранёных бронесот на противоположных углах.|An open outline with faceted armor cells on opposite corners.
 Рамка профиля снята.|Profile frame removed.
@@ -459,6 +483,9 @@ XPACE ПАСС|XPACE PASS
 Сложный контракт: собрать 75 жёлтых монет за серию вылетов.|Hard contract: collect 75 yellow coins across runs.
 Загрузка глобального рейтинга...|Loading global leaderboard...
 ЛОКАЛЬНЫЕ ДАННЫЕ|LOCAL DATA
+ОБНОВЛЕНИЕ|UPDATING
+В этом режиме пока нет сохранённых рекордов.|No saved scores for this mode yet.
+Не удалось обновить рейтинг.|Could not refresh the leaderboard.
 (Вы)|(You)
 Ваш рекорд|Your record
 Ловец Искр|Spark Hunter
@@ -624,6 +651,14 @@ GOLD-ПРОТОКОЛ «МИДАС»|MIDAS GOLD PROTOCOL
 Призрачный ускоритель: +35% к скорости заряда супера!|Phantom accelerator: Your super charges 35% faster!
 СТАНДАРТНЫЙ СЛЕД|DEFAULT TRAIL
 Фирменный след выбранного корабля.|The equipped ship’s signature trail.
+КОБАЛЬТОВАЯ ДУГА|COBALT ARC
+Синие молнии ветвятся по краям шлейфа и оставляют белые искры.|Blue lightning branches along the trail, leaving white sparks behind.
+НЕФРИТОВЫЙ КОНТУР|JADE CIRCUIT
+Мятные импульсы бегут по двум дорожкам, как по печатной плате.|Mint-green pulses race along twin circuit traces.
+МЕДНЫЙ РЕАКТОР|COPPER REACTOR
+Из раскалённых медных колец вырываются короткие вспышки и угольки.|Brief flashes and embers burst from red-hot copper rings.
+РТУТНЫЙ ВИХРЬ|MERCURY VORTEX
+Две серебристые струи закручиваются в спираль и распадаются на капли.|Twin silver streams spiral and break into droplets.
 Бирюзовая и розовая ленты переплетаются вокруг полосатого солнца.|Turquoise and pink ribbons weave around a striped sunset.
 Лаймовые разряды рассыпаются на искры и пузырьки.|Lime-green discharges scatter into sparks and bubbles.
 БАГРОВЫЙ ИМПУЛЬС|CRIMSON PULSE
@@ -817,9 +852,73 @@ DEV КОНСОЛЬ|DEV CONSOLE
 Все старые гостевые профили скрыты из Топ-20!|All old guest profiles hidden from the Top 20!
 ↺ Список скрытых игроков очищен!|↺ Hidden player list cleared!
 Сдвинуто на следующий день! Откройте «БОНУС ДНЯ».|Moved to the next day. Open DAILY BONUS.
+У кромки трассы|At the Track's Edge
+Совершить 40 опасных обгонов в «Драйве».|Make 40 near misses in Drive.
+Патруль обломков|Debris Patrol
+Уничтожить 85 астероидов и НЛО в «Зачистке».|Destroy 85 asteroids and UFOs in Clearance.
+Жёлтый сигнал|Yellow Signal
+Собрать 40 жёлтых монет за несколько вылетов.|Collect 40 yellow coins across runs.
+Полевой ремонт|Field Repairs
+Выбрать 10 межсекторных улучшений в «Экспедиции».|Choose 10 refits between Expedition sectors.
+Дальний рубеж|Far Frontier
+Пройти 18 секторов «Экспедиции» за один или несколько вылетов.|Clear 18 Expedition sectors across one or more runs.
+Последний дозор|Last Watch
+Победить 5 боссов за один или несколько вылетов.|Defeat five bosses across one or more runs.
+Контракты|Contracts
+Награды|Rewards
+Капсулы|Capsules
+Капсула дня|Daily Capsule
+Ждёт вылета|Earn on a run
+Готова к открытию|Ready to open
+Открыта сегодня|Opened today
+Открыта|Opened
+Закрыта|Locked
+Стандарт|Standard
+Стандартная|Standard
+Усиленная|Reinforced
+За один вылет|In one run
+или|or
+В запасе одна.|Holds one capsule.
+Очки за вылет|Run Score
+Секторы за вылет|Sectors per Run
+Выполненные контракты|Completed Contracts
+С полученной наградой|Claim the contract reward
+Засчитано|Counted
+Драйв и Зачистка|Drive and Clearance
+Экспедиция|Expedition
+Рекорд|Best
+Что внутри|Possible Drops
+Один приз за капсулу. Повтор предмета превращается в искры.|One prize per capsule. A duplicate item converts to sparks.
+Эксклюзивы капсул|Capsule Exclusives
+Эксклюзив|Exclusive
+Предпросмотр рамок|Frame Preview
+Рамка профиля|Profile Frame
+Игровой профиль|Player Profile
+Вскрытие капсулы|Opening Capsule
+Пропустить анимацию|Skip Animation
+Награда получена|Reward Received
+Готово|Done
+Жёлтые искры|Yellow Sparks
+Модуль|Module
+Эксклюзивный скин|Exclusive Skin
+Эксклюзивный след|Exclusive Trail
+Эксклюзивная рамка|Exclusive Frame
+Эксклюзивный цвет профиля|Exclusive Profile Color
+Предмет уже в коллекции. Начислены искры.|You already own this item. Sparks awarded.
+ОБСИДИАНОВЫЙ КУРЬЕР|OBSIDIAN COURIER
+Курьер с раздвижными бронекрыльями и мятным реактором. Выпадает из капсул.|A courier with deployable armored wings and a mint reactor. Found in capsules.
+ШЛЕЙФ РАЗЛОМА|RIFT TRAIL
+Две прерывистые плазменные ленты оставляют гранёные отблески. Выпадает из капсул.|Two broken plasma ribbons leave faceted glints. Found in capsules.
+КОНТУР ШЛЮЗА|AIRLOCK FRAME
+Скошенные литые углы с мятными замками. Выпадает из капсул.|Beveled cast corners with mint latches. Found in capsules.
+ИОННЫЙ ШЁЛК|ION SILK
+На винно-фиолетовых складках шёлка скользит тёплый янтарный блик. Выпадает из капсул.|Warm amber light glides along wine-purple folds of silk. Found in capsules.
 `.trim().split('\n').map(line => line.split('|')));
 
     const patterns = [
+        [/^Вскрыть капсулу: (.+)$/, (_, name) => 'Open capsule: ' + translate(name)],
+        [/^([\d ]+) очков$/, '$1 points'],
+        [/^(\d+) сектора$/, '$1 sectors'],
         [/^Куплено · (\d+\/\d+)$/, 'Purchased · $1'],
         [/^Не хватает искр: (\d+)$/, 'More sparks needed: $1'],
         [/^(\d+) ед\.$/, '$1 power'],
@@ -886,7 +985,7 @@ DEV КОНСОЛЬ|DEV CONSOLE
         [/^Контракт «(.+)» снят со слота$/, (_, name) => 'Contract “' + translate(name) + '” removed'],
         [/^Контракт «(.+)» взят в работу$/, (_, name) => 'Contract “' + translate(name) + '” accepted'],
         [/^Контракт выполнен: \+(\d+) Жёлтых Искр!$/, 'Contract complete: +$1 yellow sparks!'],
-        [/^РЕЖИМ: (.+?)(?: · (ЛОКАЛЬНЫЕ ДАННЫЕ))?$/, (_, mode, source) => 'MODE: ' + translate(mode) + (source ? ' · ' + translate(source) : '')],
+        [/^РЕЖИМ: (.+?)(?: · (ЛОКАЛЬНЫЕ ДАННЫЕ|ОБНОВЛЕНИЕ))?$/, (_, mode, status) => 'MODE: ' + translate(mode) + (status ? ' · ' + translate(status) : '')],
         [/^Пока нет рекордов в режиме «(.+)»\. Станьте первым!$/, (_, mode) => 'No scores in ' + translate(mode) + ' yet. Be the first!'],
         [/^Топ-20 \((.+)\) обновлён!$/, (_, mode) => 'Top 20 (' + translate(mode) + ') updated!'],
         [/^Титул «(.+)» установлен в профиль!$/, (_, title) => 'Title “' + translate(title) + '” equipped!'],

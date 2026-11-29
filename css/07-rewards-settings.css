@@ -596,6 +596,37 @@
             font-weight: 800;
             color: #f1f5f9;
         }
+        .settings-volume-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0 8px;
+            padding: 8px 10px 1px;
+            border: 1px solid rgba(0, 245, 212, 0.24);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #f1f5f9;
+            font-size: .76rem;
+            font-weight: 800;
+        }
+        .settings-volume-row output {
+            color: #8affeb;
+            font-variant-numeric: tabular-nums;
+        }
+        .settings-volume-row input {
+            grid-column: 1 / -1;
+            width: 100%;
+            min-width: 0;
+            min-height: 44px;
+            margin: 0;
+            accent-color: #00f5d4;
+            cursor: pointer;
+        }
+        .settings-volume-row input:focus-visible {
+            outline: 2px solid #8affeb;
+            outline-offset: -3px;
+            border-radius: 6px;
+        }
         .btn-setting-pill {
             padding: 6px 11px;
             border-radius: 9px;

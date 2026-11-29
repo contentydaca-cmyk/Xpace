@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Xpace 2.1</title>
+    <title>Xpace 2.3</title>
     <link rel="stylesheet" href="./css/01-base.css">
     <link rel="stylesheet" href="./css/02-menu.css">
     <link rel="stylesheet" href="./css/03-profile-hangar.css">
@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./css/12-profile-skins.css">
     <link rel="stylesheet" href="./css/13-terminal.css">
     <link rel="stylesheet" href="./css/14-upgrades.css">
+    <link rel="stylesheet" href="./css/15-capsules.css">
 </head>
 <body class="xpace-booting">
     <section id="xpaceTerminal" class="boot-terminal" aria-label="Xpace terminal" hidden>
@@ -64,7 +65,7 @@
                 </svg>
                 <span>XPACE // ARCADE SYSTEM</span>
             </div>
-            <span class="xpace-intro__build">NEON LINK · BUILD 2.1</span>
+            <span class="xpace-intro__build">NEON LINK · BUILD 2.3</span>
         </header>
 
         <div class="xpace-intro__core">
@@ -315,7 +316,7 @@
 
                 <div id="hmLogoTrigger" class="hm-logo-wrap" style="cursor:pointer;" title="Xpace">
                     <div class="hm-title-top">Xpace</div>
-                    <div class="hm-title-sub">2.1</div>
+                    <div class="hm-title-sub">2.3</div>
                 </div>
 
                 <!-- Карточка Игрового Профиля и кнопка Настроек в меню -->
@@ -598,6 +599,9 @@
                 </div>
 
                 <button id="btnRestart" class="btn-primary" type="button">▶ ИГРАТЬ СНОВА</button>
+                <button id="btnCapsulesEnd" class="capsule-end-button hidden" type="button">
+                    [[xp:gift]] <span>Капсулы</span> <strong id="capsulesEndCount"></strong>
+                </button>
 
                 <div class="menu-actions-grid">
                     <button id="btnOpenLeaderboardEnd" class="retro-sub-btn btn-leaderboard" type="button">
@@ -792,9 +796,9 @@
             <div class="retro-card profile-card contracts-card" style="max-height:88dvh;">
                 <div class="lb-header">
                     <div style="display:flex; align-items:center; gap:9px;">
-                        <span style="font-size:1.2rem;">[[xp:scroll]]</span>
+                        <span style="font-size:1.2rem;" aria-hidden="true"><span class="contracts-heading-label">[[xp:scroll]]</span><span class="capsules-heading-label">[[xp:gift]]</span></span>
                         <div>
-                            <h2 class="hm-title-top" style="font-size:1.05rem; margin:0;">КОНТРАКТЫ</h2>
+                            <h2 class="hm-title-top" style="font-size:1.05rem; margin:0;"><span class="contracts-heading-label">КОНТРАКТЫ</span><span class="capsules-heading-label">Капсулы</span></h2>
                             <div class="contracts-subtitle">1 СЛОТ · ОДИН КОНТРАКТ ЗА РАЗ</div>
                         </div>
                     </div>
@@ -802,9 +806,18 @@
                 </div>
 
                 <div class="contracts-wallet-bar">
-                    <span class="contracts-wallet-label">ВАШИ ИСКРЫ:</span>
-                    <span id="profileSparksCounter" class="pixel-text contracts-wallet-value">0 [[xp:spark]]</span>
+                    <div class="contracts-wallet-chip">
+                        <span class="contracts-wallet-label">ВАШИ ИСКРЫ:</span>
+                        <span id="profileSparksCounter" class="pixel-text contracts-wallet-value">0 [[xp:spark]]</span>
+                    </div>
                     <button id="btnClaimAllContracts" class="btn-claim-all" type="button">ЗАБРАТЬ ВСЁ</button>
+                </div>
+
+                <div class="contract-sections" role="group" aria-label="Награды">
+                    <button id="btnContractSection" type="button" aria-controls="contractScroll" aria-pressed="true">Контракты</button>
+                    <button id="btnCapsuleSection" type="button" aria-controls="capsuleScroll" aria-pressed="false">
+                        Капсулы <span id="capsulesTabCount" class="hidden"></span>
+                    </button>
                 </div>
 
                 <div id="contractSlotsBar" class="contract-slots"></div>
@@ -818,11 +831,31 @@
                     <button class="contract-filter-btn" data-filter="CLAIMED" type="button">ПОЛУЧЕНО</button>
                 </div>
 
-                <div class="profile-scroll-area contracts-scroll">
+                <div id="contractScroll" class="profile-scroll-area contracts-scroll">
                     <div id="profileContractsList" class="titles-list"></div>
+                </div>
+                <div id="capsuleScroll" class="profile-scroll-area contracts-scroll hidden">
+                    <div id="capsulesList"></div>
                 </div>
             </div>
         </div>
+
+        <dialog id="capsuleDialog" class="capsule-dialog" aria-labelledby="capsuleDialogTitle">
+            <div class="capsule-dialog-content">
+                <h2 id="capsuleDialogTitle">Вскрытие капсулы</h2>
+                <div class="capsule-stage">
+                    <canvas id="capsuleScene" width="420" height="278" aria-hidden="true"></canvas>
+                    <div id="capsuleReward" class="capsule-reward hidden" tabindex="-1" role="group" aria-labelledby="capsuleRewardKind capsuleRewardName">
+                        <div id="capsuleRewardArt" class="capsule-reward-art" aria-hidden="true"></div>
+                        <span id="capsuleRewardKind" class="capsule-reward-kind"></span>
+                        <strong id="capsuleRewardName"></strong>
+                        <small id="capsuleRewardNote" class="hidden"></small>
+                    </div>
+                </div>
+                <button id="btnSkipCapsule" class="capsule-dialog-button" type="button" autofocus>Пропустить анимацию</button>
+                <button id="btnCloseCapsule" class="capsule-dialog-button hidden" type="button">Готово</button>
+            </div>
+        </dialog>
 
         <!-- Отдельное модальное окно Настроек (Звук, Экран, Аккаунт, Код переноса) -->
         <div id="settingsOverlay" class="overlay hidden">
@@ -855,9 +888,19 @@
                         <div class="settings-toggle-row">
                             <div class="settings-toggle-label">
                                 <span>[[xp:volume]]</span>
-                                <span>Звук и синтвейв-музыка</span>
+                                <span>Весь звук</span>
                             </div>
                             <button id="btnSettingsSound" class="btn-setting-pill" type="button">ВКЛ</button>
+                        </div>
+                        <div class="settings-volume-row">
+                            <label for="musicVolume">Громкость музыки</label>
+                            <output id="musicVolumeValue" for="musicVolume">45%</output>
+                            <input id="musicVolume" type="range" min="0" max="100" step="1" value="45">
+                        </div>
+                        <div class="settings-volume-row">
+                            <label for="effectsVolume">Громкость звуковых эффектов</label>
+                            <output id="effectsVolumeValue" for="effectsVolume">100%</output>
+                            <input id="effectsVolume" type="range" min="0" max="100" step="1" value="100">
                         </div>
                         <div class="settings-toggle-row">
                             <div class="settings-toggle-label">
@@ -1385,6 +1428,7 @@
                         [[xp:shield]] ЗАЩИТА ТОПА: Текущий профиль скрыт из Топ-20
                     </div>
 
+
                     <div class="dev-section">
                         <div class="dev-sec-title">1. ТЕСТ-АККАУНТ (БЕЗ ПОПАДАНИЯ В ТОП)</div>
                         <div class="dev-grid-2">
@@ -1459,6 +1503,7 @@
     <script src="./js/06-trail-art.js"></script>
     <script src="./js/06-cosmetic-data.js"></script>
     <script src="./js/06-loadout.js"></script>
+    <script src="./js/06-capsules.js"></script>
     <script src="./js/07-online.js"></script>
     <script src="./js/08-cloud-save.js"></script>
     <script src="./js/09-audio.js"></script>
@@ -1474,6 +1519,8 @@
     <script src="./js/game/05-events.js"></script>
     <script src="./js/game/06-daily-rewards.js"></script>
     <script src="./js/game/07-profile-ui.js"></script>
+    <script src="./js/game/07-capsule-art.js"></script>
+    <script src="./js/game/07-capsules-ui.js"></script>
     <script src="./js/game/08-shop-ui.js"></script>
     <script src="./js/game/08-upgrades-icons.js"></script>
     <script src="./js/game/08-upgrades-ui.js"></script>

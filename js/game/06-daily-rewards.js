@@ -267,7 +267,7 @@
                 this.state = 'TITLE_DROP';
                 this.pointerActive = false;
                 this.activePointerId = null;
-                this.sound.stopBgm();
+                this.sound.pauseBgm();
 
                 if (!this.pass.state.unlockedTitles.includes('bratukha_42')) {
                     this.pass.state.unlockedTitles.push('bratukha_42');
@@ -326,9 +326,11 @@
                 if (this._stateBeforeTitleDrop === 'PLAYING') {
                     this.state = 'PLAYING';
                     this.lastFrameTime = performance.now();
-                    this.sound.startBgm(this.flightMode(), this.overdriveActive);
+                    this.sound.startBgm(this.gameMode, this.overdriveActive);
                 } else {
                     this.state = 'MENU';
+                    const shop = document.getElementById('hangarOverlay');
+                    this.sound.startBgm(shop && !shop.classList.contains('hidden') ? 'SHOP' : 'MENU');
                 }
             }
         });

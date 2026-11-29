@@ -13,9 +13,10 @@
         }
 
         /* XPACE v1.7: стартовая заставка, не вмешивается в игровой цикл */
-        function initXpaceIntro(onDone) {
+        function initXpaceIntro(onDone, onLeaving) {
             const intro = document.getElementById('xpaceIntro');
             if (!intro) {
+                onLeaving();
                 onDone();
                 return;
             }
@@ -56,6 +57,7 @@
                 status.textContent = 'КАНАЛ ОТКРЫТ · ДОБРО ПОЖАЛОВАТЬ, ПИЛОТ';
                 intro.setAttribute('aria-busy', 'false');
                 intro.classList.add('is-complete');
+                onLeaving();
                 requestAnimationFrame(() => intro.classList.add('is-leaving'));
                 window.setTimeout(removeIntro, reducedMotion ? 180 : 720);
             }
@@ -105,11 +107,13 @@
             const wrapper = document.getElementById('game-wrapper');
             wrapper.inert = true;
             const startIntro = () => {
+                const game = bootXpaceGame();
                 initXpaceIntro(() => {
                     wrapper.inert = false;
                     document.body.classList.remove('xpace-booting');
+                }, () => {
+                    if (game.state === 'MENU') game.sound.startBgm('MENU');
                 });
-                bootXpaceGame();
             };
             XpaceLanguage.start();
             const terminalRevision = '1.9.9.1';
@@ -180,15 +184,15 @@
         }
 
         function bootXpaceGame() {
-            if (window.__xpace) return;
+            if (window.__xpace) return window.__xpace;
             const game = new NeonDriftGame();
-            game.bindShopControls();
             game.startLoop();
             // Cached background signs may have been painted during the font swap.
             document.fonts?.ready.then(() => {
                 game._vhsCache = null;
                 game._clearanceBgCache = null;
             });
+            return game;
         }
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', launchXpace, { once: true });

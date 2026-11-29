@@ -89,7 +89,6 @@
                 document.getElementById('profileOverlay').classList.add('hidden');
                 document.getElementById('hangarOverlay').classList.add('hidden');
                 document.getElementById('onlineOverlay').classList.add('hidden');
-                this.sound.stopBgm();
                 this.clearActiveBuffIndicators();
                 document.getElementById('startOverlay').classList.remove('hidden');
                 this.updateAllUI();
@@ -98,6 +97,7 @@
             },
 
             startGame() {
+                this.sound.stopBgm();
                 this.keys={};this.pointerActive=false;this.activePointerId=null;
                 this._requiemMorph=0;this.lastPlayerShotAt=-100;
                 this._trailAcc=0;this.trailSeq=0;
@@ -205,7 +205,7 @@
                 this.clearActiveBuffIndicators();
                 document.getElementById('shieldIndicator').classList.toggle('active', this.player.shield);
                 this.updateHud();
-                this.sound.startBgm(this.flightMode(), this.overdriveActive);
+                this.sound.startBgm(this.gameMode, this.overdriveActive);
             },
 
             flightMode() {
@@ -373,7 +373,7 @@
                 this.keys = {};
                 this.pointerActive = false;
                 this.activePointerId = null;
-                this.sound.stopBgm();
+                this.sound.pauseBgm();
                 this.sound.playLevelUp();
                 this.chooseExpeditionMission();
                 const next = run.mission;
@@ -427,7 +427,7 @@
                 this.updateExpedition();
                 this.difficulty = this.getRunDifficulty();
                 if (run.mission.key === 'boss') this.spawnClearanceBoss();
-                this.sound.startBgm(this.flightMode(), this.overdriveActive);
+                this.sound.startBgm(this.gameMode, this.overdriveActive);
             },
 
             pauseGame() {
@@ -436,7 +436,7 @@
                 this.state = 'PAUSED';
                 this.pointerActive = false;
                 this.activePointerId = null;
-                this.sound.stopBgm();
+                this.sound.pauseBgm();
                 this.updatePauseStats();
                 document.getElementById('pauseOverlay').classList.remove('hidden');
             },
@@ -448,7 +448,7 @@
                 this.state = 'PLAYING';
                 this.lastFrameTime = performance.now();
                 document.getElementById('pauseOverlay').classList.add('hidden');
-                this.sound.startBgm(this.flightMode(), this.overdriveActive);
+                this.sound.startBgm(this.gameMode, this.overdriveActive);
             },
 
             addOverdriveCharge(amount) {
@@ -476,7 +476,7 @@
                         document.getElementById('overdriveIndicator').classList.add('active');
                         document.getElementById('overdriveEdgeFx').classList.add('active');
                         this.sound.playOverdriveStart(ship.id);
-                        this.sound.startBgm(this.flightMode(), true);
+                        this.sound.startBgm(this.gameMode, true);
                         this.spawnExplosion(this.player.x, this.player.y, ship.superFormColor || '#ffd60a', 24);
                         this.addFloatingText(this.player.x, this.player.y - 24, '« ДРАЙВ ×2 »', '#ffd60a');
                     } else {
@@ -513,6 +513,10 @@
                 this.spawnExplosion(this.player.x, this.player.y, '#ff2a85', 22);
 
                 const finalScore = Math.floor(this.score);
+                if (finalScore >= CAPSULE_DAILY_SCORE || (this.expedition?.completed || 0) >= CAPSULE_DAILY_SECTORS) {
+                    const today = this.getLocalDayKey();
+                    if (today > this.pass.state.capsuleRunDay) this.pass.state.capsuleRunDay = today;
+                }
                 if (this.expedition) {
                     this.pass.state.bestExpeditionSectors = Math.max(this.pass.state.bestExpeditionSectors || 0, this.expedition.completed);
                 } else if (this.gameMode === 'CLEARANCE') {
@@ -690,7 +694,10 @@
                 document.getElementById('dotTabTrack').classList.toggle('active', notif.hasRewardReady);
                 document.getElementById('dotTabQuests').classList.toggle('active', notif.hasQuestReady);
 
-                const readyContractsCount = this.pass.getAvailableContractsCount();
+                const capsuleCount = availableCapsuleCount(this.pass.state);
+                document.getElementById('btnCapsulesEnd').classList.toggle('hidden', capsuleCount === 0);
+                document.getElementById('capsulesEndCount').textContent = String(capsuleCount);
+                const readyContractsCount = this.pass.getAvailableContractsCount() + capsuleCount;
                 const hasContractsReady = readyContractsCount > 0;
                 const readyContractsLabel = readyContractsCount > 9 ? '9+' : String(readyContractsCount);
 

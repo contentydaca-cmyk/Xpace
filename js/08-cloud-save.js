@@ -1,6 +1,8 @@
         /**
          * Облачное и локальное хранилище прогресса игрока + Таблица лидеров
          */
+        const LEADERBOARD_RETRY_MS = 5000;
+
         class CloudSaveManager {
             constructor(onDataLoadedCallback, onlineHub) {
                 this.onDataLoaded = onDataLoadedCallback;
@@ -17,6 +19,11 @@
                 this.auth = null;
                 this.user = null;
                 this.cloudReady = false;
+                this.leaderboardSource = 'local';
+                this.leaderboardCheckedAt = 0;
+                this.leaderboardRefresh = null;
+                this.leaderboardTriedCloud = false;
+                this.leaderboardRecords = [];
                 this.saveDebounce = null;
                 this.accountRelayDebounce = null;
                 this.fallbackUid = this.getOrCreateFallbackUid();
@@ -154,7 +161,10 @@
                 const older = newer === b ? a : b;
                 const sparkSnapshot = newer.sparks !== undefined ? newer : older;
                 const unlockedMasks = [...new Set([...a.unlockedMasks, ...b.unlockedMasks])];
+                const loadout = mergeLoadouts(older, newer, unlockedMasks, sparkSnapshot);
                 const retiredModuleRefunds = [...new Set([...a.retiredModuleRefunds, ...b.retiredModuleRefunds])];
+                const capsules = mergeCapsuleProgress(sparkSnapshot === a ? b : a, sparkSnapshot);
+                const sparks = sparksWithMergedCrafts(sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds), loadout.craftedModules, sparkSnapshot);
 
                 const mergedActiveIds = Array.from(new Set([
                     ...(Array.isArray(newer.activeContractIds) ? newer.activeContractIds : (newer.activeContractId ? [newer.activeContractId] : [])),
@@ -178,7 +188,8 @@
                     bestScoreClearance: maxClear,
                     bestSurviveSec: Math.max(Number(a.bestSurviveSec) || 0, Number(b.bestSurviveSec) || 0),
                     xp: Math.max(Number(a.xp) || 0, Number(b.xp) || 0),
-                    sparks: sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds),
+                    sparks: sparksWithCapsuleRewards(sparks, capsules.openedCapsules, sparkSnapshot),
+                    ...capsules,
                     sparkRewardRemainder: sparkSnapshot.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
                     bonusClaimsCount: Math.max(Number(a.bonusClaimsCount) || 0, Number(b.bonusClaimsCount) || 0),
                     totalRuns: Math.max(Number(a.totalRuns) || 0, Number(b.totalRuns) || 0),
@@ -192,7 +203,7 @@
                     unlockedShips: Array.from(new Set(['viper', ...(a.unlockedShips || []), ...(b.unlockedShips || [])])),
                     unlockedMasks,
                     retiredModuleRefunds,
-                    ...mergeLoadouts(older, newer, unlockedMasks),
+                    ...loadout,
                     unlockedTrails: Array.from(new Set(['default', ...(a.unlockedTrails || []), ...(b.unlockedTrails || [])])),
                     // A legacy snapshot must not reintroduce the retired gold entitlement.
                     unlockedThemes: Array.from(new Set(['default', ...(a.unlockedThemes || []), ...(b.unlockedThemes || [])]))
@@ -774,6 +785,7 @@
                     ...mergeProfileFrames(),
                     bonusClaimsCount: 0,
                     claimedContracts: [],
+                    ...mergeCapsuleProgress(),
                     activeContractId: null,
                     activeContractIds: [],
                     contractProgress: {},
@@ -819,7 +831,8 @@
                     equippedTheme: data.equippedTheme || safeData.equippedTheme || 'default',
                     equippedTitle: data.equippedTitle || safeData.equippedTitle || 'novice',
                     nickname: data.nickname !== undefined ? data.nickname : safeData.nickname,
-                    sparks: sparksWithModuleRefunds(sparkSnapshot, safeData.retiredModuleRefunds),
+                    sparks: sparksWithCapsuleRewards(sparksWithModuleRefunds(sparkSnapshot, safeData.retiredModuleRefunds),
+                        safeData.openedCapsules, sparkSnapshot),
                     sparkRewardRemainder: sparkSnapshot.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
                     activeContractId: data.activeContractId !== undefined ? data.activeContractId : safeData.activeContractId,
                     activeContractIds: Array.isArray(data.activeContractIds) ? [...data.activeContractIds] : (safeData.activeContractIds || []),
@@ -952,7 +965,7 @@
                 return Boolean(await this.syncFirebaseProfile(payload));
             }
 
-            async fetchTopLeaderboard(currentState, currentPassLevel, force = false) {
+            getCachedLeaderboard(currentState, currentPassLevel) {
                 const localEntry = this.isTesterProfile(currentState) ? null : {
                     ...this.leaderboardEntry(currentState, currentPassLevel),
                     updatedAt: Date.now()
@@ -972,14 +985,60 @@
                     });
                 }
 
-                const localRecords = localEntry ? [localEntry] : [];
-                this.leaderboardSource = 'local';
-                if (this.cloudReady && this.user && this.db && this.fb) {
+                const cached = this.online?.board ?? this.leaderboardRecords;
+                const records = localEntry ? [...cached, localEntry] : cached;
+                return this.online ? this.online.deduplicateRecords(records) : mergeLeaderboardRecords(records);
+            }
+
+            readLeaderboardSnapshot() {
+                const lbCol = this.fb.collection(this.db, 'artifacts', this.appId, 'public', 'data', 'leaderboard');
+                let unsubscribe, timeout;
+                let cached = null;
+                return new Promise(resolve => {
+                    timeout = setTimeout(() => resolve(cached), ONLINE_CONFIG.requestTimeoutMs);
+                    unsubscribe = this.fb.onSnapshot(lbCol, { includeMetadataChanges: true }, snapshot => {
+                        if (snapshot.metadata.fromCache) cached = snapshot;
+                        else resolve(snapshot);
+                    }, () => resolve(cached));
+                }).finally(() => {
+                    clearTimeout(timeout);
+                    unsubscribe?.();
+                });
+            }
+
+            requestLeaderboardRefresh(force = false) {
+                if (this.leaderboardRefresh) return this.leaderboardRefresh;
+
+                const canReadCloud = Boolean(this.cloudReady && this.user && this.db && this.fb);
+                const maxAge = this.leaderboardSource === 'local' ? LEADERBOARD_RETRY_MS : ONLINE_CONFIG.leaderboardFreshMs;
+                if (!force && this.leaderboardTriedCloud === canReadCloud && Date.now() - this.leaderboardCheckedAt < maxAge) return null;
+                if (!force && !canReadCloud && this.online?.status === 'ONLINE' && Date.now() - this.online.lastSyncAt < ONLINE_CONFIG.leaderboardFreshMs) {
+                    this.leaderboardSource = 'relay';
+                    this.leaderboardCheckedAt = this.online.lastSyncAt;
+                    this.leaderboardTriedCloud = false;
+                    return null;
+                }
+
+                this.leaderboardTriedCloud = canReadCloud;
+                // On a first visit the relay can fetch in parallel while Firestore connects.
+                const relay = this.online && (!canReadCloud || !this.online.board.length) ? this.online.probe(force) : null;
+                const result = this.refreshLeaderboard(canReadCloud, force, relay).then(source => {
+                    this.leaderboardSource = source;
+                    this.leaderboardCheckedAt = Date.now();
+                    return source;
+                }).finally(() => {
+                    this.leaderboardRefresh = null;
+                });
+                this.leaderboardRefresh = { result, preview: canReadCloud ? relay : null };
+                return this.leaderboardRefresh;
+            }
+
+            async refreshLeaderboard(canReadCloud, force, relay) {
+                if (canReadCloud) {
                     try {
-                        const lbCol = this.fb.collection(this.db, 'artifacts', this.appId, 'public', 'data', 'leaderboard');
-                        const snapshot = await this.fb.getDocs(lbCol);
+                        const snapshot = await this.readLeaderboardSnapshot();
                         const players = [];
-                        snapshot.forEach(docSnap => {
+                        snapshot?.forEach(docSnap => {
                             const d = docSnap.data();
                             players.push({
                                 uid: d.profileUid || d.uid || docSnap.id,
@@ -996,12 +1055,14 @@
                                 passLevel: Number(d.passLevel) || 1
                             });
                         });
-                        this.leaderboardSource = snapshot.metadata?.fromCache ? 'local' : 'cloud';
-                        const records = [...players, ...localRecords];
-                        return this.online ? this.online.rememberLeaderboard(records) : mergeLeaderboardRecords(records);
+                        if (players.length) {
+                            if (this.online) this.online.rememberLeaderboard(players);
+                            else this.leaderboardRecords = mergeLeaderboardRecords(players);
+                        }
+                        if (snapshot && !snapshot.metadata.fromCache) return 'cloud';
                     } catch (e) {}
                 }
-                return this.online ? this.online.getLeaderboard(localEntry, force) : localRecords;
+                return await (relay ?? this.online?.probe(force)) ? 'relay' : 'local';
             }
         }
 

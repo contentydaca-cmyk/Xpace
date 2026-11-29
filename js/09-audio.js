@@ -1,25 +1,36 @@
-        /**
-         * Многоканальный ретро-синтвейв движок:
-         * - Саундтрек во время игры (бас-линия, арпеджио-мелодия и синтезаторные ударные)
-         * - Ретро-звуки нажатия кнопок, бонусов, предупреждений и взрывов
-         */
+        const BGM_TRACKS = {
+            MENU: './midnight_boulevard.mp3',
+            SHOP: './tuesday_at_the_kiosk.mp3',
+            DRIVE: './passing_the_apex (1).mp3',
+            CLEARANCE: './the_seventh_orbit.mp3',
+            EXPEDITION: './the_seventh_orbit.mp3'
+        };
+        const AUDIO_VOLUME_DEFAULTS = { musicVolume: 45, effectsVolume: 100 };
+        const normalizeSoundVolume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback;
+        const BGM_GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
+
         class SoundEngine {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
                 this.foreground = true;
                 this.bgmTimer = null;
+                this.bgmOutput = null;
+                this.effectsOutput = null;
+                this.musicOutput = null;
+                this.musicVolume = AUDIO_VOLUME_DEFAULTS.musicVolume;
+                this.effectsVolume = AUDIO_VOLUME_DEFAULTS.effectsVolume;
                 this.bgmMode = 'NONE';
-                this._mp3Attempt = 0;
+                this.isOverdriveBgm = false;
                 this.step = 0;
                 this.noiseBuffer = null;
 
-                // MP3-треки для главного меню и магазина
-                this.menuAudio = null;
-                this.shopAudio = null;
-                this._mutedMp3Mode = null;
-                this._mp3RetryHandler = null; // одноразовый listener для повторной попытки
-                this._initMp3Tracks();
+                this.music = null;
+                this.musicMode = 'NONE';
+                this.musicFailed = false;
+                this.musicAttempt = 0;
+                this.musicRetryHandler = null;
+                this.initMusicPlayer();
 
                 // Прогрессия аккордов Am -> F -> C -> G (64 шага = 4 такта по 16 шестнадцатых)
                 this.bassSequence = [
@@ -49,69 +60,70 @@
                 ];
             }
 
-            _initMp3Tracks() {
+            initMusicPlayer() {
                 try {
-                    this.menuAudio = new Audio('midnight_boulevard.mp3');
-                    this.menuAudio.loop = true;
-                    this.menuAudio.volume = 0.45;
-                    this.menuAudio.preload = 'auto';
-
-                    this.shopAudio = new Audio('tuesday_at_the_kiosk.mp3');
-                    this.shopAudio.loop = true;
-                    this.shopAudio.volume = 0.45;
-                    this.shopAudio.preload = 'auto';
+                    // Reuse the media element so track switches retain its playback permission.
+                    const music = new Audio();
+                    music.loop = true;
+                    music.volume = this.musicVolume / 100;
+                    this.musicNeedsGain = music.volume !== this.musicVolume / 100 && /^https?:$/.test(window.location?.protocol);
+                    if (this.musicNeedsGain) music.crossOrigin = 'anonymous';
+                    music.preload = 'metadata';
+                    music.addEventListener('error', () => {
+                        if (music.error && this.musicMode === this.bgmMode && this.canPlayBgm()) {
+                            this.useSynthBgm();
+                        }
+                    });
+                    this.music = music;
                 } catch (e) {}
             }
 
-            _pauseMp3Tracks(rewind = false) {
-                this._mp3Attempt++;
-                this._clearMp3Retry();
-                try {
-                    for (const track of [this.menuAudio, this.shopAudio]) {
-                        if (!track) continue;
-                        track.pause();
-                        if (rewind) track.currentTime = 0;
-                    }
-                } catch (e) {}
+            canPlayBgm() {
+                return this.foreground && !this.muted && this.bgmMode !== 'NONE';
             }
 
-            _clearMp3Retry() {
-                if (this._mp3RetryHandler) {
-                    document.removeEventListener('pointerdown', this._mp3RetryHandler, true);
-                    document.removeEventListener('keydown', this._mp3RetryHandler, true);
-                    document.removeEventListener('touchstart', this._mp3RetryHandler, true);
-                    this._mp3RetryHandler = null;
+            clearMusicRetry() {
+                if (!this.musicRetryHandler) return;
+                for (const type of BGM_GESTURES) {
+                    document.removeEventListener(type, this.musicRetryHandler, true);
                 }
+                this.musicRetryHandler = null;
             }
 
-            _playMp3(track) {
-                const attempt = ++this._mp3Attempt;
-                track.play().catch(error => {
-                    if (error.name === 'NotAllowedError' && attempt === this._mp3Attempt && this.foreground && !this.muted) {
-                        this._scheduleMp3Retry(track);
-                    }
+            playMusic() {
+                const attempt = ++this.musicAttempt;
+                Promise.resolve(this.music.play()).then(() => {
+                    if (attempt === this.musicAttempt) this.clearMusicRetry();
+                }, error => {
+                    if (attempt !== this.musicAttempt || !this.canPlayBgm()) return;
+                    if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') this.waitForMusicGesture();
+                    else this.useSynthBgm();
                 });
             }
 
-            _scheduleMp3Retry(track) {
-                this._clearMp3Retry();
-                this._mp3RetryHandler = () => {
-                    this._clearMp3Retry();
-                    if (this.foreground && !this.muted) this._playMp3(track);
+            waitForMusicGesture() {
+                if (this.musicRetryHandler) return;
+                this.musicRetryHandler = event => {
+                    if (!event.isTrusted || (event.type === 'keydown' && (event.repeat || event.key === 'Escape'))) return;
+                    this.clearMusicRetry();
+                    this.startBgmPlayback();
                 };
-                // Ловим первое взаимодействие на capture-фазе
-                document.addEventListener('pointerdown', this._mp3RetryHandler, { once: true, capture: true });
-                document.addEventListener('keydown', this._mp3RetryHandler, { once: true, capture: true });
-                document.addEventListener('touchstart', this._mp3RetryHandler, { once: true, capture: true });
+                for (const type of BGM_GESTURES) {
+                    document.addEventListener(type, this.musicRetryHandler, true);
+                }
             }
 
             init(resumePendingContext = false) {
-                if (!this.foreground) return;
+                if (!this.foreground || this.muted) return;
                 try {
                     if (!this.ctx) {
                         const AudioCtx = window.AudioContext || window.webkitAudioContext;
                         if (AudioCtx) {
                             this.ctx = new AudioCtx();
+                            this.effectsOutput = this.ctx.createGain();
+                            this.effectsOutput.connect(this.ctx.destination);
+                            this.initMusicGain();
+                            this.applyVolumes();
                             this.createNoiseBuffer();
                         }
                     }
@@ -119,6 +131,34 @@
                         this.ctx.resume().catch(() => {});
                     }
                 } catch (e) {}
+            }
+
+            initMusicGain() {
+                if (!this.musicNeedsGain || !this.ctx.createMediaElementSource) return;
+                try {
+                    const output = this.ctx.createGain();
+                    const source = this.ctx.createMediaElementSource(this.music);
+                    source.connect(output);
+                    output.connect(this.ctx.destination);
+                    this.musicOutput = output;
+                } catch (e) {}
+            }
+
+            setVolumes(music, effects) {
+                this.musicVolume = normalizeSoundVolume(music, AUDIO_VOLUME_DEFAULTS.musicVolume);
+                this.effectsVolume = normalizeSoundVolume(effects, AUDIO_VOLUME_DEFAULTS.effectsVolume);
+                this.applyVolumes();
+            }
+
+            applyVolumes() {
+                const music = this.musicVolume / 100;
+                if (this.music) {
+                    this.music.muted = this.muted || music === 0;
+                    if (!this.musicNeedsGain) this.music.volume = music;
+                }
+                if (this.musicOutput) this.musicOutput.gain.value = music;
+                if (this.bgmOutput) this.bgmOutput.gain.value = music;
+                if (this.effectsOutput) this.effectsOutput.gain.value = this.muted ? 0 : this.effectsVolume / 100;
             }
 
             createNoiseBuffer() {
@@ -135,74 +175,113 @@
 
             toggleMute() {
                 this.muted = !this.muted;
+                this.applyVolumes();
                 if (this.muted) {
-                    // Сохраняем текущий режим MP3 перед остановкой, чтобы восстановить при unmute
-                    const savedMode = (this.bgmMode === 'MENU' || this.bgmMode === 'SHOP') ? this.bgmMode : null;
-                    this.stopBgm();
-                    this._mutedMp3Mode = savedMode;
+                    this.pauseBgmPlayback();
                 } else {
-                    this.init();
-                    // При включении звука возвращаем музыку, если были в Меню или Магазине
-                    if (this._mutedMp3Mode) {
-                        this.startBgm(this._mutedMp3Mode);
-                    }
+                    this.startBgmPlayback();
                 }
                 return this.muted;
             }
 
             startBgm(mode = 'DRIVE', isOverdrive = false) {
-                if (this.muted) return;
-                this.stopBgm();
-                this.bgmMode = mode || 'DRIVE';
-                this.isOverdriveBgm = Boolean(isOverdrive);
-                this._startBgmPlayback();
-            }
-
-            _startBgmPlayback(resumePendingContext = false) {
-                if (!this.foreground || this.muted || this.bgmMode === 'NONE') return;
-                this.init(resumePendingContext);
-                const track = this.bgmMode === 'MENU' ? this.menuAudio : this.bgmMode === 'SHOP' ? this.shopAudio : null;
-                if (track) {
-                    this._playMp3(track);
+                const nextMode = mode || 'DRIVE';
+                const overdrive = Boolean(isOverdrive);
+                const sameMode = this.bgmMode === nextMode;
+                const tempoChanged = this.isOverdriveBgm !== overdrive;
+                this.isOverdriveBgm = overdrive;
+                if (sameMode) {
+                    if (tempoChanged && this.bgmTimer !== null) {
+                        this._stopBgmTimer();
+                        this.startSynthBgm();
+                    }
                     return;
                 }
+                this.pauseBgmPlayback();
+                this.bgmMode = nextMode;
+                this.startBgmPlayback();
+            }
 
-                // Базовый темп: 98 мс в Драйве, 114 мс в Зачистке; при Форсаже ускоряется до 82 мс!
-                const stepMs = this.isOverdriveBgm ? 82 : (this.bgmMode === 'DRIVE' ? 98 : 114);
+            startBgmPlayback(resumePendingContext = false) {
+                if (!this.canPlayBgm()) return;
+                this.init(resumePendingContext);
+                const source = BGM_TRACKS[this.bgmMode];
+                if (!this.music || !source) {
+                    this.startSynthBgm();
+                    return;
+                }
+                if (this.musicMode !== this.bgmMode) {
+                    this.musicMode = this.bgmMode;
+                    this.musicFailed = false;
+                    this.music.src = source;
+                }
+                if (this.musicFailed || this.music.error) this.useSynthBgm();
+                else this.playMusic();
+            }
+
+            useSynthBgm() {
+                this.musicFailed = true;
+                this.musicAttempt++;
+                this.clearMusicRetry();
+                this.music.pause();
+                this.startSynthBgm();
+            }
+
+            startSynthBgm() {
+                if (!this.ctx) return;
+                if (this.ctx.state !== 'running') this.waitForMusicGesture();
+                if (this.bgmTimer !== null) return;
+                this.bgmOutput = this.ctx.createGain();
+                this.bgmOutput.gain.value = this.musicVolume / 100;
+                this.bgmOutput.connect(this.ctx.destination);
+                const sequences = {
+                    MENU: [122, this.playMenuSequencerStep],
+                    SHOP: [136, this.playShopSequencerStep],
+                    DRIVE: [98, this.playDriveSequencerStep],
+                    CLEARANCE: [114, this.playSequencerStep]
+                };
+                const [stepMs, playStep] = this.isOverdriveBgm ? [82, this.playOverdriveSequencerStep]
+                    : sequences[this.bgmMode] || sequences.CLEARANCE;
                 this.bgmTimer = setInterval(() => {
                     if (!this.foreground || this.muted || !this.ctx || this.ctx.state !== 'running') return;
-                    if (this.isOverdriveBgm) {
-                        this.playOverdriveSequencerStep(this.step);
-                    } else if (this.bgmMode === 'DRIVE') {
-                        this.playDriveSequencerStep(this.step);
-                    } else {
-                        this.playSequencerStep(this.step);
-                    }
+                    playStep.call(this, this.step);
                     this.step = (this.step + 1) % 64;
                 }, stepMs);
             }
 
-            stopBgm() {
+            pauseBgm() {
                 this.bgmMode = 'NONE';
-                this._mutedMp3Mode = null;
+                this.pauseBgmPlayback();
+            }
+
+            stopBgm() {
+                this.pauseBgm();
+                if (this.music) this.music.currentTime = 0;
+                if (this.musicFailed) this.musicMode = 'NONE';
+            }
+
+            pauseBgmPlayback() {
+                this.musicAttempt++;
+                this.clearMusicRetry();
                 this._stopBgmTimer();
-                this._pauseMp3Tracks(true);
+                this.music?.pause();
             }
 
             _stopBgmTimer() {
                 if (this.bgmTimer === null) return;
                 clearInterval(this.bgmTimer);
                 this.bgmTimer = null;
+                this.bgmOutput.disconnect();
+                this.bgmOutput = null;
             }
 
             setForeground(foreground) {
                 if (this.foreground === foreground) return;
                 this.foreground = foreground;
                 if (foreground) {
-                    this._startBgmPlayback(true);
+                    this.startBgmPlayback(true);
                 } else {
-                    this._stopBgmTimer();
-                    this._pauseMp3Tracks();
+                    this.pauseBgmPlayback();
                     this.ctx?.suspend().catch(() => {});
                 }
             }
@@ -426,7 +505,7 @@
 
                     osc.connect(filter);
                     filter.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.bgmOutput);
 
                     osc.start(now);
                     osc.stop(now + duration);
@@ -445,7 +524,7 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
                     osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.bgmOutput);
                     osc.start(now);
                     osc.stop(now + 0.12);
                 } catch (e) {}
@@ -467,7 +546,7 @@
 
                     noise.connect(filter);
                     filter.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.bgmOutput);
                     noise.start(now);
                     noise.stop(now + 0.11);
                 } catch (e) {}
@@ -489,16 +568,16 @@
 
                     noise.connect(filter);
                     filter.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.bgmOutput);
                     noise.start(now);
                     noise.stop(now + 0.045);
                 } catch (e) {}
             }
 
             playTone(freq, type, duration, gainVal, endFreq = null) {
-                if (this.muted || !this.foreground) return;
+                if (this.muted || !this.foreground || this.effectsVolume === 0) return;
                 this.init();
-                if (!this.ctx) return;
+                if (!this.effectsOutput) return;
                 try {
                     const now = this.ctx.currentTime;
                     const osc = this.ctx.createOscillator();
@@ -514,7 +593,7 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
                     osc.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.connect(this.effectsOutput);
 
                     osc.start(now);
                     osc.stop(now + duration);

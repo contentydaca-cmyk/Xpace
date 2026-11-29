@@ -1233,6 +1233,39 @@ const detailedShipModels = (() => {
         }
     }
 
+    const capsuleCourier = {
+        wing: path('M5-10 12-9 18-16 25-11 24 3 19 12 11 16 6 9Z'),
+        bevel: path('M10-7 13-6 18-13 22-10 22-3 18 0 12 3 9 9Z'),
+        trims: path('M12-7 18-13 22-10 M12 4 16 2 21 2 M15 10 19 8 21 4'),
+        vent: path('M11 11 15 10 18 11 15 15 13 17Z'),
+        hull: path('M0-25 6-18 9-9 8 7 5 14 0 19-5 14-8 7-9-9-6-18Z'),
+        deck: path('M0-22 5-17 6-11 0-7-6-11-5-17Z M-6 2-3 6H3L6 2 5 11 0 16-5 11Z'),
+        lens: path('M0-15 4-9 3-5 0-2-3-5-4-9Z'),
+        core: path('M0 0 3 4 0 8-3 4Z'),
+        etch: path('M0-23V-17 M-7-8-5-4 M7-8 5-4 M-5 12 0 16 5 12')
+    };
+
+    function drawCapsuleCourier(ctx, time, deployment, steering, shotPulse) {
+        for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.scale(side, 1);
+            ctx.translate(3.4 * deployment, 0);
+            ctx.rotate(0.035 * steering * side - 0.09 * deployment);
+            paint(ctx, capsuleCourier.wing, alloy(ctx, 10, -16, 23, 16, '#b2adc9', '#4c3057', '#151321'), frame, 1.2);
+            paint(ctx, capsuleCourier.bevel, alloy(ctx, 12, -13, 23, 7, '#d8cbdd', '#685075', '#211d34'), '#26192e', 0.6);
+            paint(ctx, capsuleCourier.trims, null, '#f99cdd', 0.8);
+            bloom(ctx, 15, 13, 4 + deployment * 3, '#7cfbd2');
+            paint(ctx, capsuleCourier.vent, '#9effe6', '#213e45', 0.85);
+            ctx.restore();
+        }
+        paint(ctx, capsuleCourier.hull, alloy(ctx, -7, -22, 9, 18, '#a2a2bc', '#423447', '#131421'), frame, 1.15);
+        paint(ctx, capsuleCourier.deck, alloy(ctx, -4, -16, 5, 13, '#e5d7e8', '#7c5c83', '#312038'), '#432849', 0.7);
+        paint(ctx, capsuleCourier.lens, alloy(ctx, -3, -13, 3, -4, '#e6fff7', '#56d2bb', '#23465d'), '#122830', 0.85);
+        paint(ctx, capsuleCourier.etch, null, '#e9a4d8', 0.76);
+        bloom(ctx, 0, 4, 6 + deployment * 5 + shotPulse * 3 + Math.sin(time * 5) * 0.9, '#7cfbd2');
+        paint(ctx, capsuleCourier.core, '#d6ffee', '#3da990', 0.85);
+    }
+
     return new Map([
         ['night_swallow', drawSwallow],
         ['iron_atlas', drawAtlas],
@@ -1251,6 +1284,7 @@ const detailedShipModels = (() => {
         ['origami_crane', drawOrigami],
         ['selene_9', drawSelene],
         ['cryoray', drawCryoray],
+        ['capsule_horizon', drawCapsuleCourier],
         ['black_sun', drawBlackSun]
     ]);
 })();

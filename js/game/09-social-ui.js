@@ -67,7 +67,6 @@
                 if (!overlay || !listEl) return;
 
                 const mode = LEADERBOARD_MODES[this.activeLeaderboardMode] || LEADERBOARD_MODES.DRIVE;
-                const { label: modeTitle, scoreKey } = mode;
                 const request = (this.leaderboardRequest || 0) + 1;
                 this.leaderboardRequest = request;
                 for (const tabMode of Object.values(LEADERBOARD_MODES)) {
@@ -78,13 +77,34 @@
                 }
 
                 overlay.classList.remove('hidden');
-                listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:26px 0; font-size:0.82rem;">Загрузка глобального рейтинга...</div>';
                 const statusEl = document.getElementById('leaderboardStatus');
-                if (statusEl) statusEl.textContent = `РЕЖИМ: ${modeTitle}`;
+                const refresh = this.cloud.requestLeaderboardRefresh(showRefreshToast);
+                this.renderLeaderboard(listEl, statusEl, mode, Boolean(refresh));
+                if (!refresh) return;
 
+                const repaint = refreshing => {
+                    if (this.leaderboardRequest !== request || overlay.classList.contains('hidden')) return false;
+                    const position = listEl.scrollTop;
+                    this.renderLeaderboard(listEl, statusEl, mode, refreshing);
+                    listEl.scrollTop = position;
+                    return true;
+                };
+                let finished = false;
+                refresh.preview?.then(available => {
+                    if (available && !finished) repaint(true);
+                });
+                const source = await refresh.result;
+                finished = true;
+                if (repaint(false) && showRefreshToast) {
+                    this.showToast(source === 'local' ? 'Не удалось обновить рейтинг.' : `Топ-20 (${mode.label}) обновлён!`);
+                }
+            },
+
+            renderLeaderboard(listEl, statusEl, mode, refreshing) {
+                const { label: modeTitle, scoreKey } = mode;
+                const savedLocally = this.cloud.leaderboardSource === 'local';
                 const currentLvl = this.pass.getLevelInfo().level;
-                const rawPlayers = await this.cloud.fetchTopLeaderboard(this.pass.state, currentLvl, showRefreshToast);
-                if (this.leaderboardRequest !== request || overlay.classList.contains('hidden')) return;
+                const rawPlayers = this.cloud.getCachedLeaderboard(this.pass.state, currentLvl);
                 const myUid = this.cloud.getLeaderboardUid();
 
                 const topPlayers = visibleLeaderboardProfiles(rawPlayers, myUid)
@@ -93,13 +113,16 @@
                     .slice(0, 20);
 
                 if (statusEl) {
-                    const savedLocally = this.cloud.leaderboardSource === 'local' && this.online.status !== 'ONLINE';
-                    statusEl.textContent = `РЕЖИМ: ${modeTitle}${savedLocally ? ' · ЛОКАЛЬНЫЕ ДАННЫЕ' : ''}`;
+                    const status = refreshing ? ' · ОБНОВЛЕНИЕ' : savedLocally ? ' · ЛОКАЛЬНЫЕ ДАННЫЕ' : '';
+                    statusEl.textContent = `РЕЖИМ: ${modeTitle}${status}`;
                 }
 
                 listEl.innerHTML = '';
                 if (topPlayers.length === 0) {
-                    listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px 0;">Пока нет рекордов в режиме «${modeTitle}». Станьте первым!</div>`;
+                    const message = refreshing ? 'Загрузка глобального рейтинга...'
+                        : savedLocally ? 'В этом режиме пока нет сохранённых рекордов.'
+                        : `Пока нет рекордов в режиме «${modeTitle}». Станьте первым!`;
+                    listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px 0;">${message}</div>`;
                 } else {
                     topPlayers.forEach((p, idx) => {
                         const rank = idx + 1;
@@ -135,10 +158,6 @@
                         });
                         listEl.appendChild(row);
                     });
-                }
-
-                if (showRefreshToast) {
-                    this.showToast(`Топ-20 (${modeTitle}) обновлён!`);
                 }
             },
 

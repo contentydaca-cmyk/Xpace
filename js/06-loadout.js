@@ -18,15 +18,59 @@ const LOADOUT_SLOTS = [
     { name: 'Модуль 2', cost: 10000 },
     { name: 'Супер', cost: 15000 }
 ];
-const POWER_PRICES = [1500, 3000, 5000, 7500, 10000];
+const POWER_PRICES = [500, 1000, 1750, 2750, 4000];
 const MODULE_BY_ID = new Map(MASK_CATALOG.map(item => [item.id, item]));
 const SUPER_BY_ID = new Map(SUPER_CATALOG.map(item => [item.id, item]));
+const craftRecipeId = (first, second) => `fusion:${[first, second].sort().join('+')}`;
+const CRAFTED_MODULE_BY_ID = new Map();
+for (const [index, first] of MASK_CATALOG.entries()) {
+    for (const second of MASK_CATALOG.slice(index + 1)) {
+        const id = craftRecipeId(first.id, second.id);
+        const basePower = first.power + second.power;
+        CRAFTED_MODULE_BY_ID.set(id, { id, parts: [first, second], basePower,
+            power: Math.floor(basePower * 85 / 100), cost: basePower * 100 });
+    }
+}
+const getModule = id => MODULE_BY_ID.get(id) || CRAFTED_MODULE_BY_ID.get(id);
+const moduleParts = item => item?.parts || (item ? [item] : []);
 const powerCapacity = level => 60 + level * 10;
 const slotOpen = (state, slot) => slot === 2 ? state.module1Paid && state.superSlotUnlocked : slot < state.moduleSlots;
-const installedPower = state => state.equippedModules.reduce((sum, id) => sum + (MODULE_BY_ID.get(id)?.power || 0),
+const installedPower = state => state.equippedModules.reduce((sum, id) => sum + (getModule(id)?.power || 0),
     slotOpen(state, 2) ? SUPER_BY_ID.get(state.equippedSuper)?.power || 0 : 0);
 const paidModuleCount = state => state.unlockedMasks.filter(id => MODULE_BY_ID.get(id)?.cost > 0).length;
-const collectionCount = state => paidModuleCount(state) + state.unlockedSupers.length;
+
+function modulesOverlap(first, second) {
+    const parts = moduleParts(second);
+    return moduleParts(first).some(part => parts.includes(part));
+}
+
+function getModuleRecipe(state, first, second) {
+    if (first === second || !state.unlockedMasks.includes(first) || !state.unlockedMasks.includes(second)) return null;
+    return CRAFTED_MODULE_BY_ID.get(craftRecipeId(first, second)) || null;
+}
+
+const moduleCraftCost = (state, recipe) => state.craftedModules?.length ? recipe.cost : 0;
+
+function craftModule(state, first, second) {
+    const recipe = getModuleRecipe(state, first, second);
+    if (!recipe) return 'Выберите два разных модуля из коллекции';
+    const crafted = state.craftedModules || [];
+    if (crafted.includes(recipe.id)) return 'Такой сплав уже в коллекции';
+    const error = spendGarageSparks(state, moduleCraftCost(state, recipe));
+    if (!error) state.craftedModules = [...crafted, recipe.id];
+    return error;
+}
+
+function mergeCraftedModules(primary, ...others) {
+    return [...new Set([primary, ...others].flatMap(state => state.craftedModules || []))];
+}
+
+function sparksWithMergedCrafts(balance, crafted, balanceSnapshot) {
+    // The first recipe in the balance snapshot is the free craft. Charge only newly merged recipes.
+    const charged = new Set(balanceSnapshot.craftedModules);
+    const missingCost = crafted.slice(1).reduce((sum, id) => sum + (charged.has(id) ? 0 : CRAFTED_MODULE_BY_ID.get(id).cost), 0);
+    return missingCost ? Math.max(0, balance - missingCost) : balance;
+}
 
 function sparksWithModuleRefunds(snapshot, refundedModules) {
     const alreadyIncluded = new Set(Array.isArray(snapshot.retiredModuleRefunds) ? snapshot.retiredModuleRefunds : []);
@@ -64,6 +108,8 @@ function slotRequirement(state, slot) {
 
 function normalizedLoadout(data = {}) {
     const owned = new Set(Array.isArray(data.unlockedMasks) ? data.unlockedMasks : []);
+    const craftedModules = [...new Set(Array.isArray(data.craftedModules) ? data.craftedModules : [])].filter(id =>
+        CRAFTED_MODULE_BY_ID.get(id)?.parts.every(part => owned.has(part.id)));
     const module1Paid = data.module1Paid === true;
     const module2Paid = data.module2Paid === true;
     const moduleSlots = module1Paid ? (module2Paid ? 2 : 1) : 0;
@@ -74,19 +120,21 @@ function normalizedLoadout(data = {}) {
     const saved = Array.isArray(data.equippedModules) ? data.equippedModules : [];
     let free = powerCapacity(powerLimitLevel);
     for (let i = 0; i < moduleSlots; i++) {
-        const item = MODULE_BY_ID.get(saved[i]);
-        if (!item || !owned.has(item.id) || equippedModules.includes(item.id) || item.power > free) continue;
+        const item = getModule(saved[i]);
+        if (!item || !(item.parts ? craftedModules.includes(item.id) : owned.has(item.id))
+            || modulesOverlap(item, getModule(equippedModules[0])) || item.power > free) continue;
         equippedModules[i] = item.id;
         free -= item.power;
     }
     const chosen = SUPER_BY_ID.get(data.equippedSuper);
     const equippedSuper = superSlotUnlocked && chosen && unlockedSupers.includes(chosen.id) && chosen.power <= free ? chosen.id : null;
-    return { module1Paid, module2Paid, moduleSlots, equippedModules, equippedMask: equippedModules[0] || 'none',
+    return { module1Paid, module2Paid, moduleSlots, craftedModules, equippedModules, equippedMask: equippedModules[0] || 'none',
         unlockedSupers, superSlotUnlocked, equippedSuper, powerLimitLevel };
 }
 
-function mergeLoadouts(older, newer, unlockedMasks) {
+function mergeLoadouts(older, newer, unlockedMasks, balanceSnapshot = newer) {
     return normalizedLoadout({ ...newer, unlockedMasks,
+        craftedModules: mergeCraftedModules(balanceSnapshot, older, newer),
         module1Paid: older.module1Paid || newer.module1Paid,
         module2Paid: older.module2Paid || newer.module2Paid,
         superSlotUnlocked: older.superSlotUnlocked || newer.superSlotUnlocked,
@@ -105,7 +153,6 @@ function changeLoadout(state, action, slot, id) {
     if (action === 'power') {
         const level = state.powerLimitLevel;
         if (level >= POWER_PRICES.length) return 'Достигнут максимальный уровень';
-        if (collectionCount(state) < level + 2) return 'Пополните коллекцию модулей и суперов';
         const error = spendGarageSparks(state, POWER_PRICES[level]);
         if (!error) state.powerLimitLevel++;
         return error;
@@ -127,11 +174,11 @@ function changeLoadout(state, action, slot, id) {
     }
 
     if (!slotOpen(state, slot)) return 'Сначала откройте слот';
-    const item = (isSuper ? SUPER_BY_ID : MODULE_BY_ID).get(id);
+    const item = isSuper ? SUPER_BY_ID.get(id) : getModule(id);
     if (!item) return 'Выберите оборудование';
-    const owned = isSuper ? state.unlockedSupers : state.unlockedMasks;
+    const owned = isSuper ? state.unlockedSupers : item.parts ? state.craftedModules || [] : state.unlockedMasks;
     if (action === 'buy') {
-        if (owned.includes(id) || item.contractOnly) return 'Покупка недоступна';
+        if (owned.includes(id) || item.contractOnly || item.parts) return 'Покупка недоступна';
         const error = spendGarageSparks(state, item.cost);
         if (!error) owned.push(id);
         return error;
@@ -140,12 +187,16 @@ function changeLoadout(state, action, slot, id) {
     if (action !== 'equip' && action !== 'remove') return 'Выберите действие';
     const current = isSuper ? state.equippedSuper : state.equippedModules[slot];
     if (!owned.includes(id) || (action === 'remove' && current !== id)) return 'Выберите оборудование';
-    if (action === 'equip' && !isSuper && state.equippedModules[1 - slot] === id) return 'Уже установлен в другом слоте';
+    if (action === 'equip' && !isSuper) {
+        const other = getModule(state.equippedModules[1 - slot]);
+        if (other?.id === id) return 'Уже установлен в другом слоте';
+        if (modulesOverlap(item, other)) return 'Снимите общий модуль из другого слота';
+    }
     const next = action === 'remove' ? null : id;
     const proposal = { equippedModules: [...state.equippedModules], equippedSuper: state.equippedSuper };
     if (isSuper) proposal.equippedSuper = next;
     else proposal.equippedModules[slot] = next;
-    if (installedPower(proposal) > powerCapacity(state.powerLimitLevel)) return 'Перегрузка! Улучшите лимит мощности или снимите оборудование.';
+    if (installedPower({ ...state, ...proposal }) > powerCapacity(state.powerLimitLevel)) return 'Перегрузка! Улучшите лимит мощности или снимите оборудование.';
     Object.assign(state, proposal, { equippedMask: proposal.equippedModules[0] || 'none' });
     return '';
 }

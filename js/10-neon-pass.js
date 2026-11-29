@@ -68,6 +68,7 @@
                     ...mergeProfileFrames(),
                     bonusClaimsCount: 0,
                     claimedContracts: [],
+                    ...mergeCapsuleProgress(),
                     activeContractId: null,
                     activeContractIds: [],
                     contractProgress: {},
@@ -105,9 +106,11 @@
                 }
                 this.state.bestScore = Math.max(this.state.bestScore, this.state.bestScoreDrive, this.state.bestScoreClearance);
                 this.state.xp = Math.max(this.state.xp, Number(data.xp) || 0);
-                const savedSparks = Number(data.sparks) || 0;
+                const capsules = mergeCapsuleProgress(this.state, data);
+                const sparkSnapshot = data.sparks !== undefined ? data : this.state;
+                this.state.sparks = sparksWithCapsuleRewards(Number(sparkSnapshot.sparks) || 0, capsules.openedCapsules, sparkSnapshot);
+                Object.assign(this.state, capsules);
                 if (data.sparks !== undefined) {
-                    this.state.sparks = savedSparks;
                     this.state.sparkRewardRemainder = this.normalizeSparkRewardRemainder(data.sparkRewardRemainder);
                 }
                 this.state.bonusClaimsCount = Math.max(this.state.bonusClaimsCount || 0, Number(data.bonusClaimsCount) || 0);
@@ -173,7 +176,11 @@
                     const mergedMasks = new Set([...this.state.unlockedMasks, ...data.unlockedMasks]);
                     this.state.unlockedMasks = Array.from(mergedMasks);
                 }
-                Object.assign(this.state, normalizedLoadout({ ...data, unlockedMasks: this.state.unlockedMasks }));
+                const craftBalance = data.sparks === undefined ? this.state : data;
+                const loadout = normalizedLoadout({ ...data, unlockedMasks: this.state.unlockedMasks,
+                    craftedModules: mergeCraftedModules(craftBalance, this.state, data) });
+                this.state.sparks = sparksWithMergedCrafts(this.state.sparks, loadout.craftedModules, craftBalance);
+                Object.assign(this.state, loadout);
                 this.state.retiredModuleRefunds = data.retiredModuleRefunds;
 
                 if (Array.isArray(data.unlockedTrails)) {
@@ -241,6 +248,7 @@
                     ...mergeProfileFrames(data),
                     bonusClaimsCount: Number(data.bonusClaimsCount) || 0,
                     claimedContracts: Array.isArray(data.claimedContracts) ? data.claimedContracts : [],
+                    ...mergeCapsuleProgress(data),
                     activeContractId: data.activeContractId || null,
                     activeContractIds: Array.isArray(data.activeContractIds)
                         ? data.activeContractIds.filter(id => typeof id === 'string')

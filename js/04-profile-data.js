@@ -130,9 +130,15 @@
             { id: 'c_coins_50', name: 'Золотой маршрут', stat: 'coins', target: 50, sparks: 220, desc: 'Собрать 50 редких жёлтых монет.' },
             { id: 'c_runs_30', name: 'Хроники гиперпространства', stat: 'runs', target: 30, sparks: 320, desc: 'Провести 30 вылетов на неоновой трассе.' },
             { id: 'c_score_10000', name: 'Вне пределов', stat: 'maxRunScore', target: 10000, sparks: 340, desc: 'Набрать 10 000 очков за один забег.' },
+            { id: 'c_edge_runner', name: 'У кромки трассы', stat: 'nearMisses', target: 40, sparks: 170, desc: 'Совершить 40 опасных обгонов в «Драйве».' },
+            { id: 'c_debris_patrol', name: 'Патруль обломков', stat: 'rocksDestroyed', target: 85, sparks: 195, desc: 'Уничтожить 85 астероидов и НЛО в «Зачистке».' },
+            { id: 'c_yellow_signal', name: 'Жёлтый сигнал', stat: 'coins', target: 40, sparks: 200, desc: 'Собрать 40 жёлтых монет за несколько вылетов.' },
             { id: 'c_expedition_route', mode: 'EXPEDITION', name: 'Прокладка маршрута', stat: 'expedition_sectors', target: 6, sparks: 180, desc: 'Пройти 6 секторов «Экспедиции» за один или несколько вылетов.' },
             { id: 'c_expedition_guardians', mode: 'EXPEDITION', name: 'Охота на стражей', stat: 'expedition_bosses', target: 3, sparks: 290, desc: 'Победить 3 боссов «Экспедиции» за один или несколько вылетов.' },
             { id: 'hc_expedition_deep', mode: 'EXPEDITION', hard: true, name: 'Глубокий рейд', stat: 'expedition_depth', target: 8, sparks: 380, desc: 'Пройти 8 секторов «Экспедиции» за один вылет.' },
+            { id: 'c_expedition_field_work', mode: 'EXPEDITION', name: 'Полевой ремонт', stat: 'expedition_refits', target: 10, sparks: 275, desc: 'Выбрать 10 межсекторных улучшений в «Экспедиции».' },
+            { id: 'hc_expedition_far_line', mode: 'EXPEDITION', hard: true, name: 'Дальний рубеж', stat: 'expedition_sectors', target: 18, sparks: 430, desc: 'Пройти 18 секторов «Экспедиции» за один или несколько вылетов.' },
+            { id: 'hc_guardian_watch', hard: true, name: 'Последний дозор', stat: 'bossesDefeated', target: 5, sparks: 480, desc: 'Победить 5 боссов за один или несколько вылетов.' },
             {
                 id: 'hc_survivor_110',
                 hard: true,
@@ -254,6 +260,12 @@
                 accent: '#00f5d4',
                 fire: { outer1: '#00f5d4', outer2: '#7209b7', inner1: '#ffffff', inner2: '#c084fc', border: '#00f5d4', shadow: '#7209b7', bg: 'rgba(0, 245, 212, 0.18)', text: '#a5f3fc' },
                 desc: 'Базовая неоново-бирюзовая рамка пилота.'
+            },
+            {
+                id: 'capsule_ion', name: 'ИОННЫЙ ШЁЛК', capsuleOnly: true, motion: 'ion-silk',
+                cssClass: 'theme-capsule_ion', accent: '#ffc087',
+                fire: { outer1: '#ff78bd', outer2: '#6623a1', inner1: '#fff3d9', inner2: '#ffb775', border: '#ffc18d', shadow: '#c447a1', bg: 'rgba(157, 50, 117, 0.27)', text: '#fff0e2' },
+                desc: 'На винно-фиолетовых складках шёлка скользит тёплый янтарный блик. Выпадает из капсул.'
             },
             {
                 id: 'sunset89',
@@ -471,6 +483,8 @@
                 desc: 'Бронепластины аварийного сектора с янтарными метками.',
                 plate: 'M1 22V9L5 4H10L13 1H24V5L18 9H10L6 13V20L4 23Z', rim: 'M1 24V9L5 4H10L13 1H24',
                 detail: 'M8 5 5 9 M12 5 9 9 M16 5 13 9 M3 16H6 M3 19H6' },
+            { id: 'gravity_lock', name: 'ГРАВИШЛЮЗ', cost: 3200, accent: '#aaf4ff', metal: '#4e88db', shade: '#292451',
+                desc: 'Изогнутые створки шлюза и два гироскопических замка.', art: 'gravity' },
             { id: 'gold_meridian', name: 'ЗОЛОТОЙ МЕРИДИАН', cost: 4200, accent: '#ffe8a8', metal: '#cf924a', shade: '#6a386b',
                 desc: 'Двойная латунная окантовка с вырезами и ромбами в углах.',
                 plate: 'M2 24V11L5 8V5H8L11 2H24L21 5H13L10 8 8 10 5 13V21Z', rim: 'M1 24V11L4 8V4H8L11 1H24',
@@ -478,9 +492,17 @@
             { id: 'signal_77', name: 'СИГНАЛ-77', cost: 5200, accent: '#d8ff87', metal: '#77cb50', shade: '#1f563e',
                 desc: 'Радиомодуль в углу и бегущий импульс по шкале осциллографа.',
                 art: 'signal' },
+            { id: 'chrono_fracture', name: 'ХРОНОРАЗЛОМ', cost: 5600, accent: '#ffb0ef', metal: '#65d9ed', shade: '#432657',
+                desc: 'Осколки рамки на мгновение расходятся и сходятся вдоль разлома.', art: 'fracture' },
+            { id: 'neuro_jelly', name: 'НЕЙРОМЕДУЗА', cost: 7200, accent: '#aafbe7', metal: '#67bdae', shade: '#553967',
+                desc: 'Две светящиеся медузы тянутся друг к другу вдоль краёв профиля.', art: 'jelly' },
             { id: 'honeycomb_guard', name: 'СОТОВЫЙ ЩИТ', cost: 7800, accent: '#ffc6a2', metal: '#ca7654', shade: '#59335e',
                 desc: 'Разомкнутый контур из гранёных бронесот на противоположных углах.',
-                art: 'honeycomb' }
+                art: 'honeycomb' },
+            { id: 'capsule_lock', name: 'КОНТУР ШЛЮЗА', capsuleOnly: true, accent: '#e1fff5', metal: '#6fdec5', shade: '#622978',
+                desc: 'Скошенные литые углы с мятными замками. Выпадает из капсул.',
+                plate: 'M2 24V12L5 9V5H9L13 1H24V6H15L10 11V16L6 19V22Z',
+                rim: 'M1 24V12L4 9V4H9L13 1H24', detail: 'M6 14V10L10 6 M14 4H20 M3 19 7 16 M7 11 11 7 13 9 9 13Z' }
         ];
         const PROFILE_FRAME_BY_ID = new Map(PROFILE_FRAMES.map(frame => [frame.id, frame]));
 
@@ -491,7 +513,10 @@
         function mergeProfileFrames(older = {}, newer = {}) {
             const unlocked = [older.unlockedProfileFrames, newer.unlockedProfileFrames]
                 .flatMap(ids => Array.isArray(ids) ? ids : []);
-            const unlockedProfileFrames = [...new Set(unlocked.filter(id => PROFILE_FRAME_BY_ID.get(id)?.cost > 0))];
+            const unlockedProfileFrames = [...new Set(unlocked.filter(id => {
+                const frame = PROFILE_FRAME_BY_ID.get(id);
+                return frame?.cost > 0 || frame?.capsuleOnly;
+            }))];
             const equipped = newer.equippedProfileFrame ?? older.equippedProfileFrame;
             return {
                 unlockedProfileFrames,

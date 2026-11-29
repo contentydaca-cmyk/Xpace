@@ -381,6 +381,12 @@
                 builtinTrail: 'black_sun_corona', trailLabel: 'След затмения',
                 previewSize: 65, superFormColor: '#ff985a',
                 desc: 'Обсидиановый флагман с плавающими бронеплитами и зарядами-затмениями. Любой супер раскрывает двойную корону.'
+            },
+            {
+                id: 'capsule_horizon', name: 'ОБСИДИАНОВЫЙ КУРЬЕР', capsuleOnly: true,
+                primary: '#a4ffe7', secondary: '#ef8cd9', previewSize: 57,
+                trail: 'rgba(143, 249, 217, ', builtinTrail: 'cyan_plasma', trailLabel: 'Плазма',
+                desc: 'Курьер с раздвижными бронекрыльями и мятным реактором. Выпадает из капсул.'
             }
         ];
 

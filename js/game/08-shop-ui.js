@@ -3,7 +3,7 @@
         defineNeonDriftGameMethods({
 
             isShopOfferActive(offer, now = Date.now()) {
-                return !offer.retired && (offer.shopStartsAt == null || now >= offer.shopStartsAt)
+                return !offer.retired && !offer.capsuleOnly && (offer.shopStartsAt == null || now >= offer.shopStartsAt)
                     && (offer.shopEndsAt == null || now < offer.shopEndsAt);
             },
 
@@ -117,31 +117,6 @@
                 });
             },
 
-            bindShopControls() {
-                this.activeShopStyle = 'COLORS';
-                for (const [buttonId, section] of [['shopStyleColors', 'COLORS'], ['shopStyleFrames', 'FRAMES']]) {
-                    this.bindClick(buttonId, () => {
-                        if (this.activeShopStyle === section) return;
-                        this.activeShopStyle = section;
-                        this.renderHangarModal();
-                        document.getElementById('hangarShipsList').scrollTop = 0;
-                    }, 'click');
-                }
-                document.getElementById('shopTabMasks').addEventListener('click', () => {
-                    this.garageSlot = null;
-                    document.getElementById('garageFeedback').textContent = '';
-                    requestAnimationFrame(() => document.querySelector('#garageControls button')?.focus());
-                }, { capture: true });
-                const garage = document.getElementById('upgradeGarage');
-                garage.addEventListener('click', event => this.onGarageAction(event));
-                garage.addEventListener('keydown', event => {
-                    if (event.key !== 'Escape') return;
-                    event.stopPropagation();
-                    const action = Number.isInteger(this.garageSlot) ? 'back' : 'shop';
-                    garage.querySelector(`[data-garage-action="${action}"]`)?.click();
-                });
-            },
-
             openHangarModal() {
                 this.garageSlot = null;
                 this.renderHangarModal();
@@ -183,7 +158,7 @@
                 if (this.activeShopTab === 'SHIPS') {
                     const avail42 = isSkin42Available();
                     const daysLeft42 = getSkin42DaysLeft();
-                    SHIP_CATALOG.filter(ship => !ship.adminOnly || this.pass.state.unlockedShips.includes(ship.id)).forEach(ship => {
+                    SHIP_CATALOG.filter(ship => !(ship.adminOnly || ship.capsuleOnly) || this.pass.state.unlockedShips.includes(ship.id)).forEach(ship => {
                         const owned = this.pass.state.unlockedShips.includes(ship.id);
                         const selected = this.pass.state.equippedShip === ship.id;
                         const is42 = ship.id === 'skin42';
@@ -439,7 +414,8 @@
                         this.renderProfileFrameShop(listEl);
                         return;
                     }
-                    PROFILE_THEMES.filter(th => this.isShopOfferActive(th, shopNow)).forEach(th => {
+                    PROFILE_THEMES.filter(th => this.isShopOfferActive(th, shopNow)
+                        || (th.capsuleOnly && this.pass.state.unlockedThemes.includes(th.id))).forEach(th => {
                         const owned = this.pass.state.unlockedThemes.includes(th.id);
                         const selected = this.pass.state.equippedTheme === th.id;
 
@@ -511,7 +487,8 @@
                 const state = this.pass.state;
                 const equipped = getProfileFrame(state.equippedProfileFrame).id;
                 const owns = (profile, frame) => frame.cost === 0 || profile.unlockedProfileFrames.includes(frame.id);
-                for (const [index, frame] of PROFILE_FRAMES.entries()) {
+                const visibleFrames = PROFILE_FRAMES.filter(frame => !frame.capsuleOnly || owns(state, frame));
+                for (const [index, frame] of visibleFrames.entries()) {
                     const selected = frame.id === equipped;
                     const row = document.createElement('div');
                     row.className = `ship-card profile-frame-shop-row${selected ? ' selected' : ''}`;
@@ -552,7 +529,7 @@
                             this.renderHangarModal();
                             list.scrollTop = scrollTop;
                             if (restoreFocus) list.children[index]?.querySelector('button')?.focus({ preventScroll: true });
-                            this.showToast(frame.cost ? `Рамка «${frame.name}» установлена!` : 'Рамка профиля снята.');
+                            this.showToast(frame.id === 'default' ? 'Рамка профиля снята.' : `Рамка «${frame.name}» установлена!`);
                         });
                     } else {
                         button.className = 'btn-ship-action buy';

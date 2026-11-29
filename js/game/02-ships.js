@@ -74,9 +74,8 @@
                 const perks = { score: 0, magnet: 0, combo: 0, laser: 0, overdrive: 1, shield: false, buffDuration: 1,
                     coinXp: 0, coinSparks: 0, blueMagnet: 0, grazeCombo: false, grazeSlowmo: false, pulseVolley: false,
                     extraRefit: false, blastRadius: 0, rescueBeacon: false, debuffFilter: false };
-                for (const id of [first, second]) {
-                    const item = MODULE_BY_ID.get(id);
-                    if (!item || (item.mode && item.mode !== mode && item.mode !== flightStyle)) continue;
+                for (const item of [first, second].flatMap(id => moduleParts(getModule(id)))) {
+                    if (item.mode && item.mode !== mode && item.mode !== flightStyle) continue;
                     for (const [key, value] of Object.entries(item.perks)) {
                         if (typeof value === 'boolean') perks[key] = value;
                         else perks[key] += value;

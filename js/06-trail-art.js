@@ -41,6 +41,51 @@ const TRAIL_ART = new Map(Object.entries({
         marks: [trailGlyph('M0-10 3-2 6 1 2 3 0 9-2 3-6 1-3-2Z', 'M0-5V4 M-3 1H3')],
         stride: 17, size: 0.62, growth: -0.36, spin: 0.35
     },
+    capsule_afterimage: {
+        ink: ['#583073', '#f183d0', '#e1fff5'], span: 70,
+        lanes: [trailLane('#9effe6', 3.5, trailWave(12, 10), 8),
+            trailLane('#ed72ca', 4, trailWave(12, 10, Math.PI), 8), trailLane('#9553cd', 7)],
+        marks: [trailGlyph('M-10-4-3-9 8-8 4-3 11 0 2 7-8 10-3 3Z M-11 5-7 8-11 11Z',
+            'M-6-4 2-7 M-2 2 5 0-2 6 M3 4 8 0', '#d9fff1')],
+        flecks: { step: 7, spread: 19, shape: trailGlint, color: '#ffbce8' },
+        stride: 16, size: 0.86, growth: -0.12, drift: trailWave(8, 13), spin: 0.84, alternate: true
+    },
+    cobalt_arc: {
+        ink: ['#182864', '#608cff', '#eef5ff'], span: 54,
+        lanes: [trailLane('#364cd9', 8.2), trailLane('#749fff', 2.5, trailStairs(10, 5), 9),
+            trailLane('#c1d7ff', 1.5, trailStairs(-13, 7), 11)],
+        marks: [trailGlyph('M2-11-8-1-2 0-9 9-3 7 0 11 2 5 10-2 4-3 8-9 3-6Z M8 3 11 1 10 6Z',
+            'M3-9-5-1 1 0-6 7 M1 5 6 1 M7 0 9-4')],
+        flecks: { step: 6, spread: 19, shape: trailGlint, color: '#d6e7ff' },
+        stride: 14, size: 0.85, growth: -0.15, drift: trailStairs(8, 6), spin: 0.6, alternate: true
+    },
+    jade_circuit: {
+        ink: ['#104336', '#5be5aa', '#eaffce'], span: 74,
+        lanes: [trailLane('#2b8d75', 3.6, trailFan(-4, -10)), trailLane('#58d6a2', 3.6, trailFan(4, 10)),
+            trailLane('#b5f884', 1.6, trailCenter, 9)],
+        marks: [trailGlyph('M-10-10H-4L-1-7V-4H-4L-6-7H-7V3L-2 8V11H-5L-10 6Z M10-10H4L1-7V-4H4L6-7H7V3L2 8V11H5L10 6Z M0-3 3 0 0 3-3 0Z',
+            'M-8-8V4L-3 9 M8-8V4L3 9 M-7 4H7 M-5-8H5')],
+        stride: 18, size: 0.87, growth: 0.16
+    },
+    copper_reactor: {
+        ink: ['#75382e', '#f89958', '#fff0bb'], span: 44,
+        lanes: [trailLane('#a94e3b', 10), trailLane('#ffc17c', 4.2, trailWave(2.5, 11), 11),
+            trailLane('#e77550', 2.2, trailWave(8, 8), 9)],
+        marks: [trailGlyph('M-11-4Q0-10 11-4L9 0Q0-4-9 0Z M-9 2Q0-2 9 2L7 5Q0 2-7 5Z M-6 7Q0 4 6 7L3 10H-3Z',
+            'M-9-4Q0-8 9-4 M-7 2Q0-1 7 2 M-3 7H3 M0-9V-6')],
+        flecks: { step: 5, spread: 15, shape: trailEmber, color: '#ffbe83' },
+        stride: 14, size: 0.91, growth: -0.31, drift: trailWave(5, 9), spin: 0.32
+    },
+    mercury_vortex: {
+        ink: ['#353c65', '#c5cdec', '#fbffff'], span: 80,
+        lanes: [trailLane(['#eff6ff', '#adb9df', '#777aaa'], 4.8, trailWave(12, 9)),
+            trailLane(['#c3cfff', '#d4c8e1', '#7775a7'], 4.8, trailWave(12, 9, Math.PI))],
+        marks: [trailGlyph('M-10 4C-12-1-7-5-1-6 5-7 8-9 11-11 12-6 7-1 1 1-4 3-5 5-4 8-7 8-9 7-10 4Z M4 5C6 7 8 9 6 11 4 13 0 10 1 8 2 6 3 6 4 5Z',
+            'M-8 4C-9 0-4-4 2-5 5-6 7-7 9-8 M3 8Q4 7 5 8'),
+            trailGlyph('M-11 0C-7-5-4-3 0-5 5-6 8-9 10-10 11-3 8 0 2 2-2 4-5 8-9 6-11 5-12 2-11 0Z M6 5Q12 2 11 6 10 10 7 10 4 9 6 5Z',
+                'M-9 1C-6-2-2-2 2-4 5-5 7-6 9-8 M7 7 9 6', '#aebdf0')],
+        stride: 16, size: 0.84, growth: 0.3, drift: trailWave(8, 8), spin: 1.4, alternate: true
+    },
     vhs_sunset: {
         ink: ['#511d89', '#ff52ad', '#fff1be'], span: 67,
         lanes: [trailLane('#00ead8', 4.4, trailWave(9, 7)), trailLane('#ff297c', 5.4, trailWave(9, 7, Math.PI))],

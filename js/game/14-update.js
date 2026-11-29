@@ -132,7 +132,7 @@
                         document.getElementById('overdriveIndicator').classList.remove('active');
                 const edgeFx = document.getElementById('overdriveEdgeFx');
                 if (edgeFx) edgeFx.classList.remove('active');
-                        this.sound.startBgm(this.flightMode(), false);
+                        this.sound.startBgm(this.gameMode, false);
                         this.addFloatingText(this.player.x, this.player.y - 16, 'ФОРСАЖ ЗАВЕРШЁН', '#94a3b8');
                     }
                 }

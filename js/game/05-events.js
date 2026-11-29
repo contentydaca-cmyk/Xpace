@@ -8,11 +8,6 @@
                 el.addEventListener('click', (e) => {
                     e.stopPropagation();
                     this.sound.init();
-                    // Музыка главного меню: стартует после первого клика в меню, пока ничего не играет
-                    // Не запускаем, если уже играет другая музыка (магазин, игра и т.д.)
-                    if (this.state === 'MENU' && this.sound.bgmMode === 'NONE') {
-                        this.sound.startBgm('MENU');
-                    }
                     if (soundType === 'back') this.sound.playUiBack();
                     else if (soundType === 'start') this.sound.playStartGameJingle();
                     else if (soundType === 'click') this.sound.playUiClick();
@@ -25,7 +20,11 @@
                 document.getElementById('upgradeGarage').addEventListener('keydown', event => {
                     if (event.key !== 'Escape') return;
                     event.stopPropagation();
-                    const action = Number.isInteger(this.garageSlot) ? 'back' : 'shop';
+                    if (this.garageSlot === 'craft' && Number.isInteger(this.garageCraftSlot)) {
+                        document.querySelector('#garageInventory [data-garage-action="craft-socket"][aria-expanded="true"]')?.click();
+                        return;
+                    }
+                    const action = Number.isInteger(this.garageSlot) || this.garageSlot === 'craft' ? 'back' : 'shop';
                     document.querySelector('#upgradeGarage [data-garage-action="' + action + '"]').click();
                 });
                 this.bindClick('btnStartExpedition', () => {
@@ -145,6 +144,7 @@
                 }, 'back');
 
                 this.bindClick('btnOpenContractsMenu', () => this.openContractsModal(), 'click');
+                this.bindCapsuleControls();
                 this.bindClick('btnCloseContracts', () => {
                     document.getElementById('contractsOverlay').classList.add('hidden');
                     this.updateAllUI();
@@ -212,6 +212,20 @@
                     this.updateAllUI();
                 }, 'back');
                 this.bindClick('btnSettingsSound', () => this.toggleSound(), 'none');
+                for (const key of Object.keys(AUDIO_VOLUME_DEFAULTS)) {
+                    const input = document.getElementById(key);
+                    if (!input) continue;
+                    const update = () => {
+                        this.settings[key] = normalizeSoundVolume(input.valueAsNumber, this.settings[key]);
+                        this.sound.setVolumes(this.settings.musicVolume, this.settings.effectsVolume);
+                        this.renderAudioVolume(key);
+                    };
+                    input.addEventListener('input', update);
+                    input.addEventListener('change', () => {
+                        update();
+                        this.saveSettings({ [key]: this.settings[key] });
+                    });
+                }
                 this.bindClick('btnSettingsShake', () => {
                     const nextVal = this.settings.shakeEnabled === false;
                     this.saveSettings({ shakeEnabled: nextVal });
@@ -371,9 +385,8 @@
                 this.bindClick('btnOpenHangar', () => this.openHangarModal(), 'click');
                 this.bindClick('btnCloseHangar', () => {
                     document.getElementById('hangarOverlay').classList.add('hidden');
-                    this.sound.stopBgm();
-                    // Возвращаем музыку главного меню после выхода из магазина
                     if (this.state === 'MENU') this.sound.startBgm('MENU');
+                    else this.sound.stopBgm();
                     this.updateAllUI();
                 }, 'back');
                 this.bindClick('shopTabShips', () => {

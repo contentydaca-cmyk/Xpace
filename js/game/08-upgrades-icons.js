@@ -1,5 +1,13 @@
 // Modules read as physical hardware. Each has its own chassis, bevel profile and power traces.
 const GARAGE_MODULE_ART = {
+    fusion: {
+        colors: ['#e0fff2', '#55e4cc', '#ac5cfc'],
+        hull: 'M23 15h34l12 12v26L56 66H24L11 53V27Z',
+        bevel: 'M15 29 26 19h12v7H29l-7 8Zm50 0L54 19H42v7h9l7 8ZM16 50l7-4 7 10h20l7-10 7 4-10 12H26Z',
+        inset: 'M21 36l11-7 8 5 8-5 11 7v13l-11 7-8-5-8 5-11-7Z',
+        signal: 'M25 40h7l4-5 8 14 4-7h7m-15-8v17',
+        light: 'm18 29 8-8m37 29-8 10'
+    },
     rescue_beacon: {
         colors: ['#fff4ad', '#ffb954', '#5069b8'],
         hull: 'M25 14h30l11 13v27L53 68H27L14 54V27Z',
