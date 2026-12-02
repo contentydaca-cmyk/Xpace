@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Xpace 2.3</title>
+    <title>Xpace 2.4</title>
     <link rel="stylesheet" href="./css/01-base.css">
     <link rel="stylesheet" href="./css/02-menu.css">
     <link rel="stylesheet" href="./css/03-profile-hangar.css">
@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="./css/13-terminal.css">
     <link rel="stylesheet" href="./css/14-upgrades.css">
     <link rel="stylesheet" href="./css/15-capsules.css">
+    <link rel="stylesheet" href="./css/16-account-levels.css">
+    <link rel="stylesheet" href="./css/17-blackbox.css">
 </head>
 <body class="xpace-booting">
     <section id="xpaceTerminal" class="boot-terminal" aria-label="Xpace terminal" hidden>
@@ -65,7 +67,7 @@
                 </svg>
                 <span>XPACE // ARCADE SYSTEM</span>
             </div>
-            <span class="xpace-intro__build">NEON LINK · BUILD 2.3</span>
+            <span class="xpace-intro__build">NEON LINK · BUILD 2.4</span>
         </header>
 
         <div class="xpace-intro__core">
@@ -316,7 +318,7 @@
 
                 <div id="hmLogoTrigger" class="hm-logo-wrap" style="cursor:pointer;" title="Xpace">
                     <div class="hm-title-top">Xpace</div>
-                    <div class="hm-title-sub">2.3</div>
+                    <div class="hm-title-sub">2.4</div>
                 </div>
 
                 <!-- Карточка Игрового Профиля и кнопка Настроек в меню -->
@@ -347,13 +349,14 @@
                     </button>
                 </div>
 
-                <!-- Плашка ONLINE-статуса (v15) -->
-                <button id="onlineStatusChip" class="online-chip checking" type="button" title="Проверить онлайн и открыть диагностику сети">
-                    <span class="oc-left">
-                        <span class="oc-dot"></span>
-                        <span id="onlineChipLabel" class="oc-label">ПРОВЕРКА СЕТИ...</span>
+                <button id="btnOpenAccountProgress" class="menu-account-entry" type="button" aria-haspopup="dialog" aria-controls="accountLevelsDialog">
+                    <span class="menu-account-insignia" aria-hidden="true">[[xp:account-rank]]</span>
+                    <span class="menu-account-progress">
+                        <span>Уровень аккаунта</span>
+                        <strong id="menuAccountLevel">1 / 100</strong>
+                        <span class="menu-account-meter" aria-hidden="true"><span id="menuAccountBar"></span></span>
                     </span>
-                    <span class="oc-hint">ДИАГНОСТИКА ▸</span>
+                    <span class="menu-account-chevron" aria-hidden="true"></span>
                 </button>
 
                 <div class="stats-row">
@@ -486,7 +489,7 @@
 
                 <div class="retro-arcade-strip">
                     <span>SELECT GAME MODE</span>
-                    <span class="blink-insert-coin">3 MODES READY</span>
+                    <span class="blink-insert-coin">4 MODES READY</span>
                 </div>
 
                 <h2 class="retro-main-title" style="font-size:1.45rem; margin-bottom:4px;">ВЫБОР РЕЖИМА</h2>
@@ -521,6 +524,11 @@
                         <span class="retro-mode-name expedition-name"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7z" fill="#9060c8"/><circle cx="12" cy="12" r="1" fill="#fff"/></svg>ЭКСПЕДИЦИЯ</span>
                         <span class="retro-mode-desc">Чередуй слалом и бой. Между секторами выбирай улучшение или штраф. Каждый четвёртый сектор охраняет босс.</span>
                     </button>
+                    <button id="btnStartBlackbox" class="retro-mode-card blackbox-mode-card" type="button">
+                        <span class="retro-mode-name blackbox-mode-name">[[xp:account-rank]] <span>ЧЁРНЫЙ ЯЩИК</span></span>
+                        <span class="retro-mode-desc">Лови янтарные пакеты данных. На контрольных точках выбирай эвакуацию или риск ради большего множителя.</span>
+                        <span class="blackbox-record"><span>Рекорд данных</span> <strong id="startBlackboxBest">0</strong></span>
+                    </button>
                 </div>
 
                 <button id="btnCloseModeSelect" class="btn-secondary" type="button">◀ НАЗАД В МЕНЮ</button>
@@ -540,6 +548,25 @@
                 <button id="expeditionExit" class="btn-secondary" type="button">Завершить вылет</button>
             </div>
         </div>
+
+        <aside id="blackboxHud" aria-label="Чёрный ящик" hidden>
+            <span class="blackbox-hud-field"><small>Отрезок</small><strong id="blackboxLeg">1 / 6</strong></span>
+            <span class="blackbox-hud-field"><small>Пакеты</small><strong id="blackboxPacketCount">0 ×1</strong></span>
+            <span class="blackbox-hud-field"><small>До точки</small><strong id="blackboxTime">16s</strong></span>
+            <span class="blackbox-meter" aria-hidden="true"><i id="blackboxMeter"></i></span>
+        </aside>
+        <dialog id="blackboxCheckpoint" class="retro-card blackbox-checkpoint" aria-labelledby="blackboxCheckpointHeading">
+            <h2 id="blackboxCheckpointHeading" class="retro-main-title">Контрольная точка</h2>
+            <div class="blackbox-payout">
+                <span>Данные к эвакуации <strong id="blackboxExitData">0</strong></span>
+                <span>Искры за эвакуацию <strong id="blackboxExitSparks">+0 [[xp:spark]]</strong></span>
+            </div>
+            <p>Дальше угрозы быстрее. При крушении данные этого вылета сгорят.</p>
+            <div class="blackbox-actions">
+                <button id="btnBlackboxExtract" class="btn-primary" type="button" autofocus>Эвакуироваться</button>
+                <button id="btnBlackboxContinue" class="btn-secondary" type="button"><span>Продолжить</span> <strong id="blackboxNextMultiplier">×1.35</strong></button>
+            </div>
+        </dialog>
 
         <!-- Экран паузы -->
         <div id="pauseOverlay" class="overlay hidden">
@@ -573,7 +600,7 @@
         <div id="gameOverOverlay" class="overlay hidden">
             <div class="retro-crt-scanlines"></div>
             <div class="retro-card" style="max-width:410px;">
-                <h2 class="game-title" style="font-size:1.68rem;">GAME OVER</h2>
+                <h2 id="endGameHeading" class="game-title" style="font-size:1.68rem;">GAME OVER</h2>
                 <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap;">
                     <span id="endNickDisplay" style="font-weight:800; font-size:0.82rem;">Пилот</span>
                     <span id="endTitleDisplay" class="player-title-badge">Новичок Неона</span>
@@ -585,7 +612,7 @@
                         <div id="endScore" class="val">0</div>
                     </div>
                     <div class="stat-box">
-                        <div class="label">РЕКОРД</div>
+                        <div id="endBestScoreLabel" class="label">РЕКОРД</div>
                         <div id="endBestScore" class="val">0</div>
                     </div>
                     <div class="stat-box">
@@ -593,9 +620,18 @@
                         <div id="endSparksGained" class="val gold">+0 [[xp:spark]]</div>
                     </div>
                     <div class="stat-box">
-                        <div class="label">ОПЫТ</div>
+                        <div class="label">ОПЫТ ПАССА</div>
                         <div id="endXpGained" class="val" style="color:var(--neon-cyan);">+0 XP</div>
                     </div>
+                </div>
+
+                <div id="endAccountProgress" class="account-run-result">
+                    <span id="endAccountLevel">Уровень аккаунта: 1</span>
+                    <strong id="endAccountXp">+0 XP</strong>
+                </div>
+                <div id="endBlackboxResult" class="account-run-result blackbox-result" hidden>
+                    <span id="endBlackboxLabel">Данные вывезены</span>
+                    <strong id="endBlackboxData">0</strong>
                 </div>
 
                 <button id="btnRestart" class="btn-primary" type="button">▶ ИГРАТЬ СНОВА</button>
@@ -754,6 +790,55 @@
                 </div>
             </div>
         </div>
+
+        <dialog id="accountLevelsDialog" class="account-level-dialog" aria-labelledby="accountLevelHeading">
+            <header class="account-dialog-header">
+                <div class="account-dialog-heading">
+                    <h2 id="accountLevelHeading">Уровни аккаунта</h2>
+                    <button id="btnCloseAccountLevels" class="account-dialog-close" type="button" aria-label="Закрыть" autofocus>[[xp:close]]</button>
+                </div>
+                <section class="account-level-board" aria-labelledby="accountCurrentHeading">
+                    <div class="account-level-grade">
+                        <span class="account-rank-hologram" aria-hidden="true"><span>[[xp:account-rank]]</span></span>
+                        <div class="account-grade-copy">
+                            <h3 id="accountCurrentHeading">Текущий уровень</h3>
+                            <strong id="profileAccountLevel">1 / 100</strong>
+                        </div>
+                    </div>
+                    <div class="account-level-summary">
+                        <div id="profileAccountProgress" class="account-level-progress">
+                            <span id="accountXpLabel">Опыт до следующего уровня</span>
+                            <strong id="profileAccountXp">0 / 100 XP</strong>
+                            <progress id="profileAccountBar" value="0" max="100" aria-labelledby="accountXpLabel"></progress>
+                        </div>
+                        <div id="profileAccountNext" class="account-level-next">
+                            <span>Следующая награда</span>
+                            <div id="profileAccountNextRewards" class="account-level-items"></div>
+                        </div>
+                        <p id="profileAccountMax" hidden>Максимальный уровень</p>
+                    </div>
+                </section>
+            </header>
+            <section class="account-level-track" aria-labelledby="accountTrackHeading">
+                <header class="account-track-heading">
+                    <h3 id="accountTrackHeading">Награды за уровни</h3>
+                    <div class="account-track-controls">
+                        <select id="accountTrackJump" aria-label="Перейти к уровню" aria-controls="accountRewardScroll">
+                            <option value="">К уровню</option>
+                        </select>
+                        <button id="btnAccountTrackPrev" type="button" aria-label="К предыдущей награде" aria-controls="accountRewardScroll" disabled><span aria-hidden="true"></span></button>
+                        <button id="btnAccountTrackNext" type="button" aria-label="К следующей награде" aria-controls="accountRewardScroll" disabled><span aria-hidden="true"></span></button>
+                    </div>
+                </header>
+                <div id="accountRewardScroll" class="account-track-scroll" role="region" aria-labelledby="accountTrackHeading" tabindex="0">
+                    <ol id="profileAccountRewards" class="account-tier-list" start="2" role="list"></ol>
+                </div>
+            </section>
+            <footer class="account-dialog-footer">
+                <p>Опыт за вылеты от 10 с и пройденные секторы.</p>
+                <button id="btnAccountCapsules" class="account-capsules-link" type="button" hidden>[[xp:gift]] <span>Открыть капсулы</span></button>
+            </footer>
+        </dialog>
 
         <!-- Отдельное модальное окно Титулов Профиля -->
         <div id="titlesOverlay" class="overlay hidden">
@@ -993,7 +1078,13 @@
                             • <strong>Телефон:</strong> ведите пальцем по экрану для маневрирования.<br>
                             • <strong>ПК:</strong> стрелки / WASD, <strong>P</strong> — пауза, <strong>M</strong> — звук.
                         </div>
-                        <button id="btnSettingsOpenOnline" class="btn-secondary" type="button" style="margin-top:2px;">[[xp:globe]] ДИАГНОСТИКА СЕТИ XPACE</button>
+                        <button id="btnSettingsOpenOnline" class="online-chip checking" type="button">
+                            <span class="oc-dot" aria-hidden="true"></span>
+                            <span class="oc-copy">
+                                <strong>ДИАГНОСТИКА СЕТИ XPACE</strong>
+                                <span id="onlineChipLabel">ПРОВЕРКА СЕТИ...</span>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1428,6 +1519,16 @@
                         [[xp:shield]] ЗАЩИТА ТОПА: Текущий профиль скрыт из Топ-20
                     </div>
 
+                    <details class="dev-section dev-frame-tool">
+                        <summary>[[xp:id-card]] <span>Предпросмотр рамок</span></summary>
+                        <label for="devFrameSelect">Рамка профиля</label>
+                        <select id="devFrameSelect"></select>
+                        <div id="devFramePreview" class="dev-frame-preview" aria-hidden="true">
+                            <span class="dev-frame-avatar">[[xp:user]]</span>
+                            <div><strong>ADMIN</strong><small>Игровой профиль</small></div>
+                        </div>
+                        <p id="devFrameDescription" class="dev-frame-description" aria-live="polite"></p>
+                    </details>
 
                     <div class="dev-section">
                         <div class="dev-sec-title">1. ТЕСТ-АККАУНТ (БЕЗ ПОПАДАНИЯ В ТОП)</div>
@@ -1503,6 +1604,7 @@
     <script src="./js/06-trail-art.js"></script>
     <script src="./js/06-cosmetic-data.js"></script>
     <script src="./js/06-loadout.js"></script>
+    <script src="./js/06-account-levels.js"></script>
     <script src="./js/06-capsules.js"></script>
     <script src="./js/07-online.js"></script>
     <script src="./js/08-cloud-save.js"></script>
@@ -1523,9 +1625,11 @@
     <script src="./js/game/07-capsules-ui.js"></script>
     <script src="./js/game/08-shop-ui.js"></script>
     <script src="./js/game/08-upgrades-icons.js"></script>
+    <script src="./js/game/07-account-reward-art.js"></script>
     <script src="./js/game/08-upgrades-ui.js"></script>
     <script src="./js/game/09-social-ui.js"></script>
     <script src="./js/game/10-session-pass-ui.js"></script>
+    <script src="./js/game/10-blackbox.js"></script>
     <script src="./js/game/11-spawning.js"></script>
     <script src="./js/game/12-boss-models.js"></script>
     <script src="./js/game/12-bosses.js"></script>

@@ -125,7 +125,8 @@
                     const cy = -25 - i * 44;
                     const vy = 215 + this.difficulty * 35;
 
-                    if (Math.random() < 0.16) {
+                    const dataPacket = Boolean(this.blackbox && i === 0);
+                    if (!dataPacket && Math.random() < 0.16) {
                         this.rareCoins.push({
                             x: cx,
                             y: cy,
@@ -139,7 +140,8 @@
                             y: cy,
                             r: 12,
                             vy: vy,
-                            pulse: i * 0.8
+                            pulse: i * 0.8,
+                            dataPacket
                         });
                     }
                 }

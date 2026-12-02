@@ -45,10 +45,13 @@
                     nickname: '',
                     bestScore: 0,
                     bestExpeditionSectors: 0,
+                    bestBlackboxData: 0,
                     bestScoreDrive: 0,
                     bestScoreClearance: 0,
                     bestSurviveSec: 0,
                     xp: 0,
+                    accountXpByDevice: {},
+                    accountRewardedLevel: 1,
                     sparks: 0,
                     sparkRewardRemainder: INITIAL_SPARK_REWARD_REMAINDER,
                     claimedLevels: [],
@@ -98,6 +101,7 @@
                 if (data.previousGuestUid) this.state.previousGuestUid = data.previousGuestUid;
                 this.state.bestScore = Math.max(this.state.bestScore, Number(data.bestScore) || 0);
                 this.state.bestExpeditionSectors = Math.max(this.state.bestExpeditionSectors || 0, Number(data.bestExpeditionSectors) || 0);
+                this.state.bestBlackboxData = Math.max(0, this.state.bestBlackboxData || 0, Number(data.bestBlackboxData) || 0);
                 this.state.bestScoreDrive = Math.max(this.state.bestScoreDrive || 0, Number(data.bestScoreDrive) || 0);
                 this.state.bestScoreClearance = Math.max(this.state.bestScoreClearance || 0, Number(data.bestScoreClearance) || 0);
                 this.state.bestSurviveSec = Math.max(this.state.bestSurviveSec || 0, Number(data.bestSurviveSec) || 0);
@@ -176,10 +180,10 @@
                     const mergedMasks = new Set([...this.state.unlockedMasks, ...data.unlockedMasks]);
                     this.state.unlockedMasks = Array.from(mergedMasks);
                 }
-                const craftBalance = data.sparks === undefined ? this.state : data;
-                const loadout = normalizedLoadout({ ...data, unlockedMasks: this.state.unlockedMasks,
-                    craftedModules: mergeCraftedModules(craftBalance, this.state, data) });
-                this.state.sparks = sparksWithMergedCrafts(this.state.sparks, loadout.craftedModules, craftBalance);
+                const accountXpByDevice = mergeAccountExperience(this.state, data);
+                const loadout = normalizedLoadout({ ...data, accountXpByDevice, unlockedMasks: this.state.unlockedMasks,
+                    ...mergeCraftProgress(sparkSnapshot, this.state, data) });
+                this.state.sparks = sparksWithMergedCrafts(this.state.sparks, loadout, sparkSnapshot);
                 Object.assign(this.state, loadout);
                 this.state.retiredModuleRefunds = data.retiredModuleRefunds;
 
@@ -202,6 +206,8 @@
                     this.state.equippedTheme = data.equippedTheme;
                 }
                 Object.assign(this.state, mergeProfileFrames(this.state, data));
+                this.state.accountXpByDevice = accountXpByDevice;
+                Object.assign(this.state, applyAccountLevelRewards(this.state, sparkSnapshot));
 
                 this.state.quests = Array.isArray(data.quests) ? data.quests : [];
                 this.state.questCounter = Math.max(this.state.questCounter, Number(data.questCounter) || 1);
@@ -225,10 +231,13 @@
                     previousGuestUid: data.previousGuestUid || null,
                     bestScore: Number(data.bestScore) || 0,
                     bestExpeditionSectors: Number(data.bestExpeditionSectors) || 0,
+                    bestBlackboxData: Math.max(0, Number(data.bestBlackboxData) || 0),
                     bestScoreDrive: Number(data.bestScoreDrive) || (Number(data.bestScore) || 0),
                     bestScoreClearance: Number(data.bestScoreClearance) || 0,
                     bestSurviveSec: Number(data.bestSurviveSec) || 0,
                     xp: Number(data.xp) || 0,
+                    accountXpByDevice: data.accountXpByDevice,
+                    accountRewardedLevel: data.accountRewardedLevel,
                     sparks: Number(data.sparks) || 0,
                     sparkRewardRemainder: this.normalizeSparkRewardRemainder(data.sparkRewardRemainder),
                     claimedLevels: Array.isArray(data.claimedLevels) ? data.claimedLevels.map(Number) : [],
@@ -263,6 +272,7 @@
                     dailyScoreXpEarned: Number(data.dailyScoreXpEarned) || 0,
                     dailyScoreXpDay: data.dailyScoreXpDay || ''
                 };
+                Object.assign(this.state, applyAccountLevelRewards(this.state));
                 this.normalizeProfileThemes();
                 this.normalizeActiveContracts();
                 this.ensureQuests();

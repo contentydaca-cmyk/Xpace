@@ -8,6 +8,9 @@ const CAPSULE_MILESTONES = [
     })),
     ...[1, 3, 5, 8, 12, 16].map((target, index) => ({
         id: 'contracts-' + target, stat: 'contracts', target, deep: index >= 3
+    })),
+    ...ACCOUNT_LEVEL_REWARDS.filter(reward => reward.capsule).map(reward => ({
+        id: 'account-' + reward.level, stat: 'account', target: reward.level, deep: reward.capsule === 'deep'
     }))
 ];
 const CAPSULE_DAILY_SCORE = 6000;
@@ -17,7 +20,8 @@ const CAPSULE_DROP_TABLE = {
     standard: { sparks: [180, 360], weights: [68, 15, 9, 8] },
     deep: { sparks: [350, 700], weights: [52, 18, 12, 18] }
 };
-const CAPSULE_MODULES = MASK_CATALOG.filter(item => item.cost > 0 && !item.contractOnly);
+const CAPSULE_MODULES = MASK_CATALOG.filter(item => item.cost > 0 && !item.contractOnly && !item.accountOnly);
+const CAPSULE_SUPERS = SUPER_CATALOG.filter(item => !item.accountOnly);
 const CAPSULE_EXCLUSIVES = [
     ['ship', 'unlockedShips', SHIP_CATALOG.find(item => item.id === 'capsule_horizon')],
     ['trail', 'unlockedTrails', TRAIL_CATALOG.find(item => item.id === 'capsule_afterimage')],
@@ -26,6 +30,7 @@ const CAPSULE_EXCLUSIVES = [
 ];
 
 function capsuleProgress(state, stat) {
+    if (stat === 'account') return getAccountLevelInfo(state).level;
     if (stat === 'sectors') return Number(state.bestExpeditionSectors) || 0;
     if (stat === 'contracts') {
         const claimed = new Set(state.claimedContracts || []);
@@ -99,7 +104,7 @@ function openRewardCapsule(state, id, pilotId) {
     if (roll >= sparksWeight + moduleWeight + superWeight) {
         drop = CAPSULE_EXCLUSIVES[Math.floor(itemRoll * CAPSULE_EXCLUSIVES.length)];
     } else if (roll >= sparksWeight + moduleWeight) {
-        drop = ['super', 'unlockedSupers', SUPER_CATALOG[Math.floor(itemRoll * SUPER_CATALOG.length)]];
+        drop = ['super', 'unlockedSupers', CAPSULE_SUPERS[Math.floor(itemRoll * CAPSULE_SUPERS.length)]];
     } else if (roll >= sparksWeight) {
         drop = ['module', 'unlockedMasks', CAPSULE_MODULES[Math.floor(itemRoll * CAPSULE_MODULES.length)]];
     }

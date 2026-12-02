@@ -395,14 +395,17 @@
                     ctx.translate(this.player.x, this.player.y);
                     ctx.rotate(driveScenery ? this.driveOutrunScene.motion.bank : this.player.tilt);
 
-                    if (this.magnetTimer > 0) {
-                        ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+                    const polarCapture = this.hasTimedSuper('polar_capture');
+                    if (this.magnetTimer > 0 || polarCapture) {
+                        ctx.strokeStyle = polarCapture ? '#87ffc6b3' : 'rgba(192, 132, 252, 0.55)';
                         ctx.lineWidth = 2;
                         ctx.setLineDash([5, 5]);
+                        if (polarCapture) ctx.lineDashOffset = this.runTime * 28;
                         ctx.beginPath();
-                        ctx.arc(0, 0, this.player.radius + 19, 0, Math.PI * 2);
+                        ctx.arc(0, 0, this.player.radius + (polarCapture ? 25 : 19), 0, Math.PI * 2);
                         ctx.stroke();
                         ctx.setLineDash([]);
+                        if (polarCapture) ctx.lineDashOffset = 0;
                     }
 
                     if (this.player.shield) {

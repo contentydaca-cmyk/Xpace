@@ -35,6 +35,17 @@
                 this.addFloatingText(this.player.x, this.player.y - 16, `ДРИФТ +${points}!`, '#f472b6');
             },
 
+            pullFlightPickup(pickup, radius, speed, dt) {
+                const dx = this.player.x - pickup.x;
+                const dy = this.player.y - pickup.y;
+                const distance = Math.hypot(dx, dy);
+                if (distance < radius && distance > 1) {
+                    pickup.x += (dx / distance) * speed * dt;
+                    pickup.y += (dy / distance) * speed * dt;
+                }
+                return distance;
+            },
+
             update(dt) {
                 if (this.state === 'PAUSED' || this.state === 'REFIT') return;
                 const starSpeedMult = this.state === 'PLAYING'
@@ -175,7 +186,8 @@
                 }
 
                 const threatSpeed = this.expedition?.refitPenalty === 'ThreatRush' ? 1.15 : 1;
-                const obsTimeScale = (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed;
+                const blackboxThreat = this.blackbox ? BLACKBOX_LEGS[this.blackbox.leg].threat : 1;
+                const obsTimeScale = RUN_THREAT_TIME_SCALE * (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed * blackboxThreat;
                 const canSpawnScoreBoss = !this.expedition && this.runTime >= this.nextScoreBossTime;
 
                 if (this.flightMode() === 'DRIVE') {
@@ -220,7 +232,7 @@
                             this.rockSpawnTimer = Math.max(0.48, 1.25 - this.difficulty * 0.14);
                         }
 
-                        this.ufoSpawnTimer -= dt;
+                        this.ufoSpawnTimer -= dt * RUN_THREAT_TIME_SCALE;
                         if (this.ufoSpawnTimer <= 0) {
                             this.spawnEnemyUfo();
                             this.ufoSpawnTimer = 15.0;
@@ -270,7 +282,9 @@
 
                 const magnetActive = this.overdriveActive || this.magnetTimer > 0;
                 const magnetRadius = (this.magnetTimer > 0 ? 250 : 185) + shipPerk.magnet;
-                const blueMagnetRadius = magnetActive ? magnetRadius : shipPerk.blueMagnet;
+                const polarRadius = this.hasTimedSuper('polar_capture') ? this.runSuper.pullRadius : 0;
+                const blueMagnetRadius = Math.max(polarRadius, magnetActive ? magnetRadius : shipPerk.blueMagnet);
+                const coinMagnetRadius = Math.max(polarRadius, magnetActive ? magnetRadius + 15 : 0);
 
                 // Синие Искры
                 for (let i = this.blueSparks.length - 1; i >= 0; i--) {
@@ -278,18 +292,12 @@
                     bs.y += bs.vy * dt;
                     bs.pulse += dt * 7;
 
-                    const dx = this.player.x - bs.x;
-                    const dy = this.player.y - bs.y;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (dist < blueMagnetRadius && dist > 1) {
-                        bs.x += (dx / dist) * 460 * dt;
-                        bs.y += (dy / dist) * 460 * dt;
-                    }
+                    const dist = this.pullFlightPickup(bs, blueMagnetRadius, 460, dt);
 
                     if (dist < bs.r + this.player.radius + 6) {
                         const pts = this.awardRunScore(15 * this.combo * scoreMult, true);
                         this.runBlueSparks += 1;
+                        if (this.blackbox && bs.dataPacket) this.blackbox.packets++;
 
                         this.combo = Math.min(10, this.combo + 1);
                         this.comboTimer = this.comboDuration;
@@ -297,8 +305,8 @@
                         this.addOverdriveCharge(8);
 
                         this.sound.playBlueSpark(this.combo);
-                        this.spawnExplosion(bs.x, bs.y, '#00f3ff', 8);
-                        this.addFloatingText(bs.x, bs.y - 10, `+${pts} • x${this.combo}`, '#38bdf8');
+                        this.spawnExplosion(bs.x, bs.y, bs.dataPacket ? '#ffb36b' : '#00f3ff', 8);
+                        this.addFloatingText(bs.x, bs.y - 10, `+${pts} • x${this.combo}`, bs.dataPacket ? '#ffce7e' : '#38bdf8');
 
                         this.pass.recordProgress('blue_sparks', 1, false);
                         this.pass.recordProgress('combo', this.combo, true);
@@ -318,14 +326,7 @@
                     c.y += c.vy * dt;
                     c.phase += dt * 6;
 
-                    const dx = this.player.x - c.x;
-                    const dy = this.player.y - c.y;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (magnetActive && dist < magnetRadius + 15 && dist > 1) {
-                        c.x += (dx / dist) * 480 * dt;
-                        c.y += (dy / dist) * 480 * dt;
-                    }
+                    const dist = this.pullFlightPickup(c, coinMagnetRadius, 480, dt);
 
                     if (dist < c.r + this.player.radius + 7) {
                         const modPerk = this.getActiveShipPerk();
@@ -369,7 +370,7 @@
                     p.y += p.vy * dt;
                     p.pulse += dt * 5.5;
 
-                    const dist = Math.hypot(p.x - this.player.x, p.y - this.player.y);
+                    const dist = this.pullFlightPickup(p, polarRadius, 420, dt);
                     if (dist < p.r + this.player.radius + 5) {
                         this.pass.recordProgress('powerups', 1, false);
                         if (this.expedition) this.expedition.supplies++;
@@ -531,7 +532,7 @@
                     cap.y += cap.vy * dt;
                     cap.pulse += dt * 6;
 
-                    const dist = Math.hypot(cap.x - this.player.x, cap.y - this.player.y);
+                    const dist = this.pullFlightPickup(cap, cap.category === 'buff' ? polarRadius : 0, 420, dt);
                     if (dist < cap.r + this.player.radius + 5) {
                         if (cap.category === 'buff') {
                             this.pass.recordProgress('weapon_buffs', 1, false);
@@ -899,6 +900,7 @@
                 }
 
                 if (this.expedition) this.updateExpedition();
+                if (this.blackbox && this.state === 'PLAYING') this.updateBlackbox();
                 this.updateHud();
             }
         });

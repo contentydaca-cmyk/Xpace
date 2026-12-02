@@ -105,6 +105,7 @@ defineNeonDriftGameMethods({
                 ${milestones('score', 'Очки за вылет', 'Драйв и Зачистка', 'target')}
                 ${milestones('sectors', 'Секторы за вылет', 'Экспедиция', 'globe')}
                 ${milestones('contracts', 'Выполненные контракты', 'С полученной наградой', 'trophy', 'Засчитано')}
+                ${milestones('account', 'Капсулы за уровни', 'Награды за уровень аккаунта', 'id-card', 'Уровень')}
             </div>
             <details class="capsule-drop-info"${showDropInfo ? ' open' : ''}>
                 <summary>[[xp:gift]] <span>Что внутри</span></summary>

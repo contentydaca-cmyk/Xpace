@@ -25,7 +25,7 @@
                 doc: fsMod.doc,
                 getDoc: fsMod.getDoc,
                 setDoc: fsMod.setDoc,
-                getDocs: fsMod.getDocs,
+                onSnapshot: fsMod.onSnapshot,
                 runTransaction: fsMod.runTransaction,
                 collection: fsMod.collection
             };

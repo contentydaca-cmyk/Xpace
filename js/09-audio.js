@@ -3,7 +3,8 @@
             SHOP: './tuesday_at_the_kiosk.mp3',
             DRIVE: './passing_the_apex (1).mp3',
             CLEARANCE: './the_seventh_orbit.mp3',
-            EXPEDITION: './the_seventh_orbit.mp3'
+            EXPEDITION: './the_seventh_orbit.mp3',
+            BLACKBOX: './the_seventh_orbit.mp3'
         };
         const AUDIO_VOLUME_DEFAULTS = { musicVolume: 45, effectsVolume: 100 };
         const normalizeSoundVolume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback;

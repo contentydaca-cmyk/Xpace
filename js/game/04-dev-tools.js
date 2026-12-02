@@ -63,7 +63,9 @@
                     unlockedShips: SHIP_CATALOG.map(s => s.id),
                     equippedShip: 'skin42',
                     unlockedMasks: MASK_CATALOG.map(m => m.id),
-                    equippedMask: 'none',
+                    module1Paid: true, module2Paid: true, equippedModules: [null, null],
+                    superSlotUnlocked: true, unlockedSupers: SUPER_CATALOG.map(item => item.id),
+                    equippedSuper: null, powerLimitLevel: POWER_PRICES.length,
                     unlockedTrails: TRAIL_CATALOG.map(tr => tr.id),
                     equippedTrail: 'default',
                     unlockedThemes: PROFILE_THEMES.map(th => th.id),
@@ -145,6 +147,19 @@
                     godBtn.textContent = this.devGodMode ? '[[xp:bolt]] БЕССМЕРТИЕ: ВКЛ' : '[[xp:bolt]] БЕССМЕРТИЕ: ВЫКЛ';
                     godBtn.classList.toggle('active-toggle', this.devGodMode);
                 }
+                this.renderDevFramePreview();
+            },
+
+            renderDevFramePreview() {
+                const select = document.getElementById('devFrameSelect');
+                if (!select || !this.isAdminSession) return;
+                if (!select.options.length) {
+                    select.replaceChildren(...PROFILE_FRAMES.map(frame => new Option(frame.name, frame.id)));
+                    select.value = PROFILE_FRAMES.find(frame => frame.capsuleOnly)?.id || 'default';
+                }
+                const frame = getProfileFrame(select.value);
+                this.applyProfileFrame(document.getElementById('devFramePreview'), frame.id);
+                document.getElementById('devFrameDescription').textContent = frame.desc;
             },
 
             activateDevTestAccount() {

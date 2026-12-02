@@ -62,7 +62,40 @@
             honeycomb: frameHoneycombCluster.repeat(2),
             gravity: frameGravityRail.repeat(2) + frameGravityLock.repeat(2),
             fracture: frameFractureCorner.repeat(2),
-            jelly: frameJellyCluster.repeat(2)
+            jelly: frameJellyCluster.repeat(2),
+            vectorGate: `<svg class="frame-release-ornament" viewBox="0 0 92 44" focusable="false">
+                <path class="frame-release-shell" d="M1 43V17L17 1H90L78 11H39L27 23H14L7 43Z"/>
+                <path class="frame-release-metal" d="M4 35V19L18 5H43L35 11H21L11 21V30Z M45 5H77L70 9H41Z"/>
+                <path class="frame-release-line" d="M6 38 11 22 22 11H35L44 4H81 M16 20h8l8-8"/>
+                <path class="frame-gate-door frame-release-metal" d="M12 30l9-10h8l-8 9v8h-9Z"/>
+                <path class="frame-gate-door frame-release-light" d="M22 18l8-8h14l-8 7H30l-7 6Z"/>
+                <path class="frame-gate-door frame-release-metal" d="M39 11l10-6h16l-8 6Z"/>
+            </svg>`.repeat(2),
+            orbitalBeacon: `<svg class="frame-release-ornament" viewBox="0 0 92 44" focusable="false">
+                <path class="frame-release-shell" d="M1 43V23L11 10 29 3h54l-9 5H53L40 16h-9l-8 9-11 5-6 13Z"/>
+                <path class="frame-release-metal" d="M6 37V24L18 13l6 2-9 10-5 5ZM45 10l9-5h22l-5 3H57l-7 4Z"/>
+                <ellipse class="frame-release-line" cx="27" cy="19" rx="19" ry="8" transform="rotate(-20 27 19)"/>
+                <ellipse class="frame-release-line" cx="27" cy="19" rx="11" ry="10" opacity=".55"/>
+                <path class="frame-release-light" d="m27 13 5 6-5 5-5-5Z"/>
+                <g class="frame-orbital-satellite"><circle class="frame-release-light" cx="43" cy="14" r="2.8"/><circle class="frame-release-metal" cx="11" cy="24" r="1.7"/></g>
+            </svg>`.repeat(2),
+            blackboxRecorder: `<svg class="frame-release-ornament" viewBox="0 0 92 44" focusable="false">
+                <path class="frame-release-shell" d="M1 43V16L16 1H91L79 12H56L47 20H32L21 30H12L6 43Z"/>
+                <path class="frame-release-metal" d="M5 32V18L17 6h12l-7 7h-5l-7 8v7ZM59 7h19l-5 4H56Z"/>
+                <path class="frame-release-line" d="M7 35V19L18 7H75 M12 28h7l9-9h16l8-8"/>
+                <path class="frame-release-light" d="M25 14h21v3H25z M17 21h5v2h-5Z" opacity=".42"/>
+                <path class="frame-release-line frame-recorder-signal" d="M24 16h6l3-3 3 6 3-4h5"/>
+                <circle class="frame-release-light" cx="12" cy="38" r="2"/>
+            </svg>`.repeat(2),
+            stellarAtlas: `<svg class="frame-release-ornament" viewBox="0 0 92 44" focusable="false">
+                <path class="frame-release-shell" d="M1 43V17L16 1H92L79 8H56L43 17H30L21 29H12L6 43Z"/>
+                <path class="frame-release-metal" d="M5 33V19L16 7h10l-8 7-5 9-4 3Z M52 8l9-4h19l-7 4Z"/>
+                <path class="frame-release-line" d="M10 35 17 20 30 25 36 11 53 13 66 6 M17 20 24 10 36 11"/>
+                <g class="frame-atlas-stars frame-release-light">
+                    <path d="m17 16 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z m19-10 1.4 3.6L41 11l-3.6 1.4L36 16l-1.4-3.6L31 11l3.6-1.4Z"/>
+                    <circle cx="10" cy="35" r="1.5"/><circle cx="30" cy="25" r="1.6"/><circle cx="53" cy="13" r="1.5"/><circle cx="66" cy="6" r="1.5"/>
+                </g>
+            </svg>`.repeat(2)
         };
 
         defineNeonDriftGameMethods({
@@ -110,9 +143,13 @@
                     // Заменяем текущее состояние на загруженное из резервного кода
                     const state = {
                         ...this.pass.state,
-                        ...parsed.s
+                        ...parsed.s,
+                        accountCraftClaims: parsed.s.accountCraftClaims,
+                        accountFreeCraftRecipe: parsed.s.accountFreeCraftRecipe
                     };
-                    this.pass.state = Object.assign(state, mergeProfileFrames(state), mergeCapsuleProgress(state));
+                    const { accountCraftClaims, accountFreeCraftRecipe } = normalizedLoadout(state);
+                    this.pass.state = applyAccountLevelRewards({ ...state, accountCraftClaims, accountFreeCraftRecipe,
+                        ...mergeProfileFrames(state), ...mergeCapsuleProgress(state) });
                     this.pass.ensureQuests();
                     this.pass.evaluateAutoTitles();
                     this.pass.triggerSave();
@@ -364,6 +401,119 @@
                 for (const surface of list.querySelectorAll('[data-profile-motion]')) {
                     this.profileThemeMotionObserver.unobserve(surface);
                 }
+            },
+
+            openAccountLevels() {
+                const dialog = document.getElementById('accountLevelsDialog');
+                if (dialog.open) return;
+                prepareAccountRewardTextures(dialog);
+                this.renderAccountLevel();
+                dialog.showModal();
+                const { next } = getAccountLevelInfo(this.pass.state);
+                this.jumpAccountReward(next?.level || ACCOUNT_LEVEL_CAP, 'instant');
+            },
+
+            closeAccountLevels() {
+                const dialog = document.getElementById('accountLevelsDialog');
+                if (!dialog.open) return false;
+                dialog.close();
+                return true;
+            },
+
+            updateAccountTrackButtons() {
+                const scroll = document.getElementById('accountRewardScroll');
+                const end = scroll.scrollWidth - scroll.clientWidth;
+                document.getElementById('btnAccountTrackPrev').disabled = scroll.scrollLeft <= 1;
+                document.getElementById('btnAccountTrackNext').disabled = scroll.scrollLeft >= end - 1;
+            },
+
+            moveAccountRewardTrack(direction) {
+                const scroll = document.getElementById('accountRewardScroll');
+                const [first, second] = document.getElementById('profileAccountRewards').children;
+                if (!second) return;
+                const step = second.offsetLeft - first.offsetLeft;
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                scroll.scrollBy({ left: direction * step, behavior: reduced ? 'auto' : 'smooth' });
+            },
+
+            jumpAccountReward(level, behavior) {
+                const scroll = document.getElementById('accountRewardScroll');
+                const tier = document.getElementById(`accountReward-${level}`);
+                if (!tier) return;
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                scroll.scrollTo({ left: tier.offsetLeft - (scroll.clientWidth - tier.offsetWidth) / 2,
+                    behavior: behavior || (reduced ? 'instant' : 'smooth') });
+                this.updateAccountTrackButtons();
+            },
+
+            accountRewardItems(reward) {
+                const items = [`<span class="account-sparks">+${reward.sparks} [[xp:spark]]</span>`];
+                if (reward.titleId) items.push(`<span>[[xp:star]] <span>${this.escapeHtml(this.getTitleObj(reward.titleId).name)}</span></span>`);
+                if (reward.frameId) items.push(`<span>[[xp:id-card]] <span>${this.escapeHtml(getProfileFrame(reward.frameId).name)}</span></span>`);
+                if (reward.capsule) {
+                    const label = reward.capsule === 'deep' ? 'Усиленная капсула' : 'Стандартная капсула';
+                    items.push(`<span>[[xp:gift]] <span>${label}</span></span>`);
+                }
+                if (reward.moduleId) items.push(`<span>[[xp:shield]] <span>${this.escapeHtml(MODULE_BY_ID.get(reward.moduleId).name)}</span></span>`);
+                if (reward.superId) items.push(`<span>[[xp:bolt]] <span>${this.escapeHtml(SUPER_BY_ID.get(reward.superId).name)}</span></span>`);
+                if (reward.freeCraft) items.push('<span>[[xp:craft-tools]] <span>Бесплатный крафт ×1</span></span>');
+                return items.join('');
+            },
+
+            renderAccountLevel() {
+                const state = this.pass.state;
+                const { level, currentXp, requiredXp, next } = getAccountLevelInfo(state);
+                const jump = document.getElementById('accountTrackJump');
+                if (jump.options.length === 1) {
+                    jump.add(new Option('2', '2'));
+                    for (let target = 10; target <= ACCOUNT_LEVEL_CAP; target += 10) {
+                        jump.add(new Option(String(target), String(target)));
+                    }
+                }
+                const readyCapsuleLevels = new Set(CAPSULE_MILESTONES.filter(capsule =>
+                    capsule.stat === 'account' && capsuleReady(state, capsule)).map(capsule => capsule.target));
+                document.getElementById('profileAccountLevel').textContent = `${level} / ${ACCOUNT_LEVEL_CAP}`;
+                document.getElementById('profileAccountProgress').hidden = !next;
+                document.getElementById('profileAccountNext').hidden = !next;
+                document.getElementById('profileAccountMax').hidden = Boolean(next);
+                document.getElementById('btnAccountCapsules').hidden = readyCapsuleLevels.size === 0;
+                if (next) {
+                    const bar = document.getElementById('profileAccountBar');
+                    bar.max = requiredXp;
+                    bar.value = currentXp;
+                    document.getElementById('profileAccountXp').textContent = `${currentXp} / ${requiredXp} XP`;
+                    document.getElementById('profileAccountNextRewards').innerHTML = this.accountRewardItems(next);
+                }
+                const list = document.getElementById('profileAccountRewards');
+                const trackState = [level, ...readyCapsuleLevels].join(',');
+                if (list.dataset.trackState === trackState) return;
+                list.dataset.trackState = trackState;
+                list.innerHTML = ACCOUNT_LEVEL_REWARDS.slice(1).map((reward, index) => {
+                    const earned = reward.level <= level;
+                    const upcoming = reward.level === next?.level;
+                    const unopenedCapsule = readyCapsuleLevels.has(reward.level);
+                    const status = unopenedCapsule ? 'Капсула доступна' : earned ? 'Награда получена' : upcoming ? 'Следующий уровень' : 'Награда закрыта';
+                    const statusIcon = unopenedCapsule ? 'gift' : earned ? 'check' : upcoming ? 'target' : 'lock';
+                    const title = reward.titleId ? this.getTitleObj(reward.titleId) : null;
+                    const milestone = Boolean(title || reward.frameId || reward.capsule || reward.moduleId || reward.superId || reward.freeCraft);
+                    const cost = reward.totalXp - ACCOUNT_LEVEL_REWARDS[index].totalXp;
+                    return `<li id="accountReward-${reward.level}" class="account-tier" data-earned="${earned}" data-milestone="${milestone}"${upcoming ? ' aria-current="step"' : ''}>
+                        <div class="account-tier-card">
+                            ${accountRewardModels(reward, title)}
+                            <div class="account-level-items">${this.accountRewardItems(reward)}</div>
+                        </div>
+                        <div class="account-tier-rail">
+                            <div class="account-tier-node" role="group" aria-label="Уровень ${reward.level}">
+                                <strong aria-hidden="true">${reward.level}</strong>
+                            </div>
+                        </div>
+                        <div class="account-tier-meta">
+                            <span>${cost} XP</span>
+                            <span class="account-reward-state"${unopenedCapsule ? ' data-capsule-ready' : ''} role="img" aria-label="${status}" title="${status}">[[xp:${statusIcon}]]</span>
+                        </div>
+                    </li>`;
+                }).join('');
+                for (const frame of list.querySelectorAll('[data-account-frame]')) this.applyProfileFrame(frame, frame.dataset.accountFrame);
             },
 
             renderProfileModal() {

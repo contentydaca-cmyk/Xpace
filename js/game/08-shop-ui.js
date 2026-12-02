@@ -531,6 +531,10 @@
                             if (restoreFocus) list.children[index]?.querySelector('button')?.focus({ preventScroll: true });
                             this.showToast(frame.id === 'default' ? 'Рамка профиля снята.' : `Рамка «${frame.name}» установлена!`);
                         });
+                    } else if (frame.accountOnly || frame.blackboxData) {
+                        button.className = 'btn-ship-action select';
+                        button.textContent = 'НАГРАДА [[xp:lock]]';
+                        button.disabled = true;
                     } else {
                         button.className = 'btn-ship-action buy';
                         button.innerHTML = xpPriceHTML(frame.cost);

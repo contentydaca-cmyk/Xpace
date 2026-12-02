@@ -8,6 +8,14 @@ const GARAGE_MODULE_ART = {
         signal: 'M25 40h7l4-5 8 14 4-7h7m-15-8v17',
         light: 'm18 29 8-8m37 29-8 10'
     },
+    phase_relay: {
+        colors: ['#c5fff1', '#28e4b7', '#5251a8'],
+        hull: 'M26 10h28l6 8 10 5 4 16-6 15-12 5-6 11H30l-6-11-12-5-6-15 4-16 10-5Z',
+        bevel: 'M14 27l11-6 4-7h9v8l-9 5-4 8-12 4Zm52 0-11-6-4-7h-9v8l9 5 4 8 12 4ZM14 48l10-6 5 10 11 8 11-8 5-10 10 6-12 7-6 11H32l-6-11Z',
+        inset: 'M40 23l14 8v17L40 58l-14-10V31Z',
+        signal: 'M40 29l8 6v10l-8 6-8-6V35Zm-28 9h12m32 0h12M35 41h10m-5-5v10',
+        light: 'M29 15h22m-34 34 8 4m30 0 8-4M35 64h10'
+    },
     rescue_beacon: {
         colors: ['#fff4ad', '#ffb954', '#5069b8'],
         hull: 'M25 14h30l11 13v27L53 68H27L14 54V27Z',
@@ -164,6 +172,12 @@ const GARAGE_EMBLEMS = {
         <path d="m21 60 8-10h22l8 10-6 11H27z"/>
         <path d="m29 61 5-6h12l5 6-5 5H34z" fill="#18245a"/>
         <path d="M35 60h10" fill="none" stroke="#c6ffff" stroke-width="2"/>`],
+    polar_capture: ['#caffee', '#38cdab', `
+        <path d="m40 10 21 9 10 21-10 21-21 9-21-9L9 40l10-21Z" fill="#1d3554" stroke-width="3"/>
+        <path d="M19 48a22 22 0 0 1 11-28m31 12a22 22 0 0 1-11 28" fill="none" stroke-width="5"/>
+        <path d="m36 17-11 1 5 9Zm8 46 11-1-5-9Z" fill="#b9ffdf"/>
+        <path d="m40 25 11 15-11 15-11-15Z" stroke="#d7ffec" stroke-width="2"/>
+        <path d="m40 31 6 9-6 9-6-9Z" fill="#d7ffec" stroke="none"/>`],
     locked: ['#d4d8ff', '#8068cb', `
         <path d="M28 37V30a12 12 0 0 1 24 0v7" fill="none" stroke-width="4.5"/>
         <path d="m23 37 4-4h26l4 4v17l-5 5H28l-5-5z"/>

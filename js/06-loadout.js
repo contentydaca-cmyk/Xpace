@@ -11,7 +11,9 @@ const SUPER_CATALOG = [
     { id: 'drift_resonance', name: 'Резонанс', power: 27, cost: 3700, duration: 7, color: '#ff85cf', mode: 'DRIVE',
         desc: 'На 7 секунд расширяет зону опасного обгона. Каждый обгон дополнительно даёт 2 уровня комбо.' },
     { id: 'ion_fan', name: 'Ионный веер', power: 36, cost: 4800, duration: 6, color: '#77f8ff', mode: 'CLEARANCE',
-        desc: 'На 6 секунд каждый залп выпускает веер из пяти лазеров. Плазма и скорострел продолжают действовать.' }
+        desc: 'На 6 секунд каждый залп выпускает веер из пяти лазеров. Плазма и скорострел продолжают действовать.' },
+    { id: 'polar_capture', name: 'Полярный захват', power: 38, cost: 0, duration: 6, pullRadius: 300, color: '#87ffc6',
+        accountOnly: true, desc: 'На 6 секунд притягивает синие искры, жёлтые монеты и полезные бонусы.' }
 ];
 const LOADOUT_SLOTS = [
     { name: 'Модуль 1', cost: 5000 },
@@ -49,7 +51,8 @@ function getModuleRecipe(state, first, second) {
     return CRAFTED_MODULE_BY_ID.get(craftRecipeId(first, second)) || null;
 }
 
-const moduleCraftCost = (state, recipe) => state.craftedModules?.length ? recipe.cost : 0;
+const moduleCraftCost = (state, recipe) =>
+    !state.craftedModules?.length || availableAccountCraftLevels(state).length ? 0 : recipe.cost;
 
 function craftModule(state, first, second) {
     const recipe = getModuleRecipe(state, first, second);
@@ -57,18 +60,47 @@ function craftModule(state, first, second) {
     const crafted = state.craftedModules || [];
     if (crafted.includes(recipe.id)) return 'Такой сплав уже в коллекции';
     const error = spendGarageSparks(state, moduleCraftCost(state, recipe));
-    if (!error) state.craftedModules = [...crafted, recipe.id];
+    if (!error) {
+        const [milestone] = crafted.length ? availableAccountCraftLevels(state) : [];
+        if (milestone) state.accountCraftClaims = { ...state.accountCraftClaims, [milestone]: recipe.id };
+        state.craftedModules = [...crafted, recipe.id];
+    }
     return error;
 }
 
-function mergeCraftedModules(primary, ...others) {
-    return [...new Set([primary, ...others].flatMap(state => state.craftedModules || []))];
+function normalizeAccountCraftClaims(profile, craftedModules = profile.craftedModules || []) {
+    const { level } = getAccountLevelInfo({ accountXpByDevice: mergeAccountExperience(profile) });
+    const savedClaims = profile.accountCraftClaims ?? { [ORIGINAL_ACCOUNT_CRAFT_LEVEL]: profile.accountFreeCraftRecipe };
+    const claims = {};
+    const used = new Set();
+    for (const milestone of ACCOUNT_CRAFT_LEVELS) {
+        const recipe = savedClaims[milestone];
+        if (milestone > level || craftedModules.indexOf(recipe) <= 0 || used.has(recipe)) continue;
+        claims[milestone] = recipe;
+        used.add(recipe);
+    }
+    return claims;
 }
 
-function sparksWithMergedCrafts(balance, crafted, balanceSnapshot) {
-    // The first recipe in the balance snapshot is the free craft. Charge only newly merged recipes.
+function mergeCraftProgress(balanceSnapshot, ...others) {
+    const snapshots = [balanceSnapshot, ...others];
+    const craftedModules = [...new Set(snapshots.flatMap(state => state.craftedModules || []))];
+    const claimsBySnapshot = snapshots.map(state => normalizeAccountCraftClaims(state));
+    const accountCraftClaims = {};
+    // Keep the balance snapshot's free recipes if two devices spent the same reward.
+    for (const id of craftedModules.slice(1)) {
+        const owner = snapshots.findIndex(state => state.craftedModules?.includes(id));
+        const milestone = ACCOUNT_CRAFT_LEVELS.find(level => claimsBySnapshot[owner][level] === id);
+        if (milestone && !accountCraftClaims[milestone]) accountCraftClaims[milestone] = id;
+    }
+    return { craftedModules, accountCraftClaims };
+}
+
+function sparksWithMergedCrafts(balance, { craftedModules, accountCraftClaims }, balanceSnapshot) {
     const charged = new Set(balanceSnapshot.craftedModules);
-    const missingCost = crafted.slice(1).reduce((sum, id) => sum + (charged.has(id) ? 0 : CRAFTED_MODULE_BY_ID.get(id).cost), 0);
+    const free = new Set(Object.values(accountCraftClaims));
+    const missingCost = craftedModules.slice(1).reduce((sum, id) =>
+        sum + (charged.has(id) || free.has(id) ? 0 : CRAFTED_MODULE_BY_ID.get(id).cost), 0);
     return missingCost ? Math.max(0, balance - missingCost) : balance;
 }
 
@@ -110,6 +142,7 @@ function normalizedLoadout(data = {}) {
     const owned = new Set(Array.isArray(data.unlockedMasks) ? data.unlockedMasks : []);
     const craftedModules = [...new Set(Array.isArray(data.craftedModules) ? data.craftedModules : [])].filter(id =>
         CRAFTED_MODULE_BY_ID.get(id)?.parts.every(part => owned.has(part.id)));
+    const accountCraftClaims = normalizeAccountCraftClaims(data, craftedModules);
     const module1Paid = data.module1Paid === true;
     const module2Paid = data.module2Paid === true;
     const moduleSlots = module1Paid ? (module2Paid ? 2 : 1) : 0;
@@ -128,13 +161,16 @@ function normalizedLoadout(data = {}) {
     }
     const chosen = SUPER_BY_ID.get(data.equippedSuper);
     const equippedSuper = superSlotUnlocked && chosen && unlockedSupers.includes(chosen.id) && chosen.power <= free ? chosen.id : null;
-    return { module1Paid, module2Paid, moduleSlots, craftedModules, equippedModules, equippedMask: equippedModules[0] || 'none',
+    return { module1Paid, module2Paid, moduleSlots, craftedModules, accountCraftClaims,
+        accountFreeCraftRecipe: accountCraftClaims[ORIGINAL_ACCOUNT_CRAFT_LEVEL] ?? null,
+        equippedModules, equippedMask: equippedModules[0] || 'none',
         unlockedSupers, superSlotUnlocked, equippedSuper, powerLimitLevel };
 }
 
 function mergeLoadouts(older, newer, unlockedMasks, balanceSnapshot = newer) {
     return normalizedLoadout({ ...newer, unlockedMasks,
-        craftedModules: mergeCraftedModules(balanceSnapshot, older, newer),
+        accountXpByDevice: mergeAccountExperience(older, newer),
+        ...mergeCraftProgress(balanceSnapshot, older, newer),
         module1Paid: older.module1Paid || newer.module1Paid,
         module2Paid: older.module2Paid || newer.module2Paid,
         superSlotUnlocked: older.superSlotUnlocked || newer.superSlotUnlocked,
@@ -178,7 +214,7 @@ function changeLoadout(state, action, slot, id) {
     if (!item) return 'Выберите оборудование';
     const owned = isSuper ? state.unlockedSupers : item.parts ? state.craftedModules || [] : state.unlockedMasks;
     if (action === 'buy') {
-        if (owned.includes(id) || item.contractOnly || item.parts) return 'Покупка недоступна';
+        if (owned.includes(id) || item.contractOnly || item.accountOnly || item.parts) return 'Покупка недоступна';
         const error = spendGarageSparks(state, item.cost);
         if (!error) owned.push(id);
         return error;

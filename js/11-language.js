@@ -1,5 +1,59 @@
 const XpaceLanguage = (() => {
     const english = new Map(`
+Чёрный ящик|Black Box
+ЧЁРНЫЙ ЯЩИК|BLACK BOX
+Лови янтарные пакеты данных. На контрольных точках выбирай эвакуацию или риск ради большего множителя.|Catch amber data packets. At checkpoints, extract or risk going farther for a higher multiplier.
+Рекорд данных|Data record
+РЕКОРД ДАННЫХ|DATA RECORD
+Отрезок|Stage
+Пакеты|Packets
+До точки|Checkpoint in
+Контрольная точка|Checkpoint
+Данные к эвакуации|Data ready to extract
+Искры за эвакуацию|Extraction sparks
+Дальше угрозы быстрее. При крушении данные этого вылета сгорят.|Threats get faster ahead. Crashing burns all data from this run.
+Эвакуироваться|Extract
+Продолжить|Continue
+ЭВАКУАЦИЯ|EXTRACTED
+Данные вывезены|Data extracted
+Данные потеряны|Data lost
+ВЕКТОРНЫЙ ШЛЮЗ|VECTOR AIRLOCK
+Три створки шлюза складываются вокруг светящегося проёма.|Three airlock panels fold around a glowing opening.
+ОРБИТАЛЬНЫЙ МАЯК|ORBITAL BEACON
+Два орбитальных маяка ведут светящиеся спутники по кольцам.|Two orbital beacons guide luminous satellites around their rings.
+САМОПИСЕЦ|FLIGHT RECORDER
+Корпус бортового самописца. Вывези 6000 данных за один вылет в «Чёрном ящике».|A flight recorder shell. Extract 6000 data in one Black Box run.
+ЗВЁЗДНЫЙ АТЛАС|STELLAR ATLAS
+Карта созвездий с пульсирующими звёздами. Награда за 90-й уровень аккаунта.|A constellation map with pulsing stars. Reward for account level 90.
+Уровень аккаунта|Account level
+Уровни аккаунта|Account levels
+Текущий уровень|Current level
+Награды за уровни|Level rewards
+К предыдущей награде|Previous reward
+К следующей награде|Next reward
+Перейти к уровню|Jump to level
+К уровню|Go to level
+Открыть капсулы|Open capsules
+Опыт до следующего уровня|XP to next level
+Опыт за вылеты от 10 с и пройденные секторы.|Earn XP for runs of 10s or more and sectors cleared.
+Следующая награда|Next reward
+Следующий уровень|Next level
+Все награды|All rewards
+Максимальный уровень|Max level
+ОПЫТ ПАССА|PASS XP
+Награда закрыта|Reward locked
+Уровень|Level
+Неоновый ас|Neon Ace
+Мастер вектора|Vector Master
+Легенда Xpace|Xpace Legend
+ЗЕНИТ XPACE|XPACE ZENITH
+Рамка за 100-й уровень аккаунта.|Frame for reaching account level 100.
+Капсулы за уровни|Level capsules
+Награды за уровень аккаунта|Account level rewards
+Стандартная капсула|Standard capsule
+Усиленная капсула|Deep capsule
+Капсула доступна|Capsule available
+Бесплатный крафт ×1|1 free craft
 Улучшения|Upgrades
 УЛУЧШЕНИЯ|UPGRADES
 Только в режиме «Драйв»|Drive mode only
@@ -9,6 +63,10 @@ const XpaceLanguage = (() => {
 Сверхсчёт ×5|Score Rush ×5
 Резонанс|Resonance
 Ионный веер|Ion Fan
+ФАЗОВОЕ РЕЛЕ|PHASE RELAY
+Притягивает синие искры вблизи корабля. Они дают на 20% больше заряда суперу.|Attracts nearby blue sparks. They give 20% more super charge.
+Полярный захват|Polar Capture
+На 6 секунд притягивает синие искры, жёлтые монеты и полезные бонусы.|Attracts blue sparks, yellow coins, and helpful pickups for 6 seconds.
 СПАСАТЕЛЬНЫЙ МАЯК|RESCUE BEACON
 ФИЛЬТР СБОЕВ|GLITCH FILTER
 После 25 секунд полёта вызывает щит вместо следующего появившегося бонуса, если у корабля нет защиты. Один раз за вылет.|After 25 seconds of flight, replaces the next spawned pickup with a shield if your ship is unshielded. Once per run.
@@ -916,6 +974,12 @@ DEV КОНСОЛЬ|DEV CONSOLE
 `.trim().split('\n').map(line => line.split('|')));
 
     const patterns = [
+        [/^Уровень (\d+)$/, 'Level $1'],
+        [/^Уровень аккаунта: (\d+)$/, 'Account level: $1'],
+        [/^Новый уровень аккаунта: (\d+)$/, 'Account level up: $1'],
+        [/^Достичь (\d+)-го уровня аккаунта\.$/, 'Reach account level $1.'],
+        [/^Бесплатных крафтов: 1$/, '1 free craft'],
+        [/^Бесплатных крафтов: (\d+)$/, '$1 free crafts'],
         [/^Вскрыть капсулу: (.+)$/, (_, name) => 'Open capsule: ' + translate(name)],
         [/^([\d ]+) очков$/, '$1 points'],
         [/^(\d+) сектора$/, '$1 sectors'],

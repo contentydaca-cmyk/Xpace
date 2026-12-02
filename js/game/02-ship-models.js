@@ -1266,6 +1266,263 @@ const detailedShipModels = (() => {
         paint(ctx, capsuleCourier.core, '#d6ffee', '#3da990', 0.85);
     }
 
+    const vinylDeck = {
+        plinth: path('M-16-15H16L19-11V16L15 20H-15L-19 16V-11Z'),
+        deck: path('M-14-13H14L16.5-10V14L13.5 17H-13.5L-16.5 14V-10Z'),
+        seams: path('M-16.5 6H-13 M13 6H16.5 M-14 17V14 M14 17V14'),
+        armBase: path('M11-13.5H15L16.2-9.5 13-8.2Z'),
+        arm: path('M13.5-10.5 8-2 5 3 3.4 2.2 6.4-3.4 12-11.6Z'),
+        head: path('M3 1.6 6 3.4 4.6 6 1.8 4.2Z'),
+        counter: path('M14.6-13.4 17-11 15.6-8.6 13.2-11Z'),
+        strobe: path('M-16 8H-13V13H-16Z'),
+        pitch: path('M13 8H16V15H13Z')
+    };
+
+    function drawVinyl(ctx, time, deployment, steering, shotPulse) {
+        const reduced = detailedShipMotion.matches;
+        const phase = reduced ? 0 : time;
+        const spin = phase * (2.4 + deployment * 5.2);
+        const beat = 0.5 + 0.5 * Math.sin(phase * 4.2);
+        ctx.translate(0, Math.sin(phase * 1.9) * 0.8);
+        bloom(ctx, 0, 4, 22 + deployment * 8, '#c26ef0');
+        jet(ctx, -10, 19, 2 + deployment * 0.7, 6 + beat * 2 + deployment * 11, '#a44fd0', '#ffd9fb');
+        jet(ctx, 10, 19, 2 + deployment * 0.7, 6 + beat * 2 + deployment * 11, '#3fb9d8', '#d9fbff');
+        paint(ctx, vinylDeck.plinth, alloy(ctx, -17, -14, 17, 19, '#8f7fb8', '#3c2f5e', '#141026'), frame, 1.5);
+        paint(ctx, vinylDeck.deck, alloy(ctx, -14, -12, 14, 16, '#2c2347', '#1b1533', '#0d0a1e'), '#6f5a9e', 0.7);
+        paint(ctx, vinylDeck.seams, null, '#0a0818', 1.1);
+
+        ctx.save();
+        ctx.translate(-2, -1);
+        const vinyl = ctx.createRadialGradient(-4, -5, 1, 0, 0, 14);
+        vinyl.addColorStop(0, '#3a3352');
+        vinyl.addColorStop(0.55, '#171226');
+        vinyl.addColorStop(1, '#0a0816');
+        disc(ctx, 0, 0, 13.6, vinyl);
+        ctx.strokeStyle = '#4e4370';
+        ctx.lineWidth = 0.5;
+        for (const radius of [12.4, 10.6, 8.8, 7]) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, tau);
+            ctx.stroke();
+        }
+        ctx.save();
+        ctx.rotate(spin);
+        ctx.globalAlpha *= 0.55;
+        ctx.strokeStyle = '#b9a6e6';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11.4, -0.5, 0.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 9.6, Math.PI - 0.4, Math.PI + 0.7);
+        ctx.stroke();
+        ctx.restore();
+        bloom(ctx, 0, 0, 7 + deployment * 4 + shotPulse * 3, '#f0abfc');
+        disc(ctx, 0, 0, 4.6, alloy(ctx, -3, -4, 3, 4, '#ffd9fb', '#e879d9', '#8b3d9e'));
+        disc(ctx, 0, 0, 1.1, '#1b1030');
+        ctx.restore();
+
+        if (deployment > 0) {
+            ctx.save();
+            ctx.globalAlpha *= deployment * (0.5 + beat * 0.3);
+            ctx.lineWidth = 1.2;
+            const ring = 15 + ((phase * 26) % 12);
+            ctx.strokeStyle = '#67e8f9';
+            ctx.beginPath();
+            ctx.arc(-2, -1, ring, 0, tau);
+            ctx.stroke();
+            ctx.strokeStyle = '#f0abfc';
+            ctx.beginPath();
+            ctx.arc(-2, -1, ring + 5, 0, tau);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(13.5, -10.5);
+        ctx.rotate(Math.sin(phase * 1.3) * 0.05 + steering * 0.1 - deployment * 0.16);
+        ctx.translate(-13.5, 10.5);
+        paint(ctx, vinylDeck.counter, alloy(ctx, 13, -13, 17, -9, '#c9bede', '#6a5f8a', '#241d3d'), '#171230', 0.7);
+        paint(ctx, vinylDeck.arm, alloy(ctx, 12, -11, 4, 4, '#d8cfe8', '#7a6f96', '#2c2447'), '#171230', 0.8);
+        paint(ctx, vinylDeck.head, '#67e8f9', '#123a4a', 0.7);
+        ctx.restore();
+        paint(ctx, vinylDeck.armBase, alloy(ctx, 11, -13, 16, -8, '#a99cc4', '#4a3f6e', '#191330'), frame, 0.9);
+
+        paint(ctx, vinylDeck.strobe, '#120d24', '#5c4d85', 0.7);
+        disc(ctx, -14.5, 10.5, 0.9, beat > 0.5 ? '#ff5fb0' : '#58254a');
+        paint(ctx, vinylDeck.pitch, '#120d24', '#5c4d85', 0.7);
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillRect(13.6, 12.6 - deployment * 3.4, 1.8, 1.2);
+    }
+
+    const arcadeCab = {
+        body: path('M-13-25H13L15-20V18L11 22H-11L-15 18V-20Z'),
+        strips: path('M-13.4-18V16 M13.4-18V16'),
+        marquee: path('M-12-24H12L13.5-19.5H-13.5Z'),
+        bezel: path('M-11-17H11V-1H-11Z'),
+        screen: path('M-9.5-15.5H9.5V-2.5H-9.5Z'),
+        panel: path('M-11 1H11L13 9H-13Z'),
+        panelEdge: path('M-12.4 7H12.4'),
+        kick: path('M-11 11H11V19H-11Z'),
+        vents: path('M-8 13H-2 M-8 15.5H-2 M2 13H8 M2 15.5H8'),
+        stick: path('M-4.5 5-3.2 1.2-1.8 1.6-3.1 5.4Z'),
+        coin: path('M-2 16H2V18H-2Z')
+    };
+    const invaderCells = [
+        [-2, -3], [2, -3],
+        [-3, -2], [-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2], [3, -2],
+        [-4, -1], [-3, -1], [-1, -1], [0, -1], [1, -1], [3, -1], [4, -1],
+        [-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]
+    ];
+    const invaderLegsA = [[-3, 1], [-1, 1], [1, 1], [3, 1], [-4, 2], [4, 2]];
+    const invaderLegsB = [[-4, 1], [-2, 1], [0, 1], [2, 1], [4, 1], [-3, 2], [3, 2]];
+
+    function drawArcade(ctx, time, deployment, steering, shotPulse) {
+        const reduced = detailedShipMotion.matches;
+        const phase = reduced ? 0 : time;
+        const beat = 0.5 + 0.5 * Math.sin(phase * 5.4);
+        ctx.translate(0, Math.sin(phase * 2.1) * 0.7);
+        bloom(ctx, 0, -6, 20 + deployment * 9, '#8b5cf6');
+        jet(ctx, -8, 21, 2 + deployment * 0.7, 6 + beat * 2 + deployment * 11, '#7c3aed', '#f3e8ff');
+        jet(ctx, 8, 21, 2 + deployment * 0.7, 6 + beat * 2 + deployment * 11, '#b45309', '#fff3c4');
+        paint(ctx, arcadeCab.body, alloy(ctx, -14, -24, 14, 21, '#6d5a9e', '#322659', '#120d26'), frame, 1.6);
+        paint(ctx, arcadeCab.strips, null, deployment > 0 ? '#ffd60a' : '#c084fc', 1.1);
+
+        paint(ctx, arcadeCab.marquee, alloy(ctx, -12, -24, 12, -19, '#fff3c4', '#f0b956', '#8a5a17'), '#3a2a10', 0.8);
+        const chase = Math.floor(phase * 7);
+        for (let lamp = 0; lamp < 5; lamp++) {
+            const lit = deployment > 0 || (chase + lamp) % 5 === 0;
+            disc(ctx, -9 + lamp * 4.5, -21.7, 1, lit ? '#fffbe8' : '#7a5a20');
+            if (lit) bloom(ctx, -9 + lamp * 4.5, -21.7, 3, '#ffd60a');
+        }
+
+        paint(ctx, arcadeCab.bezel, '#0c081c', '#5c4d85', 0.8);
+        paint(ctx, arcadeCab.screen, '#0a0618');
+        ctx.save();
+        ctx.clip(arcadeCab.screen);
+        bloom(ctx, 0, -9, 12 + deployment * 6 + shotPulse * 3, '#c084fc');
+        ctx.globalAlpha *= 0.16;
+        ctx.fillStyle = '#67e8f9';
+        for (let scan = -15; scan < -2; scan += 2.2) ctx.fillRect(-9.5, scan, 19, 0.7);
+        ctx.globalAlpha /= 0.16;
+        const invX = Math.sin(phase * 1.6) * 4.2;
+        const legs = Math.floor(phase * 3) % 2 ? invaderLegsB : invaderLegsA;
+        ctx.fillStyle = deployment > 0 ? '#ffd60a' : '#c084fc';
+        for (const [cx, cy] of invaderCells.concat(legs)) ctx.fillRect(invX + cx * 1.15 - 0.5, -11.4 + cy * 1.15, 1.05, 1.05);
+        ctx.fillStyle = '#0a0618';
+        ctx.fillRect(invX - 2.6, -12.4, 1.1, 1.1);
+        ctx.fillRect(invX + 1.5, -12.4, 1.1, 1.1);
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillRect(-1.4, -4.6, 2.8, 1.4);
+        ctx.fillRect(-0.5, -5.6, 1, 1);
+        const bulletY = -5.8 - ((phase * 14) % 6);
+        ctx.fillStyle = '#fff3c4';
+        ctx.fillRect(-0.4, bulletY, 0.8, 2);
+        ctx.restore();
+        paint(ctx, arcadeCab.screen, null, '#7a68b8', 0.6);
+
+        paint(ctx, arcadeCab.panel, alloy(ctx, -11, 1, 12, 9, '#8f7fb8', '#4a3f6e', '#1c1533'), frame, 0.9);
+        paint(ctx, arcadeCab.panelEdge, null, '#0a0818', 1);
+        ctx.save();
+        ctx.translate(-3.8, 5);
+        ctx.rotate(steering * 0.35);
+        paint(ctx, arcadeCab.stick, alloy(ctx, -4, 1, -2, 5, '#d8cfe8', '#6a5f8a', '#241d3d'), '#171230', 0.6);
+        disc(ctx, -2.5, 1.2, 1.6, alloy(ctx, -4, 0, -1, 3, '#ff8fc6', '#ff2a85', '#7a1250'));
+        ctx.restore();
+        disc(ctx, 4, 4, 1.5, shotPulse > 0.4 ? '#fffbe8' : '#ffd60a');
+        disc(ctx, 7.2, 5.6, 1.5, shotPulse > 0.4 ? '#d9fbff' : '#67e8f9');
+
+        paint(ctx, arcadeCab.kick, alloy(ctx, -11, 11, 11, 19, '#3c2f5e', '#241d3d', '#0d0a1e'), '#5c4d85', 0.7);
+        paint(ctx, arcadeCab.vents, null, '#0a0818', 1.1);
+        paint(ctx, arcadeCab.coin, '#120d24', '#f0b956', 0.7);
+        if (deployment > 0) {
+            ctx.save();
+            ctx.globalAlpha *= deployment * (0.55 + beat * 0.35);
+            ctx.strokeStyle = '#ffd60a';
+            ctx.lineWidth = 1.1;
+            for (const side of [-1, 1]) {
+                ctx.beginPath();
+                ctx.arc(side * 6.5, 15, 3.4 + beat * 1.6, 0, tau);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+
+    const retroCoupe = {
+        wheel: path('M-12.5-16H-9.5V-9H-12.5Z M9.5-16H12.5V-9H9.5Z M-13.5 9H-10.5V17H-13.5Z M10.5 9H13.5V17H10.5Z'),
+        body: path('M0-26 6-23 9-16 10-6 11 8 9 18 5 21H-5L-9 18-11 8-10-6-9-16-6-23Z'),
+        hood: path('M0-25 5-22 7-16 6-12H-6L-7-16-5-22Z'),
+        glass: path('M-6-11H6L7-5H-7Z'),
+        roof: path('M-7-4H7L8 6H-8Z'),
+        stripes: path('M-1.6-24V-12 M1.6-24V-12 M-1.6-3V5 M1.6-3V5 M-1.6 8V17 M1.6 8V17'),
+        rearGlass: path('M-7 7H7L6 12H-6Z'),
+        door: path('M-9-5-10.5 8-8.5 16-5 17-4.5 6-5.5-4Z'),
+        doorGlass: path('M-8-3-9 7-7 12-5.5 12-5 6-5.8-2Z'),
+        doorTrim: path('M-9.6 9-8.4 14.6 M-5.2 7-5 15'),
+        grille: path('M-6 14H6V16.5H-6Z'),
+        tail: path('M-8 19H8V21H-8Z'),
+        vents: path('M-4-19H-1 M1-19H4 M-4-17H-1 M1-17H4')
+    };
+
+    function drawRetroCoupe(ctx, time, deployment, steering, shotPulse) {
+        const reduced = detailedShipMotion.matches;
+        const phase = reduced ? 0 : time;
+        const beat = 0.5 + 0.5 * Math.sin(phase * 6.2);
+        ctx.translate(0, Math.sin(phase * 2.3) * 0.7);
+        bloom(ctx, steering * 2, 6, 24 + deployment * 7, '#ff2a85');
+        bloom(ctx, steering * 2, 10, 15 + deployment * 5, '#00f3ff');
+        paint(ctx, retroCoupe.wheel, alloy(ctx, -13, -16, 13, 17, '#3a3f52', '#1c2030', '#0a0c16'), frame, 1);
+        for (const [hx, hy] of [[-11, -12.5], [11, -12.5], [-12, 13], [12, 13]]) {
+            bloom(ctx, hx, hy, 2.6 + deployment * 1.4, '#00f3ff');
+            disc(ctx, hx, hy, 1, '#d9fbff');
+        }
+        jet(ctx, -5, 21, 2 + deployment * 0.8, 7 + beat * 2.5 + deployment * 13, '#c2186b', '#ffd9ec');
+        jet(ctx, 5, 21, 2 + deployment * 0.8, 7 + beat * 2.5 + deployment * 13, '#0891b2', '#d9fbff');
+        paint(ctx, retroCoupe.body, alloy(ctx, -10, -24, 10, 20, '#d8dbe6', '#6a7188', '#1c2030'), frame, 1.5);
+        paint(ctx, retroCoupe.hood, alloy(ctx, -6, -24, 6, -12, '#eef0f6', '#8b93aa', '#2a3044'), '#3a4157', 0.6);
+        paint(ctx, retroCoupe.vents, null, '#12151f', 1);
+        paint(ctx, retroCoupe.glass, alloy(ctx, -6, -11, 6, -5, '#d9fbff', '#38bdf8', '#0c4a6e'), '#0a2540', 0.8);
+        paint(ctx, retroCoupe.roof, alloy(ctx, -7, -4, 7, 6, '#9aa2b8', '#4a5169', '#161a28'), '#2a3044', 0.7);
+        paint(ctx, retroCoupe.rearGlass, alloy(ctx, -6, 7, 6, 12, '#a5e8f8', '#2286b3', '#0c3a52'), '#0a2540', 0.7);
+        paint(ctx, retroCoupe.stripes, null, '#ff2a85', 1.15);
+
+        if (deployment > 0) {
+            ctx.save();
+            ctx.globalAlpha *= deployment;
+            bloom(ctx, 0, 6, 12 + beat * 3, '#00f3ff');
+            ctx.fillStyle = '#0e2a3a';
+            ctx.fillRect(-8, -3, 16, 12);
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 0.7;
+            ctx.strokeRect(-8, -3, 16, 12);
+            ctx.restore();
+        }
+        for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.scale(side, 1);
+            ctx.translate(-5, -4);
+            ctx.rotate(-deployment * 0.5 + side * steering * 0.05);
+            ctx.translate(5 + deployment * 6.5, 4 - deployment * 1.5);
+            paint(ctx, retroCoupe.door, alloy(ctx, -10, -5, -5, 17, '#c9cdd9', '#5c6379', '#181c2a'), frame, 1.1);
+            paint(ctx, retroCoupe.doorGlass, alloy(ctx, -8, -3, -6, 12, '#d9fbff', '#38bdf8', '#0c4a6e'), '#0a2540', 0.6);
+            paint(ctx, retroCoupe.doorTrim, null, '#ff8fc6', 0.7);
+            ctx.restore();
+        }
+
+        paint(ctx, retroCoupe.grille, '#0c0f1a', '#3a4157', 0.7);
+        for (const flux of [-2.5, 0, 2.5]) {
+            bloom(ctx, flux, 15.2, 2.4 + deployment * 2.2 + shotPulse * 1.6, '#00f3ff');
+            disc(ctx, flux, 15.2, 0.8, deployment > 0 || beat > 0.6 ? '#d9fbff' : '#38bdf8');
+        }
+        paint(ctx, retroCoupe.tail, '#ff2a85', '#7a1250', 0.6);
+        bloom(ctx, 0, 20, 6 + deployment * 4, '#ff2a85');
+        for (const side of [-1, 1]) {
+            disc(ctx, side * 4.5, -23.5, 1.1, '#fffbe8');
+            if (shotPulse > 0) bloom(ctx, side * 4.5, -23.5, 4 + shotPulse * 3, '#d9fbff');
+        }
+    }
+
     return new Map([
         ['night_swallow', drawSwallow],
         ['iron_atlas', drawAtlas],
@@ -1285,7 +1542,10 @@ const detailedShipModels = (() => {
         ['selene_9', drawSelene],
         ['cryoray', drawCryoray],
         ['capsule_horizon', drawCapsuleCourier],
-        ['black_sun', drawBlackSun]
+        ['black_sun', drawBlackSun],
+        ['vinyl_33', drawVinyl],
+        ['arcade_cab', drawArcade],
+        ['retro_cruiser', drawRetroCoupe]
     ]);
 })();
 

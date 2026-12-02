@@ -306,9 +306,13 @@ function garageSlotRow(state, slot, selected) {
 }
 
 function garageCraftEntry(state, selected) {
+    const freeCrafts = availableAccountCraftLevels(state).length;
+    const firstCraft = !state.craftedModules?.length;
+    const freeCraftLabel = freeCrafts ? `Бесплатных крафтов: ${freeCrafts + Number(firstCraft)}`
+        : (firstCraft ? 'Первый крафт бесплатно' : '');
     return `<button type="button" class="btn-ship-action select garage-craft-entry" data-garage-action="craft" aria-controls="garageSelector" aria-pressed="${selected}">
         <span class="garage-craft-entry-label"><span class="garage-craft-entry-icon" aria-hidden="true">[[xp:craft-tools]]</span>
-            <strong>Крафт модулей</strong></span>${state.craftedModules?.length ? '' : '<small>Первый крафт бесплатно</small>'}
+            <strong>Крафт модулей</strong></span>${freeCraftLabel ? `<small>${freeCraftLabel}</small>` : ''}
     </button>`;
 }
 
@@ -415,12 +419,16 @@ function garageCatalog(state, slot) {
         const other = !isSuper && item.id === state.equippedModules[1 - slot];
         const conflict = !isSuper && !other && modulesOverlap(item, getModule(state.equippedModules[1 - slot]));
         const have = (item.parts ? crafted : owned).includes(item.id), active = installed === item.id;
+        const accountReward = item.accountOnly && ACCOUNT_LEVEL_REWARDS.find(reward =>
+            (isSuper ? reward.superId : reward.moduleId) === item.id);
+        const rewardOnly = item.contractOnly || item.accountOnly;
         const action = active ? 'remove' : have ? 'equip' : 'buy';
-        const locked = !open || other || (!have && item.contractOnly);
+        const locked = !open || other || (!have && rewardOnly);
         const label = active ? 'Снять' : other ? LOADOUT_SLOTS[1 - slot].name : have ? 'Установить'
-            : item.contractOnly ? 'Контракт' : `<span>Купить</span>${xpPriceHTML(item.cost)}`;
+            : accountReward ? `Уровень аккаунта: ${accountReward.level}`
+            : rewardOnly ? 'Контракт' : `<span>Купить</span>${xpPriceHTML(item.cost)}`;
         const style = active ? 'btn-ship-action equipped' : have ? 'btn-ship-action select'
-            : item.contractOnly ? 'btn-equip-title lock'
+            : rewardOnly ? 'btn-equip-title lock'
             : `btn-ship-action buy${locked || state.sparks < item.cost ? ' cant-afford' : ''}`;
         const details = moduleParts(item).map(part => `<p>${part.desc}${part.mode ? `<strong class="garage-item-mode">${modeLabels[part.mode]}</strong>` : ''}</p>`).join('');
         return `<article class="ship-card garage-item${active ? ' selected' : ''}">

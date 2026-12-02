@@ -35,7 +35,18 @@
                 this.bindClick('expeditionExit', () => {
                     if (this.state === 'REFIT') this.gameOver();
                 }, 'back');
-                window.addEventListener('resize', () => this.resize());
+                this.bindClick('btnStartBlackbox', () => {
+                    this.gameMode = 'BLACKBOX';
+                    this.saveSettings({ lastMode: this.gameMode });
+                    this.startGame();
+                }, 'start');
+                this.bindClick('btnBlackboxExtract', () => this.extractBlackbox());
+                this.bindClick('btnBlackboxContinue', () => this.continueBlackbox(), 'start');
+                document.getElementById('blackboxCheckpoint').addEventListener('cancel', event => event.preventDefault());
+                window.addEventListener('resize', () => {
+                    this.resize();
+                    if (document.getElementById('accountLevelsDialog').open) this.updateAccountTrackButtons();
+                });
                 document.addEventListener('fullscreenchange', () => {
                     this.resize();
                     this.updateFullscreenUI();
@@ -109,9 +120,10 @@
                     if (e.code === 'KeyM') {
                         this.toggleSound();
                     }
-                    if ((e.code === 'Enter' || e.code === 'Space') && this.state === 'MENU') {
+                    if ((e.code === 'Enter' || e.code === 'Space') && this.state === 'MENU'
+                        && !e.target.closest?.('button, a, [role="button"], #accountLevelsDialog')) {
                         const modeOverlay = document.getElementById('modeSelectOverlay');
-                        const anyOverlayOpen = document.querySelector('.overlay:not(.hidden):not(#startOverlay)');
+                        const anyOverlayOpen = document.querySelector('.overlay:not(.hidden):not(#startOverlay), #accountLevelsDialog[open]');
                         if (modeOverlay && modeOverlay.classList.contains('hidden') && !anyOverlayOpen) {
                             e.preventDefault();
                             modeOverlay.classList.remove('hidden');
@@ -129,6 +141,19 @@
                 // Профиль, титулы (по клику на титул), оформление (по клику на карандаш) и контракты
                 this.bindClick('btnOpenProfileCard', () => this.openProfileModal(), 'click');
                 this.bindClick('btnOpenProfile', () => this.openProfileModal(), 'click');
+                this.bindClick('btnOpenAccountProgress', () => this.openAccountLevels());
+                this.bindClick('btnCloseAccountLevels', () => this.closeAccountLevels(), 'back');
+                this.bindClick('btnAccountTrackPrev', () => this.moveAccountRewardTrack(-1));
+                this.bindClick('btnAccountTrackNext', () => this.moveAccountRewardTrack(1));
+                document.getElementById('accountTrackJump').addEventListener('change', event => {
+                    if (event.target.value) this.jumpAccountReward(Number(event.target.value));
+                    event.target.value = '';
+                });
+                document.getElementById('accountRewardScroll').addEventListener('scroll', () => this.updateAccountTrackButtons(), { passive: true });
+                this.bindClick('btnAccountCapsules', () => {
+                    this.closeAccountLevels();
+                    this.openContractsModal('capsules');
+                });
                 this.bindClick('profileCardTitle', () => this.openTitlesModal(), 'click');
                 this.bindClick('btnCloseTitles', () => {
                     document.getElementById('titlesOverlay').classList.add('hidden');
@@ -274,6 +299,7 @@
                 this.bindClick('btnSettingsOpenOnline', () => {
                     document.getElementById('settingsOverlay').classList.add('hidden');
                     this.openOnlineModal();
+                    document.getElementById('btnCloseOnline').focus();
                 }, 'click');
 
                 // Иконка огня серии входов рядом с ежедневным подарком
@@ -512,16 +538,10 @@
                 // Звук и музыка
                 this.bindClick('btnSound', () => this.toggleSound(), 'none');
 
-                // Онлайн-диагностика (v15)
-                this.bindClick('onlineStatusChip', () => this.openOnlineModal(), 'click');
                 this.bindClick('btnCloseOnline', () => {
                     document.getElementById('onlineOverlay').classList.add('hidden');
-                const settingsOv = document.getElementById('settingsOverlay');
-                if (settingsOv) settingsOv.classList.add('hidden');
-                ['dailyBonusOverlay', 'titlesOverlay', 'themesOverlay', 'contractsOverlay', 'pilotInspectOverlay'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
-                });
+                    document.getElementById('settingsOverlay').classList.remove('hidden');
+                    document.getElementById('btnSettingsOpenOnline').focus();
                 }, 'back');
                 this.bindClick('btnOnlineProbe', () => this.runOnlineProbe(false), 'click');
                 this.bindClick('btnOnlinePush', () => this.pushMyRecordToOnline(), 'click');
@@ -565,12 +585,14 @@
                 window.addEventListener('keydown', (e) => {
                     if (e.code === 'F9' || e.code === 'Backquote') {
                         e.preventDefault();
+                        this.closeAccountLevels();
                         this.openDevModal();
                     }
                 });
 
                 this.bindClick('btnDevMenuChip', () => this.openDevModal(), 'click');
                 this.bindClick('btnDevPause', () => this.openDevModal(), 'click');
+                document.getElementById('devFrameSelect')?.addEventListener('change', () => this.renderDevFramePreview());
                 this.bindClick('btnCloseDev', () => {
                     document.getElementById('devOverlay').classList.add('hidden');
                     this.updateAllUI();
@@ -654,7 +676,7 @@
                 }, 'click');
 
                 this.bindClick('btnDevUnlockShips', () => {
-                    const devShips = SHIP_CATALOG.filter(s => !s.adminOnly && !s.bundleOnly).map(s => s.id);
+                    const devShips = SHIP_CATALOG.filter(s => !s.adminOnly && !s.bundleOnly && !s.capsuleOnly).map(s => s.id);
                     this.pass.state.unlockedShips = Array.from(new Set([...(this.pass.state.unlockedShips || []), ...devShips]));
                     this.pass.triggerSave();
                     this.updateAllUI();
@@ -663,10 +685,10 @@
 
                 this.bindClick('btnDevUnlockAllCosmetics', () => {
                     const st = this.pass.state;
-                    st.unlockedShips = Array.from(new Set([...(st.unlockedShips || []), ...SHIP_CATALOG.filter(s => !s.adminOnly && !s.bundleOnly).map(s => s.id)]));
-                    st.unlockedMasks = Array.from(new Set([...(st.unlockedMasks || []), ...MASK_CATALOG.map(m => m.id)]));
-                    st.unlockedTrails = Array.from(new Set([...(st.unlockedTrails || []), ...TRAIL_CATALOG.map(t => t.id)]));
-                    st.unlockedThemes = Array.from(new Set([...(st.unlockedThemes || []), ...PROFILE_THEMES.filter(th => !th.bundleOnly && !th.retired).map(th => th.id)]));
+                    st.unlockedShips = Array.from(new Set([...(st.unlockedShips || []), ...SHIP_CATALOG.filter(s => !s.adminOnly && !s.bundleOnly && !s.capsuleOnly).map(s => s.id)]));
+                    st.unlockedMasks = Array.from(new Set([...(st.unlockedMasks || []), ...MASK_CATALOG.filter(m => !m.accountOnly).map(m => m.id)]));
+                    st.unlockedTrails = Array.from(new Set([...(st.unlockedTrails || []), ...TRAIL_CATALOG.filter(t => !t.capsuleOnly).map(t => t.id)]));
+                    st.unlockedThemes = Array.from(new Set([...(st.unlockedThemes || []), ...PROFILE_THEMES.filter(th => !th.bundleOnly && !th.retired && !th.capsuleOnly).map(th => th.id)]));
                     st.unlockedTitles = Array.from(new Set([...(st.unlockedTitles || []), ...PLAYER_TITLES.filter(ti => !ti.bundleOnly).map(ti => ti.id)]));
                     this.pass.triggerSave();
                     this.updateAllUI();

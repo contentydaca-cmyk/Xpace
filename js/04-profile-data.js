@@ -57,7 +57,13 @@
                 icon: '[[xp:sparkle]]',
                 bundleOnly: true,
                 desc: 'Эксклюзив бандла «НЕОН-КИЦУНЭ» — получить можно только во вкладке АКЦИИ магазина.'
-            }
+            },
+            { id: 'account_neon_ace', name: 'Неоновый ас', cssClass: 'title-rare',
+                icon: '[[xp:bolt]]', desc: 'Достичь 5-го уровня аккаунта.' },
+            { id: 'account_vector_master', name: 'Мастер вектора', cssClass: 'title-epic',
+                icon: '[[xp:target]]', desc: 'Достичь 15-го уровня аккаунта.' },
+            { id: 'account_xpace_legend', name: 'Легенда Xpace', cssClass: 'title-18th',
+                icon: '[[xp:crown]]', desc: 'Достичь 100-го уровня аккаунта.' }
         ];
 
         const INITIAL_SPARK_REWARD_REMAINDER = 10;
@@ -467,42 +473,54 @@
         const PROFILE_FRAMES = [
             { id: 'default', name: 'БЕЗ РАМКИ', cost: 0, accent: '#b7bdd8',
                 desc: 'Стандартное оформление выбранного цвета.' },
-            { id: 'neon_circuit', name: 'НЕОНОВЫЙ КОНТУР', cost: 450, accent: '#73fff1', metal: '#189cb6', shade: '#153b67',
+            { id: 'neon_circuit', name: 'НЕОНОВЫЙ КОНТУР', cost: 300, accent: '#73fff1', metal: '#189cb6', shade: '#153b67',
                 desc: 'Бирюзовые дорожки и скошенные углы печатной платы.',
                 plate: 'M2 22V10L10 2H22V6H12L6 12V22Z', rim: 'M1 24V10L10 1H24',
                 detail: 'M7 17V13L13 7H19 M9 21V17H13 M17 9H21' },
-            { id: 'vinyl_89', name: 'ВИНИЛ-89', cost: 900, accent: '#ff9c7e', metal: '#e33e99', shade: '#551f77',
+            { id: 'vinyl_89', name: 'ВИНИЛ-89', cost: 600, accent: '#ff9c7e', metal: '#e33e99', shade: '#551f77',
                 desc: 'Розовый неон и три тёплые полосы в стиле аркадных автоматов.',
                 plate: 'M2 23V12Q2 2 12 2H23V7H13Q7 7 7 13V23Z', rim: 'M1 24V12Q1 1 12 1H24',
                 detail: 'M5 15H10 M4 18H9 M3 21H8 M11 5V10 M14 4V9 M17 3V8' },
-            { id: 'polar_arc', name: 'ПОЛЯРНАЯ ДУГА', cost: 1500, accent: '#d5fff9', metal: '#5ce0cc', shade: '#245291',
+            { id: 'polar_arc', name: 'ПОЛЯРНАЯ ДУГА', cost: 950, accent: '#d5fff9', metal: '#5ce0cc', shade: '#245291',
                 desc: 'Мятные дуги с серебристыми кристаллами на углах.',
                 plate: 'M2 22 4 12 11 5 22 2 18 7 12 9 9 13 7 19Z', rim: 'M1 23 2 12 11 3 23 1',
                 detail: 'M7 12 12 7 16 8 12 9 9 14Z M6 19 8 16 9 17 8 20Z M18 6 21 5 21 7 18 8Z' },
-            { id: 'red_sector', name: 'КРАСНЫЙ СЕКТОР', cost: 2400, accent: '#ff826f', metal: '#d84262', shade: '#662346',
+            { id: 'red_sector', name: 'КРАСНЫЙ СЕКТОР', cost: 1550, accent: '#ff826f', metal: '#d84262', shade: '#662346',
                 desc: 'Бронепластины аварийного сектора с янтарными метками.',
                 plate: 'M1 22V9L5 4H10L13 1H24V5L18 9H10L6 13V20L4 23Z', rim: 'M1 24V9L5 4H10L13 1H24',
                 detail: 'M8 5 5 9 M12 5 9 9 M16 5 13 9 M3 16H6 M3 19H6' },
-            { id: 'gravity_lock', name: 'ГРАВИШЛЮЗ', cost: 3200, accent: '#aaf4ff', metal: '#4e88db', shade: '#292451',
+            { id: 'gravity_lock', name: 'ГРАВИШЛЮЗ', cost: 2100, accent: '#aaf4ff', metal: '#4e88db', shade: '#292451',
                 desc: 'Изогнутые створки шлюза и два гироскопических замка.', art: 'gravity' },
-            { id: 'gold_meridian', name: 'ЗОЛОТОЙ МЕРИДИАН', cost: 4200, accent: '#ffe8a8', metal: '#cf924a', shade: '#6a386b',
+            { id: 'gold_meridian', name: 'ЗОЛОТОЙ МЕРИДИАН', cost: 2750, accent: '#ffe8a8', metal: '#cf924a', shade: '#6a386b',
                 desc: 'Двойная латунная окантовка с вырезами и ромбами в углах.',
                 plate: 'M2 24V11L5 8V5H8L11 2H24L21 5H13L10 8 8 10 5 13V21Z', rim: 'M1 24V11L4 8V4H8L11 1H24',
                 detail: 'M9 6 12 9 9 12 6 9Z M2 17 4 15 6 17 4 19Z M15 4 17 2 19 4 17 6Z' },
-            { id: 'signal_77', name: 'СИГНАЛ-77', cost: 5200, accent: '#d8ff87', metal: '#77cb50', shade: '#1f563e',
+            { id: 'signal_77', name: 'СИГНАЛ-77', cost: 3350, accent: '#d8ff87', metal: '#77cb50', shade: '#1f563e',
                 desc: 'Радиомодуль в углу и бегущий импульс по шкале осциллографа.',
                 art: 'signal' },
-            { id: 'chrono_fracture', name: 'ХРОНОРАЗЛОМ', cost: 5600, accent: '#ffb0ef', metal: '#65d9ed', shade: '#432657',
+            { id: 'chrono_fracture', name: 'ХРОНОРАЗЛОМ', cost: 3600, accent: '#ffb0ef', metal: '#65d9ed', shade: '#432657',
                 desc: 'Осколки рамки на мгновение расходятся и сходятся вдоль разлома.', art: 'fracture' },
-            { id: 'neuro_jelly', name: 'НЕЙРОМЕДУЗА', cost: 7200, accent: '#aafbe7', metal: '#67bdae', shade: '#553967',
+            { id: 'neuro_jelly', name: 'НЕЙРОМЕДУЗА', cost: 4600, accent: '#aafbe7', metal: '#67bdae', shade: '#553967',
                 desc: 'Две светящиеся медузы тянутся друг к другу вдоль краёв профиля.', art: 'jelly' },
-            { id: 'honeycomb_guard', name: 'СОТОВЫЙ ЩИТ', cost: 7800, accent: '#ffc6a2', metal: '#ca7654', shade: '#59335e',
+            { id: 'honeycomb_guard', name: 'СОТОВЫЙ ЩИТ', cost: 4950, accent: '#ffc6a2', metal: '#ca7654', shade: '#59335e',
                 desc: 'Разомкнутый контур из гранёных бронесот на противоположных углах.',
                 art: 'honeycomb' },
+            { id: 'vector_gate', name: 'ВЕКТОРНЫЙ ШЛЮЗ', cost: 1600, accent: '#a7fff5', metal: '#4fbcdf', shade: '#333a63',
+                desc: 'Три створки шлюза складываются вокруг светящегося проёма.', art: 'vectorGate' },
+            { id: 'orbital_beacon', name: 'ОРБИТАЛЬНЫЙ МАЯК', cost: 3200, accent: '#ffc7ee', metal: '#a580f2', shade: '#512e64',
+                desc: 'Два орбитальных маяка ведут светящиеся спутники по кольцам.', art: 'orbitalBeacon' },
             { id: 'capsule_lock', name: 'КОНТУР ШЛЮЗА', capsuleOnly: true, accent: '#e1fff5', metal: '#6fdec5', shade: '#622978',
                 desc: 'Скошенные литые углы с мятными замками. Выпадает из капсул.',
                 plate: 'M2 24V12L5 9V5H9L13 1H24V6H15L10 11V16L6 19V22Z',
-                rim: 'M1 24V12L4 9V4H9L13 1H24', detail: 'M6 14V10L10 6 M14 4H20 M3 19 7 16 M7 11 11 7 13 9 9 13Z' }
+                rim: 'M1 24V12L4 9V4H9L13 1H24', detail: 'M6 14V10L10 6 M14 4H20 M3 19 7 16 M7 11 11 7 13 9 9 13Z' },
+            { id: 'blackbox_recorder', name: 'САМОПИСЕЦ', blackboxData: 6000, accent: '#ffe3a3', metal: '#d58c59', shade: '#603753',
+                desc: 'Корпус бортового самописца. Вывези 6000 данных за один вылет в «Чёрном ящике».', art: 'blackboxRecorder' },
+            { id: 'stellar_atlas', name: 'ЗВЁЗДНЫЙ АТЛАС', accountOnly: true, accent: '#e9eaff', metal: '#797bec', shade: '#432865',
+                desc: 'Карта созвездий с пульсирующими звёздами. Награда за 90-й уровень аккаунта.', art: 'stellarAtlas' },
+            { id: 'account_apex', name: 'ЗЕНИТ XPACE', accountOnly: true, accent: '#fff2b0', metal: '#c88b48', shade: '#642d70',
+                desc: 'Рамка за 100-й уровень аккаунта.',
+                plate: 'M2 23V13L6 9V6H9L15 2H23L20 6H16L11 10V14L6 18V22Z',
+                rim: 'M1 24V13L5 9V5H9L15 1H24', detail: 'M4 16 8 12 M12 7 16 4H20 M7 18 10 15 M3 21H5' }
         ];
         const PROFILE_FRAME_BY_ID = new Map(PROFILE_FRAMES.map(frame => [frame.id, frame]));
 
@@ -513,10 +531,12 @@
         function mergeProfileFrames(older = {}, newer = {}) {
             const unlocked = [older.unlockedProfileFrames, newer.unlockedProfileFrames]
                 .flatMap(ids => Array.isArray(ids) ? ids : []);
+            const blackboxRecord = Math.max(Number(older.bestBlackboxData) || 0, Number(newer.bestBlackboxData) || 0);
+            const recordFrames = PROFILE_FRAMES.filter(frame => frame.blackboxData && frame.blackboxData <= blackboxRecord);
             const unlockedProfileFrames = [...new Set(unlocked.filter(id => {
                 const frame = PROFILE_FRAME_BY_ID.get(id);
-                return frame?.cost > 0 || frame?.capsuleOnly;
-            }))];
+                return frame?.cost > 0 || frame?.capsuleOnly || frame?.accountOnly || frame?.blackboxData;
+            }).concat(recordFrames.map(frame => frame.id)))];
             const equipped = newer.equippedProfileFrame ?? older.equippedProfileFrame;
             return {
                 unlockedProfileFrames,

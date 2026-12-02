@@ -67,6 +67,38 @@
                 ctx.save();
                 ctx.translate(bs.x, bs.y);
                 ctx.scale(scale, scale);
+                if (bs.dataPacket) {
+                    if (driveScenery) this.drawDriveEnergyWake(ctx, '#ffb36b', 11.5, 28);
+                    const alloy = ctx.createLinearGradient(-11, -11, 11, 11);
+                    alloy.addColorStop(0, '#fff0b0');
+                    alloy.addColorStop(.42, '#c37149');
+                    alloy.addColorStop(1, '#472646');
+                    ctx.shadowColor = '#ffb36b';
+                    ctx.shadowBlur = 9;
+                    ctx.fillStyle = alloy;
+                    ctx.strokeStyle = '#ffdfa5';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(-7, -11);
+                    ctx.lineTo(7, -11);
+                    ctx.lineTo(11, -7);
+                    ctx.lineTo(11, 7);
+                    ctx.lineTo(7, 11);
+                    ctx.lineTo(-7, 11);
+                    ctx.lineTo(-11, 7);
+                    ctx.lineTo(-11, -7);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#291829';
+                    ctx.fillRect(-6, -6, 12, 12);
+                    ctx.fillStyle = '#ffe095';
+                    ctx.fillRect(-3, -3, 6, 1.5);
+                    ctx.fillRect(-3, 1, 4, 1.5);
+                    ctx.restore();
+                    return;
+                }
                 if (driveScenery) this.drawDriveEnergyWake(ctx, '#00f3ff', 11.5, 28);
 
                 ctx.shadowColor = '#00f3ff';

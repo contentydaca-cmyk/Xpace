@@ -33,6 +33,8 @@
             },
 
             returnToMenu() {
+                this.closeAccountLevels();
+                this.resetBlackbox();
                 this.expedition = null;
                 document.getElementById('expeditionHud').classList.add('hidden');
                 document.getElementById('expeditionRefit').classList.add('hidden');
@@ -97,6 +99,7 @@
             },
 
             startGame() {
+                this.closeAccountLevels();
                 this.sound.stopBgm();
                 this.keys={};this.pointerActive=false;this.activePointerId=null;
                 this._requiemMorph=0;this.lastPlayerShotAt=-100;
@@ -134,6 +137,8 @@
                 this.nextDebuffFilterAt = 0;
                 this.runXp = 0;
                 this.runTime = 0;
+                this.resetBlackbox(this.gameMode === 'BLACKBOX');
+                this.runAccountState = this.pass.state;
                 this.driveSceneryDistance = 0;
                 this.difficulty = 1;
 
@@ -209,7 +214,7 @@
             },
 
             flightMode() {
-                return this.expedition?.style || this.gameMode;
+                return this.gameMode === 'BLACKBOX' ? 'DRIVE' : (this.expedition?.style || this.gameMode);
             },
 
             canUseRunSuper(style = this.flightMode()) {
@@ -493,8 +498,32 @@
                 }
             },
 
+            awardRunAccountXp(finalScore) {
+                const state = this.pass.state;
+                const previous = getAccountLevelInfo(state);
+                if (this.isAdminSession || this.runAccountState !== state) {
+                    return { ...previous, gained: 0, leveledUp: false };
+                }
+
+                const accountXpByDevice = mergeAccountExperience(state, this.cloud.loadLocal());
+                const { totalXp } = getAccountLevelInfo({ accountXpByDevice });
+                const gained = Math.min(ACCOUNT_XP_CAP - totalXp,
+                    accountXpForRun(this.runTime, finalScore, this.expedition?.completed || 0));
+                if (gained > 0) {
+                    const device = this.cloud.fallbackUid;
+                    accountXpByDevice[device] = (accountXpByDevice[device] || 0) + gained;
+                }
+                Object.assign(state, applyAccountLevelRewards({ ...state, accountXpByDevice }));
+                const current = getAccountLevelInfo(state);
+                return { ...current, gained, leveledUp: current.level > previous.level };
+            },
+
             gameOver() {
                 if (this.state === 'GAMEOVER') return;
+                const extraction = this.blackbox?.extracted ? this.blackboxPayout() : null;
+                const blackboxDialog = document.getElementById('blackboxCheckpoint');
+                if (blackboxDialog.open) blackboxDialog.close();
+                document.getElementById('blackboxHud').hidden = true;
                 document.getElementById('expeditionHud').classList.add('hidden');
                 document.getElementById('expeditionRefit').classList.add('hidden');
                 this.state = 'GAMEOVER';
@@ -505,12 +534,18 @@
                 this.magnetTimer = 0;
                 this.slowmoTimer = 0;
                 this.sound.stopBgm();
-                this.sound.playExplosion();
-                this.triggerShake(12, 0.5);
-
-                const shipCfg = this.getActiveShipConfig();
-                this.spawnExplosion(this.player.x, this.player.y, shipCfg.primary, 28);
-                this.spawnExplosion(this.player.x, this.player.y, '#ff2a85', 22);
+                if (extraction) {
+                    this.sound.playQuestComplete();
+                    const profile = this.pass.state;
+                    profile.bestBlackboxData = Math.max(profile.bestBlackboxData || 0, extraction.data);
+                    Object.assign(profile, mergeProfileFrames(profile));
+                } else {
+                    this.sound.playExplosion();
+                    this.triggerShake(12, 0.5);
+                    const shipCfg = this.getActiveShipConfig();
+                    this.spawnExplosion(this.player.x, this.player.y, shipCfg.primary, 28);
+                    this.spawnExplosion(this.player.x, this.player.y, '#ff2a85', 22);
+                }
 
                 const finalScore = Math.floor(this.score);
                 if (finalScore >= CAPSULE_DAILY_SCORE || (this.expedition?.completed || 0) >= CAPSULE_DAILY_SECTORS) {
@@ -538,7 +573,9 @@
                 const scoreXpResult = this.pass.awardScoreXp(finalScore);
                 const totalRunXp = this.runXp + scoreXpResult.granted;
                 const runScoreSparks = Math.min(125, Math.floor(Math.max(0, finalScore) / 300));
-                const totalRunSparks = this.runSparks + this.pass.awardSparks(runScoreSparks);
+                const extractionSparks = extraction ? this.pass.awardSparks(extraction.baseSparks) : 0;
+                const totalRunSparks = this.runSparks + extractionSparks + this.pass.awardSparks(runScoreSparks);
+                const accountRun = this.awardRunAccountXp(finalScore);
 
                 this.pass.state.totalRuns += 1;
                 this.pass.recordActiveContractProgress('runs', 1, false);
@@ -560,15 +597,31 @@
                 endTitleEl.textContent = `${titleObj.icon ? titleObj.icon + ' ' : ''}${titleObj.name}`;
 
                 document.getElementById('endScore').textContent = finalScore;
+                document.getElementById('endGameHeading').textContent = extraction ? 'ЭВАКУАЦИЯ' : 'GAME OVER';
+                document.getElementById('endBestScoreLabel').textContent = this.blackbox ? 'РЕКОРД ДАННЫХ' : 'РЕКОРД';
                 document.getElementById('endBestScore').textContent = this.expedition
                     ? `${this.pass.state.bestExpeditionSectors || 0} сект.`
-                    : this.pass.state.bestScore;
+                    : (this.blackbox ? (this.pass.state.bestBlackboxData || 0) : this.pass.state.bestScore);
+                document.getElementById('btnOpenLeaderboardEnd').classList.toggle('hidden', Boolean(this.blackbox));
+                document.getElementById('endBlackboxResult').hidden = !this.blackbox;
+                if (this.blackbox) {
+                    document.getElementById('endBlackboxLabel').textContent = extraction ? 'Данные вывезены' : 'Данные потеряны';
+                    document.getElementById('endBlackboxData').textContent = extraction?.data ?? this.blackboxPayout().data;
+                }
                 if (this.expedition) document.getElementById('endScore').textContent = `${finalScore} · ${this.expedition.completed} сект.`;
                 const endSparksEl = document.getElementById('endSparksGained');
                 if (endSparksEl) endSparksEl.textContent = `+${totalRunSparks} [[xp:spark]]`;
                 document.getElementById('endXpGained').textContent = scoreXpResult.capReached && scoreXpResult.granted === 0
                     ? `+${totalRunXp} XP (ЛИМИТ 5000/ДЕНЬ)`
                     : `+${totalRunXp} XP`;
+                const accountResult = document.getElementById('endAccountProgress');
+                accountResult.hidden = this.isAdminSession;
+                accountResult.classList.toggle('account-level-up', accountRun.leveledUp);
+                document.getElementById('endAccountLevel').textContent = accountRun.leveledUp
+                    ? `Новый уровень аккаунта: ${accountRun.level}`
+                    : `Уровень аккаунта: ${accountRun.level}`;
+                document.getElementById('endAccountXp').textContent = accountRun.next || accountRun.gained > 0
+                    ? `+${accountRun.gained} XP` : 'Максимальный уровень';
                 this.clearActiveBuffIndicators();
 
                 this.updateAllUI();
@@ -675,8 +728,14 @@
                 const menuTitleEl = document.getElementById('menuDisplayTitle');
                 menuTitleEl.className = `player-title-badge ${titleObj.cssClass}`;
                 menuTitleEl.textContent = `${titleObj.icon ? titleObj.icon + ' ' : ''}${titleObj.name}`;
+                const account = getAccountLevelInfo(this.pass.state);
+                document.getElementById('menuAccountLevel').textContent = `${account.level} / ${ACCOUNT_LEVEL_CAP}`;
+                document.getElementById('menuAccountBar').style.transform =
+                    `scaleX(${account.next ? account.currentXp / account.requiredXp : 1})`;
+                if (document.getElementById('accountLevelsDialog').open) this.renderAccountLevel();
 
                 document.getElementById('startBestScore').textContent = this.pass.state.bestScore;
+                document.getElementById('startBlackboxBest').textContent = this.pass.state.bestBlackboxData || 0;
                 document.getElementById('startSparks').textContent = this.pass.state.sparks;
                 document.getElementById('hudSparks').textContent = this.pass.state.sparks;
 

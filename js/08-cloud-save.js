@@ -145,7 +145,7 @@
                 });
             }
 
-            mergeProfileSnapshots(a, b) {
+            mergeProfileSnapshots(a, b, useIncomingBalance = false) {
                 a = migrateModuleProfile(a);
                 b = migrateModuleProfile(b);
                 if (!a || !b) return a || b;
@@ -159,12 +159,12 @@
 
                 const newer = (Number(b.updatedAt) || 0) >= (Number(a.updatedAt) || 0) ? b : a;
                 const older = newer === b ? a : b;
-                const sparkSnapshot = newer.sparks !== undefined ? newer : older;
+                const sparkSnapshot = useIncomingBalance && b.sparks !== undefined ? b : newer.sparks !== undefined ? newer : older;
                 const unlockedMasks = [...new Set([...a.unlockedMasks, ...b.unlockedMasks])];
                 const loadout = mergeLoadouts(older, newer, unlockedMasks, sparkSnapshot);
                 const retiredModuleRefunds = [...new Set([...a.retiredModuleRefunds, ...b.retiredModuleRefunds])];
                 const capsules = mergeCapsuleProgress(sparkSnapshot === a ? b : a, sparkSnapshot);
-                const sparks = sparksWithMergedCrafts(sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds), loadout.craftedModules, sparkSnapshot);
+                const sparks = sparksWithMergedCrafts(sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds), loadout, sparkSnapshot);
 
                 const mergedActiveIds = Array.from(new Set([
                     ...(Array.isArray(newer.activeContractIds) ? newer.activeContractIds : (newer.activeContractId ? [newer.activeContractId] : [])),
@@ -178,16 +178,18 @@
                     });
                 }
 
-                return {
+                return applyAccountLevelRewards({
                     ...older,
                     ...newer,
                     nickname: (newer.nickname && newer.nickname !== 'Пилот') ? newer.nickname : (older.nickname || newer.nickname || ''),
                     bestScore: maxBest,
                     bestExpeditionSectors: Math.max(Number(a.bestExpeditionSectors) || 0, Number(b.bestExpeditionSectors) || 0),
+                    bestBlackboxData: Math.max(0, Number(a.bestBlackboxData) || 0, Number(b.bestBlackboxData) || 0),
                     bestScoreDrive: maxDrive,
                     bestScoreClearance: maxClear,
                     bestSurviveSec: Math.max(Number(a.bestSurviveSec) || 0, Number(b.bestSurviveSec) || 0),
                     xp: Math.max(Number(a.xp) || 0, Number(b.xp) || 0),
+                    accountXpByDevice: mergeAccountExperience(a, b),
                     sparks: sparksWithCapsuleRewards(sparks, capsules.openedCapsules, sparkSnapshot),
                     ...capsules,
                     sparkRewardRemainder: sparkSnapshot.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
@@ -213,7 +215,7 @@
                     activeContractId: mergedActiveIds[0] || null,
                     contractProgress: mergedContractProg,
                     updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0)
-                };
+                }, sparkSnapshot);
             }
 
             loadAccountsVault() {
@@ -764,8 +766,11 @@
                     bestScore: 0,
                     bestScoreDrive: 0,
                     bestScoreClearance: 0,
+                    bestBlackboxData: 0,
                     bestSurviveSec: 0,
                     xp: 0,
+                    accountXpByDevice: {},
+                    accountRewardedLevel: 1,
                     sparks: 0,
                     sparkRewardRemainder: INITIAL_SPARK_REWARD_REMAINDER,
                     claimedLevels: [],
@@ -821,8 +826,8 @@
                 const nowTs = Date.now();
                 const stampedData = migrateModuleProfile({ ...data, updatedAt: nowTs });
                 const existing = this.loadLocal();
-                const safeData = existing ? this.mergeProfileSnapshots(existing, stampedData) : stampedData;
-                const sparkSnapshot = data.sparks !== undefined ? stampedData : safeData;
+                const safeData = existing ? this.mergeProfileSnapshots(existing, stampedData, data.sparks !== undefined)
+                    : applyAccountLevelRewards(stampedData);
                 const payload = {
                     ...safeData,
                     ...mergeProfileFrames(safeData, data),
@@ -831,9 +836,7 @@
                     equippedTheme: data.equippedTheme || safeData.equippedTheme || 'default',
                     equippedTitle: data.equippedTitle || safeData.equippedTitle || 'novice',
                     nickname: data.nickname !== undefined ? data.nickname : safeData.nickname,
-                    sparks: sparksWithCapsuleRewards(sparksWithModuleRefunds(sparkSnapshot, safeData.retiredModuleRefunds),
-                        safeData.openedCapsules, sparkSnapshot),
-                    sparkRewardRemainder: sparkSnapshot.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
+                    sparkRewardRemainder: safeData.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
                     activeContractId: data.activeContractId !== undefined ? data.activeContractId : safeData.activeContractId,
                     activeContractIds: Array.isArray(data.activeContractIds) ? [...data.activeContractIds] : (safeData.activeContractIds || []),
                     passLevel: Math.max(Number(passLevel) || 1, Number(safeData.passLevel) || 1),

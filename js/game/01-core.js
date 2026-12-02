@@ -1,6 +1,7 @@
         // Construction, settings and online status
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
         const RUN_DIFFICULTY_HALF_SCORE = { DRIVE: 10000, CLEARANCE: 15000, EXPEDITION: 12000 };
+        const RUN_THREAT_TIME_SCALE = 0.95;
         const DRIVE_BOSS_SCORE_STEP = 30000;
         const CLEARANCE_BOSS_FIRST_SCORE = 6000;
         const CLEARANCE_BOSS_SCORE_STEP = 10000;
@@ -33,7 +34,7 @@
                 this.settings = this.loadSettings();
                 this.sound.muted = Boolean(this.settings.muted);
                 this.sound.setVolumes(this.settings.musicVolume, this.settings.effectsVolume);
-                this.gameMode = ['CLEARANCE', 'EXPEDITION'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
+                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
                 this.online = new XpaceOnline();
                 // Отладочная ссылка на экземпляр игры (удобно для диагностики в консоли)
                 window.__xpace = this;
@@ -164,7 +165,7 @@
                 this.overdriveDuration = BASE_OVERDRIVE_DURATION;
 
                 // Новые таймеры вспомогательных предметов
-                this.gameMode = ['CLEARANCE', 'EXPEDITION'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
+                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
                 this.magnetTimer = 0;
                 this.slowmoTimer = 0;
                 this.empWaves = [];
@@ -281,7 +282,7 @@
             }
 
             refreshOnlineChip() {
-                const chip = document.getElementById('onlineStatusChip');
+                const chip = document.getElementById('btnSettingsOpenOnline');
                 const label = document.getElementById('onlineChipLabel');
                 if (!chip || !label) return;
                 const st = this.online.status;
