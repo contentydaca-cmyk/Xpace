@@ -383,6 +383,7 @@
         /* Модальное окно выбора режима в ретро-стиле */
         #modeSelectOverlay {
             z-index: 44;
+            justify-content: safe center;
         }
 
         .mode-cards-list {
@@ -430,6 +431,41 @@
         .retro-mode-card.clearance .retro-mode-name {
             color: #ff6b9d;
             text-shadow: 0 0 8px rgba(255, 42, 133, 0.5);
+        }
+
+        #modeSelectOverlay .boss-rush-mode-card {
+            width: 100%;
+            font: inherit;
+            text-align: left;
+            background: linear-gradient(120deg, #34203d, #1d142c 72%);
+            border-color: #9c64bc;
+        }
+
+        .boss-rush-mode-card .boss-rush-mode-name {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .boss-rush-mode-card .boss-rush-mode-name,
+        .boss-rush-mode-card .retro-mode-header .retro-mode-tag {
+            color: #f0c5ff;
+        }
+
+        .boss-rush-mode-card .retro-mode-header .retro-mode-tag {
+            background: #42274f;
+            border-color: #9c64bc;
+            white-space: nowrap;
+        }
+
+        .boss-rush-mode-card .retro-mode-desc {
+            display: block;
+            color: #e8d5f3;
+        }
+
+        .boss-rush-mode-card:focus-visible {
+            outline: 2px solid #f0c5ff;
+            outline-offset: -3px;
         }
 
         .retro-mode-tag {

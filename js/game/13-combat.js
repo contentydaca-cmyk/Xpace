@@ -70,6 +70,19 @@
                 }
             },
 
+            damageReactorMine(mine) {
+                for (let i = this.bullets.length - 1; i >= 0; i--) {
+                    const bullet = this.bullets[i];
+                    if (Math.hypot(bullet.x - mine.x, bullet.y - mine.y) >= mine.r + bullet.r) continue;
+
+                    mine.hp -= bullet.dmg;
+                    this.bullets.splice(i, 1);
+                    this.sound.playRockHit();
+                    this.spawnPlayerShotImpact(bullet, bullet.color, 3);
+                    if (mine.hp <= 0) break;
+                }
+            },
+
             spawnRock(forceBoss = false, forceCore = false) {
                 const baseSpeed = 115 + this.difficulty * 24;
                 if (forceBoss) {

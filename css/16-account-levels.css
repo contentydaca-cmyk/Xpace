@@ -1,78 +1,83 @@
 .menu-account-entry {
-    width: 100%;
-    min-height: 44px;
+    --rank-line: #3e5a79;
+    --rank-accent: var(--neon-cyan);
+    --rank-cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px 5px 7px;
-    margin-bottom: 10px;
-    border: 1.5px solid #00f3ff59;
-    border-radius: 12px 7px 12px 7px;
-    background: linear-gradient(108deg, #162e3e, #0b1429 46%, #141026);
+    width: 100%;
+    min-height: 56px;
+    margin-bottom: 12px;
+    padding: 6px 10px 6px 8px;
+    border: 0;
+    clip-path: var(--rank-cut);
+    background: var(--rank-line);
     color: var(--text-main);
-    font: 800 0.74rem/1.2 var(--game-font);
-    text-align: left;
+    font: 800 .79rem/1.2 var(--game-font);
+    text-align: start;
     cursor: pointer;
 }
-
+.menu-account-entry::before {
+    position: absolute;
+    z-index: -1;
+    inset: 1px;
+    clip-path: var(--rank-cut);
+    background: linear-gradient(105deg, #20354a, #111930 62%);
+    content: '';
+}
 .menu-account-insignia {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid #00f3ff80;
-    border-radius: 8px 3px 8px 3px;
-    background: linear-gradient(150deg, #215868, #101c36 72%);
-    box-shadow: inset 0 1px #b5fbff38;
-    color: var(--neon-cyan);
+    width: clamp(30px, 9vw, 42px);
+    aspect-ratio: 1;
+    background: radial-gradient(circle, #28758170, transparent 74%);
 }
-
-.menu-account-insignia .xp-icon { width: 23px; height: 23px; }
-.menu-account-insignia .xp-icon path:last-child { stroke: var(--neon-pink); }
-
-.menu-account-progress {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 5px 8px;
-}
-
-.menu-account-progress strong {
-    color: #b7faff;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.menu-account-chevron {
-    width: 7px;
-    height: 7px;
-    margin-left: 2px;
-    transform: rotate(45deg);
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    color: #97c5d5;
-}
-
+.menu-account-insignia svg { width: 87%; height: 87%; }
+.menu-account-shield { fill: #142b40; stroke: #80c5db; stroke-width: 1.3; }
+.menu-account-wings { stroke: var(--rank-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-account-star { fill: var(--pixel-yellow); }
+.menu-account-progress { min-width: 0; display: grid; gap: 6px; }
 .menu-account-meter {
-    grid-column: 1 / -1;
-    height: 4px;
+    height: 5px;
     overflow: hidden;
     border-radius: 2px;
-    background: #2b3d56;
+    background: #334460;
 }
-
 .menu-account-meter > span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+    background: linear-gradient(90deg, #72a2ff, var(--rank-accent));
     transform: scaleX(0);
     transform-origin: left center;
 }
-
-.menu-account-entry:active {
-    border-color: var(--neon-cyan);
-    box-shadow: inset 0 0 12px #00f3ff26;
+.menu-account-readout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--rank-line);
+}
+.menu-account-readout strong {
+    color: #effcff;
+    font-size: clamp(.82rem, 3.4vw, 1rem);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.menu-account-chevron {
+    width: 7px;
+    height: 7px;
+    margin-inline-end: 2px;
+    transform: rotate(45deg);
+    border-top: 2px solid var(--rank-accent);
+    border-right: 2px solid var(--rank-accent);
+}
+.menu-account-entry:active { background: var(--rank-accent); }
+.menu-account-entry:focus-visible { --rank-line: var(--rank-accent); }
+@media (hover: hover) and (pointer: fine) {
+    .menu-account-entry:hover { --rank-line: #82ddeb; }
 }
 
 .account-level-dialog {
@@ -571,7 +576,6 @@
 }
 
 @media (hover: hover) {
-    .menu-account-entry:hover,
     .account-level-dialog :is(button:not(:disabled), select):hover { border-color: var(--neon-cyan); }
 }
 
@@ -584,7 +588,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .menu-account-entry { transition: border-color 150ms ease, box-shadow 150ms ease; }
+    .menu-account-entry { transition: background-color 150ms ease; }
     .menu-account-meter > span { transition: transform 230ms ease-out; }
     .account-level-dialog[open] { animation: accountDialogArrival 360ms cubic-bezier(.16, 1, .3, 1) both; }
     .account-level-dialog[open] .account-rank-hologram::before { animation: accountRankScan 5.5s linear infinite; }
@@ -615,4 +619,161 @@
 @keyframes accountTierGlow {
     from { box-shadow: 0 5px 0 #120a28, 0 0 24px #11edff8c, inset 0 2px #baffff54; }
     to { box-shadow: 0 5px 0 #120a28, 0 0 14px #11edff59, inset 0 2px #baffff54; }
+}
+
+/* Account levels refresh — unified Xpace cockpit language */
+.account-level-dialog {
+    --account-ink: #090d1e;
+    --account-panel: #10172b;
+    --account-panel-2: #151d35;
+    --account-line: #2b6d89;
+    --account-cyan: #35efff;
+    --account-violet: #a982ff;
+    --account-pink: #ff5fbf;
+    width: min(1120px, calc(100% - 32px));
+    border: 1px solid #3a9bb1;
+    border-radius: 4px 18px 4px 18px;
+    background: var(--account-ink);
+    box-shadow: 0 28px 80px #02030dcc, 0 0 0 1px #a982ff24, 0 0 42px #35efff1f;
+}
+
+.account-level-dialog::before {
+    content: "ACCOUNT // PROGRESSION";
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 14px;
+    right: 78px;
+    color: #8db8c7;
+    font: 800 .58rem/1 var(--game-font);
+    letter-spacing: .18em;
+    pointer-events: none;
+}
+
+.account-dialog-header {
+    position: relative;
+    padding: clamp(22px, 3vw, 34px);
+    border-bottom: 1px solid #3b6881;
+    background:
+        linear-gradient(90deg, #071927e8 0 54%, transparent 78%),
+        radial-gradient(circle at 75% 15%, #8e5ee337, transparent 30%),
+        linear-gradient(135deg, #0c2435, #17132e 72%);
+    overflow: hidden;
+}
+
+.account-dialog-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--account-cyan), var(--account-violet) 60%, transparent);
+    opacity: .85;
+}
+
+.account-dialog-heading {
+    position: relative;
+    z-index: 1;
+    align-items: flex-end;
+    padding-right: 56px;
+}
+
+.account-dialog-heading h2 {
+    margin: 0;
+    color: #fff;
+    font: 900 clamp(1.45rem, 4vw, 2.55rem)/1 var(--game-font);
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    text-shadow: 0 0 18px #35efff3b;
+}
+
+.account-dialog-heading h2::before {
+    content: "// ";
+    color: var(--account-cyan);
+}
+
+.account-dialog-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ff76ca;
+    border-radius: 3px 10px 3px 10px;
+    background: #351b49;
+    color: #ffd3f0;
+    box-shadow: inset 0 0 14px #ff4db52b;
+    transition: transform 160ms ease, background 160ms ease;
+}
+.account-dialog-close:hover { transform: rotate(4deg); background: #61214f; }
+
+.account-level-board { gap: 16px clamp(14px, 3vw, 28px); margin-top: 22px; }
+.account-level-grade,
+.account-level-summary {
+    border-radius: 3px 12px 3px 12px;
+    border-color: #398aa1;
+    background: linear-gradient(135deg, #122c3b, #11162b 68%);
+    box-shadow: inset 0 1px #b7faff24, 0 8px 20px #02061450;
+}
+.account-level-grade { padding: 12px clamp(10px, 2vw, 22px); }
+.account-level-summary { padding: 12px clamp(10px, 2vw, 18px); }
+.account-rank-hologram { border-color: #4beeff80; background: radial-gradient(circle, #35efff24, transparent 69%); }
+.account-level-grade h3 { color: #8eb9cb; letter-spacing: .08em; text-transform: uppercase; }
+.account-level-grade strong { color: #fff; text-shadow: 0 0 12px #35efff55; }
+.account-level-progress progress { height: 8px; border-radius: 1px; border-color: #3b7690; background: #080e20; }
+.account-level-progress progress::-webkit-progress-value { background: linear-gradient(90deg, var(--account-violet), var(--account-cyan)); box-shadow: 0 0 10px #35efff99; }
+
+.account-level-track { padding: clamp(18px, 3vw, 30px); background: #090d1be8; }
+.account-track-heading { margin-bottom: 12px; }
+.account-track-heading h3 { color: #fff; font-size: clamp(1rem, 2.3vw, 1.25rem); letter-spacing: .04em; text-transform: uppercase; }
+.account-track-heading h3::after { content: " / REWARD MATRIX"; color: #6e9baa; font-size: .62em; letter-spacing: .12em; }
+.account-track-controls :is(button, select) { height: 38px; border-radius: 3px 8px 3px 8px; border-color: #4b77a1; background: #151938; }
+.account-track-controls :is(button, select):hover { background: #202451; }
+.account-track-scroll { margin-top: 12px; border: 1px solid #2d5f7a; border-radius: 3px 12px 3px 12px; background: linear-gradient(180deg, #121936, #090d1b 78%); }
+.account-tier-list { gap: 12px; padding: 14px; }
+.account-tier-card { min-height: 168px; border-radius: 3px 10px 3px 10px; border-color: #4e5c96; background: linear-gradient(160deg, #26305b, #13172e 76%); box-shadow: 0 5px 0 #050812, inset 0 1px #d6e5ff24; }
+.account-tier-card:hover { border-color: #68eaff; }
+.account-tier[data-earned="true"] .account-tier-card { background: linear-gradient(160deg, #164257, #111a31 78%); }
+.account-tier-node { width: 38px; height: 38px; border-width: 1px; background: #111a31; box-shadow: 0 3px 0 #050812, 0 0 12px #35efff22; }
+.account-tier-rail::after { height: 2px; background: #31516f; }
+.account-tier[data-earned="true"] .account-tier-rail::after { background: linear-gradient(90deg, var(--account-cyan), #6f7dfb); }
+.account-tier[aria-current="step"] .account-tier-card { border-color: var(--account-cyan); }
+.account-tier[aria-current="step"] .account-tier-node { box-shadow: 0 0 16px #35efff80; }
+.account-tier[data-milestone="true"] .account-tier-card { background: linear-gradient(160deg, #542c69, #1c1735 78%); }
+
+.account-dialog-footer { min-height: 56px; padding: 10px clamp(16px, 3vw, 30px); border-top-color: #2d5f7a; background: #0c1225; }
+.account-dialog-footer p { margin: 0; color: #83a7b7; }
+.account-capsules-link { border-radius: 3px 8px 3px 8px; background: linear-gradient(135deg, #5b3157, #251c3e); }
+
+
+@media (max-width: 540px) {
+    .account-level-dialog { width: calc(100% - 16px); border-radius: 3px 12px 3px 12px; }
+    .account-level-dialog::before { display: none; }
+    .account-dialog-header { padding: 20px 14px 16px; }
+    .account-dialog-heading { padding-right: 46px; }
+    .account-level-track { padding-inline: 10px; }
+}
+
+/* Persistent reward motion: every reward remains alive, not only the current tier. */
+@media (prefers-reduced-motion: no-preference) {
+    .account-level-dialog[open] .account-reward-model {
+        animation: accountRewardOrbit 4.6s ease-in-out infinite;
+    }
+    .account-level-dialog[open] .account-tier:nth-child(2n) .account-reward-model { animation-delay: -1.15s; }
+    .account-level-dialog[open] .account-tier:nth-child(3n) .account-reward-model { animation-delay: -2.3s; }
+    .account-level-dialog[open] .account-tier:nth-child(4n) .account-reward-model { animation-delay: -3.45s; }
+    .account-level-dialog[open] .account-reward-stage::before {
+        animation: accountRewardShadow 2.8s ease-in-out infinite;
+    }
+    .account-level-dialog[open] .account-tier[data-earned="true"] .account-reward-model {
+        animation-duration: 5.8s;
+        filter: saturate(.82) brightness(.9);
+    }
+}
+
+@keyframes accountRewardOrbit {
+    0%, 100% { transform: translate3d(0, 2px, 0) rotate(-1.5deg); }
+    50% { transform: translate3d(0, -5px, 0) rotate(1.5deg); }
+}
+@keyframes accountRewardShadow {
+    0%, 100% { transform: scaleX(.86); opacity: .62; }
+    50% { transform: scaleX(1.06); opacity: .95; }
 }

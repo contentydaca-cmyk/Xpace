@@ -2,6 +2,132 @@
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
         defineNeonDriftGameMethods({
 
+            drawDriftGate(ctx, obs) {
+                const right = obs.gapX + obs.gapW;
+                const y = obs.warning > 0 ? 56 : obs.y;
+                if (y + obs.h < 0 || y > this.height) return;
+
+                if (obs.warning > 0) {
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#fda4af';
+                    ctx.setLineDash([6, 5]);
+                    ctx.strokeRect(0, y, obs.gapX, obs.h);
+                    ctx.strokeRect(right, y, this.width - right, obs.h);
+                    ctx.setLineDash([]);
+                    ctx.strokeStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.moveTo(obs.gapX, y - 4);
+                    ctx.lineTo(obs.gapX, y + obs.h + 4);
+                    ctx.moveTo(right, y - 4);
+                    ctx.lineTo(right, y + obs.h + 4);
+                    ctx.stroke();
+                    return;
+                }
+
+                const steel = ctx.createLinearGradient(0, y, 0, y + obs.h);
+                steel.addColorStop(0, '#fda4af');
+                steel.addColorStop(0.25, '#7f1d45');
+                steel.addColorStop(0.55, '#260d24');
+                steel.addColorStop(1, '#fb7185');
+                ctx.fillStyle = steel;
+                ctx.shadowColor = '#fb7185';
+                ctx.shadowBlur = 9;
+                ctx.fillRect(0, y, obs.gapX, obs.h);
+                ctx.fillRect(right, y, this.width - right, obs.h);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fda4af';
+                ctx.fillRect(0, y + 6, obs.gapX, 2);
+                ctx.fillRect(right, y + 6, this.width - right, 2);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(obs.gapX - 5, y, 5, obs.h);
+                ctx.fillRect(right, y, 5, obs.h);
+            },
+
+            drawClearancePulse(ctx, obs) {
+                const warning = obs.warning > 0;
+                const strength = warning ? 1 - obs.warning / CLEARANCE_PULSE_WARNING : obs.activeTime / CLEARANCE_PULSE_DURATION;
+                const r = obs.r;
+                ctx.translate(obs.x, obs.y);
+                const field = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+                field.addColorStop(0, 'rgba(126, 34, 206, 0.06)');
+                field.addColorStop(0.78, `rgba(168, 85, 247, ${warning ? 0.08 : 0.22 * strength})`);
+                field.addColorStop(1, `rgba(244, 114, 182, ${warning ? 0.15 : 0.42 * strength})`);
+                ctx.fillStyle = field;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = warning ? '#f0abfc' : '#fbcfe8';
+                ctx.lineWidth = warning ? 2 : 3.5;
+                if (warning) ctx.setLineDash([5, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = warning ? '#fde68a' : 'rgba(250, 232, 255, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                if (warning) {
+                    ctx.arc(0, 0, r - 6, -Math.PI / 2, (strength * 2 - 0.5) * Math.PI);
+                } else {
+                    ctx.arc(0, 0, r * (0.32 + (1 - strength) * 0.64), 0, Math.PI * 2);
+                }
+                ctx.stroke();
+            },
+
+            drawScoreObstacleBody(ctx, obs) {
+                const rotor = obs.type === 'sweep_rotor';
+                const r = obs.r;
+                const accent = rotor ? '#fb7185' : '#fb923c';
+                if (obs.y + r < 0 || obs.y - r > this.height) return;
+                ctx.translate(obs.x, obs.y);
+                if (rotor) ctx.rotate(obs.age * 8);
+
+                const steel = ctx.createLinearGradient(-r, -r, r, r);
+                steel.addColorStop(0, '#f1dee9');
+                steel.addColorStop(0.33, '#79435a');
+                steel.addColorStop(0.52, '#201424');
+                steel.addColorStop(0.76, '#43263d');
+                steel.addColorStop(1, '#f6b6ac');
+                ctx.fillStyle = steel;
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                const sides = rotor ? 16 : 8;
+                for (let i = 0; i < sides; i++) {
+                    const angle = i * Math.PI * 2 / sides - Math.PI / (rotor ? 2 : 8);
+                    const radius = rotor && i % 2 ? r * 0.73 : r;
+                    const x = Math.cos(angle) * radius;
+                    const y = Math.sin(angle) * radius;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#170f1d';
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const core = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 0.43);
+                core.addColorStop(0, '#fff0d9');
+                core.addColorStop(0.38, accent);
+                core.addColorStop(1, 'rgba(159, 36, 74, 0.2)');
+                ctx.fillStyle = core;
+                ctx.beginPath();
+                ctx.arc(0, 0, r * ((rotor ? 0.37 : 0.4) + Math.sin(obs.age * 10) * 0.035), 0, Math.PI * 2);
+                ctx.fill();
+
+                if (!rotor) {
+                    const width = r * 1.16;
+                    ctx.fillStyle = '#1c101c';
+                    ctx.fillRect(-width / 2 - 2, -r - 8, width + 4, 5);
+                    ctx.fillStyle = '#fed7aa';
+                    ctx.fillRect(-width / 2, -r - 7, width * obs.hp / obs.maxHp, 3);
+                }
+            },
+
             draw() {
                 const ctx = this.ctx;
                 const isDrive = this.flightMode() === 'DRIVE';
@@ -22,6 +148,7 @@
                 } else {
                     this.drawDriveOutrunBackground(ctx);
                 }
+                if (this.bossRush && this.state !== 'GAMEOVER') this.drawBossRushHazards(ctx);
 
                 // ЭМИ-ударные волны
                 this.empWaves.forEach(w => {
@@ -76,7 +203,7 @@
 
                 // Отрисовка самонаводящихся фиолетовых зарядов, летящих в Босса
                 this.homingBossShots.forEach(hs => {
-                    const boss = this.driveBoss;
+                    const boss = this.driveBoss || this.bossRush?.boss;
                     const direction = boss ? Math.atan2(boss.y - hs.y, boss.x - hs.x) - Math.PI / 2 : Math.PI;
                     this.drawDriveProjectile(hs, 8.5, '#c084fc', '#ffffff', direction);
                 });
@@ -282,7 +409,13 @@
                 // Отрисовка всех препятствий
                 this.obstacles.forEach(obs => {
                     ctx.save();
-                    if (obs.type === 'drone') {
+                    if (obs.type === 'drift_gate') {
+                        this.drawDriftGate(ctx, obs);
+                    } else if (obs.type === 'pulse_field') {
+                        this.drawClearancePulse(ctx, obs);
+                    } else if (obs.type === 'sweep_rotor' || obs.type === 'reactor_mine') {
+                        this.drawScoreObstacleBody(ctx, obs);
+                    } else if (obs.type === 'drone') {
                         ctx.translate(obs.x, obs.y);
                         ctx.rotate(obs.angle);
                         ctx.shadowColor = '#ff2a85';
@@ -462,16 +595,26 @@
                 if (this.clearanceBoss) {
                     this.drawClearanceBoss();
                 }
+                if (this.bossRush && this.state !== 'GAMEOVER') {
+                    if (this.bossRush.boss) {
+                        bossRushArt.draw(ctx, this.bossRush.boss);
+                    }
+                    this.drawBossRushStatus(ctx);
+                }
                 this.clearanceBossBullets.forEach(cb => {
+                    if (cb.rushAttack) {
+                        bossRushEffects.drawShot(ctx, cb);
+                        return;
+                    }
                     ctx.save();
                     ctx.translate(cb.x, cb.y);
-                    ctx.shadowColor = '#ffd60a';
+                    ctx.shadowColor = cb.color || '#ffd60a';
                     ctx.shadowBlur = 14;
-                    ctx.fillStyle = '#ff0a78';
+                    ctx.fillStyle = cb.color || '#ff0a78';
                     ctx.beginPath();
                     ctx.arc(0, 0, cb.r, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.fillStyle = '#ffd60a';
+                    ctx.fillStyle = cb.light || '#ffd60a';
                     ctx.beginPath();
                     ctx.arc(0, 0, cb.r * 0.5, 0, Math.PI * 2);
                     ctx.fill();

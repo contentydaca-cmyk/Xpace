@@ -350,12 +350,7 @@
 .garage-power-readout { display: grid; gap: 2px; font-size: .81rem; font-weight: 800; }
 .garage-power-readout small { color: #c1b9d4; font-size: .73rem; font-weight: 650; }
 .garage-power-delta { padding-right: 6px; border-right: 1px solid #ffd60a70; }
-#upgradeGarage .garage-power .btn-ship-action.buy {
-    border-radius: 0 !important;
-    transform: none !important;
-    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
-    box-shadow: inset 0 2px #ffe59855, inset 0 -3px #ff55a642 !important;
-}
+
 .garage-power :is(.xp-price-icon, .xp-price-num) { transform: none; }
 
 .garage-bay { position: relative; min-width: 0; height: clamp(300px, 63dvh, 570px); }
@@ -367,7 +362,7 @@
 }
 #garageShip { position: absolute; inset: 0; width: 100%; height: 100%; }
 #garageArchitecture { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
-#garageWindow { position: absolute; z-index: -4; pointer-events: none; }
+#garageWindow, #garageWindowMotion { position: absolute; z-index: -4; pointer-events: none; }
 .garage-ship-name {
     position: absolute;
     left: 50%;
@@ -716,4 +711,207 @@ button.garage-craft-component { border: 0; background: none; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
     .garage-power.overload .garage-meter, .garage-emblem .emblem-spin, .garage-feedback-banner { animation: none; }
+}
+
+/* Liquid glass refit: lens-shaped sockets, refracted rim light, violet neon glass. */
+#upgradeGarage {
+    --glass-ink: #160b29;
+    --glass-rim: #c18aff55;
+    --glass-sheen: inset 0 1px 0 #f3ddff55, inset 0 -1px 0 #a76aff22, inset 1px 0 8px #ce9aff10, 0 8px 24px #09031655;
+    --garage-gap: clamp(18px, 3vw, 36px);
+    scrollbar-color: #8054b0 #160b29;
+}
+#upgradeGarage::before, #upgradeGarage::after { clip-path: none; width: 100%; height: 100%; left: 0; }
+#upgradeGarage::before { background: radial-gradient(ellipse at 16% 24%, #822be03b, transparent 48%), radial-gradient(ellipse at 85% 85%, #c13bf52e, transparent 49%); }
+#upgradeGarage::after { background: linear-gradient(90deg, #190c30c9, #190c3040 54%, #10091e22); }
+.garage-toolbar { padding-inline-start: 0; }
+.garage-panel {
+    top: auto; align-self: center; padding: clamp(14px, 2.2vw, 24px);
+    border: 1px solid #d7a4ff35; border-radius: 30px;
+    background: radial-gradient(ellipse at 0 0, #bf79ff1c, transparent 58%), linear-gradient(145deg, #3b1b63e8, #1a1034e8 65%, #38204de8);
+    box-shadow: var(--glass-sheen), 0 20px 60px #0005;
+}
+#hangarOverlay #garageTitle { color: #faf0ff; text-shadow: 0 0 24px #c174ff66; border: 0; padding: 0; font-size: clamp(1.55rem, 3vw, 2.4rem); }
+#garageTitle::before { content: 'XPACE / ENGINEERING'; display: block; font: 700 .58rem/1.4 var(--game-font); letter-spacing: .18em; color: #c4a3e6; margin-bottom: 8px; }
+#garageControls { gap: 10px; }
+.garage-slot { --socket-size: clamp(52px, 5.7vw, 68px); --slot-light: #dca4ff; --slot-edge: #9159c7; position: relative; grid-template-columns: var(--socket-size) minmax(0,1fr); gap: 11px; padding: 8px 11px; border: 1px solid #c795ff35; border-radius: 20px; background: radial-gradient(ellipse at 0 0, #e4baff20, transparent 70%), linear-gradient(130deg,#45266ab8,#211336d9); box-shadow: var(--glass-sheen); transition: border-color .18s, background .18s, box-shadow .18s; }
+.garage-slot-copy { grid-column: 2; grid-row: 1; padding: 3px 0; gap: 5px; }
+.garage-socket { grid-column: 1; grid-row: 1; }
+.garage-slot-copy::before, .garage-slot-copy::after, .garage-power::before, .garage-power::after { display: none; }
+.garage-slot[data-slot="2"] .garage-slot-copy { filter: none; }
+.garage-slot[data-slot="2"] { --slot-light: #d7b9ff; --slot-edge: #a18bd6; background: radial-gradient(ellipse at 0 0,#bb91ff29,transparent 70%),linear-gradient(130deg,#4c286be8,#28143de8); }
+.garage-slot[data-slot="2"] strong { color: #eee1ff; }
+.garage-slot[data-slot="2"] .garage-plate-mark { color: #cfb7f6; margin-right: 0; }
+.garage-slot[data-status="locked"] { border-style: dashed; }
+.garage-slot[data-status="equipped"] { border-color: #78d9bb70; }
+.garage-slot[aria-pressed="true"], .garage-slot:hover { border-color: var(--slot-light); box-shadow: var(--glass-sheen), 0 0 18px #d099ff25; }
+.garage-slot-heading strong { color: #f7efff; font-size: .94rem; }
+.garage-slot-status, .garage-slot-gate { color: #d0bfdf; }
+.garage-plate-mark { color: #bba0db; letter-spacing: .08em; }
+.garage-slot-price, .garage-slot[data-slot="2"] :is(.garage-slot-price,.garage-slot-draw) { border-radius: 20px; clip-path: none; padding: 3px 7px; background: #1b102ea0; border: 1px solid #c8ab6966; }
+.garage-socket, .garage-item-icon { clip-path: none; border-radius: 35%; background: linear-gradient(145deg,#eed4ff90,var(--slot-edge,#8d55bd) 22%,#3b205b 62%,var(--slot-light,#d6a8ff)); box-shadow: 0 4px 12px #0005, inset 0 1px 3px #fff6; }
+.garage-socket::before, .garage-item-icon::before { clip-path: none; border-radius: inherit; background: radial-gradient(ellipse at 36% 15%,#d1a0ff32,transparent 62%),radial-gradient(ellipse at 60% 85%,#883ec64a,#1b1033 74%); }
+.garage-socket::after { inset: 3px; border-radius: inherit; background: linear-gradient(145deg,#faf0ff32,transparent 36%); }
+.garage-power { border: 1px solid #c895ff40; border-radius: 20px; padding: 13px; background: radial-gradient(ellipse at 0 0,#c081ff1b,transparent 75%),linear-gradient(145deg,#39205b,#211333); box-shadow: var(--glass-sheen); }
+.garage-power-detail { border-color: #cbb0e72b; }
+.garage-meter { border: 1px solid #c895ff30; border-radius: 99px; overflow: hidden; background: #150b28; padding: 4px; gap: 3px; }
+.garage-meter i { transform: none; border-radius: 5px; height: 10px; background: #71509255; overflow: hidden; }
+.garage-meter i[style]::before { border-radius: inherit; background: linear-gradient(180deg,#ffffff70,transparent 50%),linear-gradient(90deg,var(--charge-base),var(--charge-color)); }
+#upgradeGarage :is(.btn-ship-action,.btn-equip-title) { border-radius: 14px !important; clip-path: none; transform: none !important; min-height: 36px; border: 1px solid #c18aff66 !important; color: #f5eaff !important; background: linear-gradient(160deg,#cb91ff3b,#46236a 60%,#2a173e) !important; box-shadow: var(--glass-sheen) !important; text-shadow: none; }
+#upgradeGarage .btn-ship-action.buy { border-color: #edd6a477 !important; background: linear-gradient(155deg,#bfa26938,#3a303e 65%,#252538) !important; color: #ffeac3 !important; }
+#upgradeGarage .btn-ship-action.equipped { border-color: #8de5be88 !important; color: #afffe0 !important; }
+#upgradeGarage :is(.btn-ship-action,.btn-equip-title):hover:not(:disabled) { border-color: #f0caff !important; box-shadow: var(--glass-sheen),0 0 14px #c78aff44 !important; }
+#upgradeGarage .garage-craft-entry { padding: 9px 12px; border-radius: 18px !important; background: radial-gradient(ellipse at top left,#bfa6ff30,transparent 75%),linear-gradient(145deg,#52316f,#28163e) !important; }
+.garage-craft-entry-icon { border-radius: 12px; background: linear-gradient(145deg,#a36dd2,#382050); border-color: #c5beef88; }
+.garage-wallet { border: 1px solid #e8cfa766; border-radius: 30px; background: linear-gradient(150deg,#574b4e75,#26163bed); box-shadow: var(--glass-sheen); }
+.garage-wallet::before,.garage-wallet::after { display: none; }
+#garageDisplay { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.garage-ship-name { border-radius: 30px; border-color: #d6adff66; background: linear-gradient(145deg,#472664df,#211331ef); box-shadow: var(--glass-sheen); color: #f2e5ff; }
+#garageSelector { border-radius: 28px; padding: 14px; border-color: #cd98ff55; background: radial-gradient(ellipse at top left,#8a46bf38,transparent 65%),linear-gradient(150deg,#30194ff5,#1b102ff5); box-shadow: var(--glass-sheen),0 18px 45px #09031680; }
+#garageInventory { scrollbar-color: #8759b3 #211232; }
+#upgradeGarage :is(.garage-item,.garage-unlock) { border-radius: 19px; background: linear-gradient(145deg,#58347b70,#2a1843d9); border: 1px solid #c49ae935 !important; box-shadow: var(--glass-sheen) !important; }
+#upgradeGarage .garage-item.selected { border-color: #87eada88 !important; background: linear-gradient(145deg,#5532779c,#301a4a); }
+#upgradeGarage :is(.garage-item,.garage-unlock):hover { transform: none; border-color: #d8a6ff88 !important; }
+.garage-item h4 { color: #f3e5ff; }
+.garage-craft-equation { border-radius: 22px; border-color: #c49ae940; background: linear-gradient(135deg,#41275e,#241538); box-shadow: var(--glass-sheen); }
+.garage-craft-socket::before,.garage-craft-socket::after { clip-path: none; border-radius: 28%; }
+#garageSelector .garage-craft-choice { border-radius: 14px; background: linear-gradient(145deg,#492866,#28153d); border-color: #c49ae940; }
+.garage-feedback-banner::before,.garage-feedback-banner::after { clip-path: none; border-radius: 20px; }
+.garage-feedback-banner::after { background: linear-gradient(135deg,#472665,#241436); }
+@media(max-width:620px) {
+    #upgradeGarage { gap: 12px; }
+    .garage-panel { padding: 13px; border-radius: 23px; }
+    .garage-slot { --socket-size: 52px; padding: 6px 9px; gap: 9px; border-radius: 17px; }
+    .garage-layout { gap: 14px; }
+    #garageSelector { padding: 10px; border-radius: 22px; }
+
+}
+@media(prefers-reduced-motion:reduce) { #upgradeGarage * { transition: none !important; } }
+#upgradeGarage .garage-power[data-load="low"] { --charge-color: #d69aff; --charge-base: #8535eb; }
+#upgradeGarage .garage-slot.selected { --slot-light: #dca4ff; --slot-edge: #af70ef; }
+#upgradeGarage .garage-slot[data-slot="2"].selected { --slot-light: #f4b5ff; --slot-edge: #d16aef; }
+#upgradeGarage .garage-slot[aria-pressed="true"] { border-color: var(--slot-light); box-shadow: var(--glass-sheen), 0 0 20px #b66aff44; }
+#upgradeGarage button:focus-visible { outline-color: #e4acff; }
+
+/* Xpace chromatic neon glass, shared cyan / violet / magenta identity. */
+#upgradeGarage {
+    --glass-sheen: inset 0 1px #e4c8ff45, inset 1px 0 12px #69eaff13, inset -1px -1px 10px #ff50bd19, 0 8px 24px #08031b66;
+}
+#upgradeGarage::before { background: radial-gradient(ellipse at 10% 20%,#7435ee50,transparent 48%),radial-gradient(ellipse at 85% 15%,#00cfff26,transparent 48%),radial-gradient(ellipse at 65% 95%,#f22aab35,transparent 54%); }
+.garage-panel { border-color: transparent; background: linear-gradient(145deg,#23133ded,#10172eeD 58%,#28102fed) padding-box,linear-gradient(140deg,#a56affb0,#55eaff65 46%,#f54ab888) border-box; }
+#hangarOverlay #garageTitle { color: #f6eaff; text-shadow: 0 0 20px #ad74ff99, 0 0 36px #39dfff44; }
+#garageTitle::before { color: #8cecff; }
+#upgradeGarage .garage-slot { --slot-light: #83f3ff; --slot-edge: #639de9; border-color: #8fdcff45; background: radial-gradient(ellipse at 0 0,#4cdfff24,transparent 65%),linear-gradient(125deg,#29305a,#1d173b 62%,#39204e); }
+#upgradeGarage .garage-slot[data-slot="1"] { --slot-light: #c49aff; --slot-edge: #a071ed; border-color: #b98aff55; background: radial-gradient(ellipse at 0 0,#b485ff30,transparent 65%),linear-gradient(125deg,#432667,#21163f 72%,#17304b); }
+#upgradeGarage .garage-slot[data-slot="2"] { --slot-light: #ff9cdd; --slot-edge: #e263bd; border-color: #f47bcc66; background: radial-gradient(ellipse at 0 0,#ff65c72b,transparent 65%),linear-gradient(125deg,#53234f,#301b4c 65%,#24234b); }
+#upgradeGarage .garage-slot[data-status="equipped"] { border-color: #6affcf80; }
+#upgradeGarage .garage-slot:is([aria-pressed="true"],:hover,:focus-visible) { border-color: var(--slot-light); box-shadow: var(--glass-sheen),0 0 15px color-mix(in srgb,var(--slot-light) 35%,transparent); }
+.garage-socket,.garage-item-icon { background: linear-gradient(145deg,#e0d2ff99,var(--slot-edge,#8c69e7) 23%,#30204f 60%,var(--slot-light,#74eaff)); }
+.garage-socket::before,.garage-item-icon::before { background: radial-gradient(ellipse at 25% 15%,#6cefff30,transparent 60%),radial-gradient(ellipse at 75% 90%,#e85abd48,#1a1234 75%); }
+.garage-power { border-color: #70defa55; background: radial-gradient(ellipse at top left,#34dfff25,transparent 68%),linear-gradient(145deg,#292953,#1c1639 70%,#3b1a43); }
+#upgradeGarage .garage-power[data-load="low"] { --charge-color: #75f6ff; --charge-base: #8c45f8; }
+#upgradeGarage :is(.btn-ship-action.select,.btn-equip-title) { border-color: #9b9aff88 !important; background: linear-gradient(135deg,#653a9a,#2c2855 65%,#17465a) !important; }
+#upgradeGarage .garage-craft-entry { border-color: #e193ff88 !important; background: radial-gradient(ellipse at top left,#fa6acd35,transparent 65%),linear-gradient(125deg,#533077,#252851 65%,#175064) !important; }
+#garageSelector { border-color: #aa84ff88; background: radial-gradient(ellipse at top left,#7946c947,transparent 65%),radial-gradient(ellipse at bottom right,#d23d982b,transparent 60%),#141329f5; }
+#upgradeGarage :is(.garage-item,.garage-unlock) { background: linear-gradient(135deg,#453066a8,#202346d9 65%,#40204b); border-color: #a696ee55 !important; }
+#upgradeGarage .garage-item.selected { border-color: #78f0ff99 !important; background: linear-gradient(135deg,#25516a,#312054 70%,#48264e); }
+.garage-craft-equation { border-color: #aa8aff66; background: linear-gradient(135deg,#43265d,#202649 65%,#432044); }
+#garageSelector .garage-craft-choice { background: linear-gradient(145deg,#432863,#202b4a); }
+#garageDisplay,#garageShip { border: none !important; box-shadow: none !important; background: transparent !important; outline: none; border-radius: 0; }
+/* Match the shop tabs: swept rounded silhouette and cyan offset edge. */
+#upgradeGarage {
+    --garage-button-radius: 12px 12px 12px 12px;
+    --garage-button-active: linear-gradient(180deg,#ff0a78 0%,#7209b7 100%);
+}
+#upgradeGarage .garage-slot,
+#upgradeGarage :is(.btn-ship-action,.btn-equip-title),
+#upgradeGarage #garageSelector .garage-craft-choice {
+    border-radius: var(--garage-button-radius) !important;
+    border-width: 2px !important;
+    transform: skewX(-5deg) !important;
+    font-style: italic;
+}
+#upgradeGarage .garage-slot { margin-inline: 3px; width: calc(100% - 6px); }
+#upgradeGarage .garage-slot > span,
+#upgradeGarage .garage-craft-choice > span { transform: skewX(5deg); }
+#upgradeGarage .garage-slot:is([aria-pressed="true"],:hover:not(:disabled)),
+#upgradeGarage .garage-craft-entry[aria-pressed="true"],
+#upgradeGarage #garageSelector .garage-craft-choice[aria-pressed="true"] {
+    background: var(--garage-button-active) !important;
+    border-color: #00f5d4 !important;
+    box-shadow: -3px 3px 0 #00f5d4, 0 0 15px #00f5d43b !important;
+    color: #fff !important;
+}
+#upgradeGarage :is(.garage-slot[aria-pressed="true"],.garage-slot:hover) :is(strong,small,.garage-plate-mark) { color: #fff; }
+#upgradeGarage :is(.btn-ship-action.select,.btn-equip-title.equip):not(.garage-craft-entry) { background: #150b2be8 !important; border-color: #00f5d488 !important; }
+#upgradeGarage .btn-ship-action.buy { border-color: #ffd60a99 !important; }
+#upgradeGarage :is(.btn-ship-action,.btn-equip-title):hover:not(:disabled) { transform: skewX(-5deg) translateY(-1px) !important; box-shadow: -3px 3px 0 #00f5d4,0 0 12px #00f5d433 !important; }
+#upgradeGarage .garage-craft-entry:not([aria-pressed="true"]) { border-color: #bb83ff99 !important; }
+#upgradeGarage .garage-power { border-radius: 15px; }
+@media(max-width:620px) { #upgradeGarage { --garage-button-radius: 10px; } }
+#upgradeGarage .garage-power .btn-ship-action.buy { border-radius: 12px !important; clip-path: none; transform: skewX(-5deg) !important; border: 2px solid #76eaff !important; color: #fff !important; background: linear-gradient(180deg,#ff0a78,#7209b7) !important; box-shadow: -3px 3px 0 #00cdbb,0 0 12px #a052ff44 !important; }
+#upgradeGarage .garage-power .btn-ship-action.buy.cant-afford { filter: saturate(.55) brightness(.8); }
+#upgradeGarage .garage-power-delta { border-color: #f6ccff77; }
+/* One-shot garage arrival. Individual translate/scale preserve the shop button skew. */
+@media (prefers-reduced-motion: no-preference) {
+    #hangarOverlay.in-garage:not(.hidden) #upgradeGarage.garage-entering {
+        --arrival-ease: cubic-bezier(.2,.75,.2,1);
+    }
+    #hangarOverlay.in-garage:not(.hidden) .garage-entering :is(#garageWindow,#garageWindowMotion,#garageArchitecture) {
+        animation: garage-scene-arrive .65s ease-out both;
+    }
+    #hangarOverlay.in-garage:not(.hidden) .garage-entering .garage-panel {
+        animation: garage-panel-arrive .48s var(--arrival-ease) both;
+    }
+    #hangarOverlay.in-garage:not(.hidden) .garage-entering :is(.garage-return,.garage-wallet,#garageTitle,#garageControls > *,#garageShip,#garageShipName) {
+        animation: garage-control-arrive .46s var(--arrival-ease) both;
+        animation-delay: var(--arrival-delay,0s);
+    }
+    #upgradeGarage.garage-entering .garage-wallet { --arrival-delay: .08s; }
+    #upgradeGarage.garage-entering #garageTitle { --arrival-delay: .10s; }
+    #upgradeGarage.garage-entering #garageControls > :nth-child(1) { --arrival-delay: .16s; }
+    #upgradeGarage.garage-entering #garageControls > :nth-child(2) { --arrival-delay: .23s; }
+    #upgradeGarage.garage-entering #garageControls > :nth-child(3) { --arrival-delay: .30s; }
+    #upgradeGarage.garage-entering #garageControls > :nth-child(4) { --arrival-delay: .37s; }
+    #upgradeGarage.garage-entering #garageControls > :nth-child(5) { --arrival-delay: .44s; }
+    #upgradeGarage.garage-entering #garageShip { --arrival-delay: .22s; }
+    #upgradeGarage.garage-entering #garageShipName { --arrival-delay: .48s; }
+    #hangarOverlay.in-garage:not(.hidden) .garage-entering .garage-meter i[style]::before {
+        animation: garage-charge-arrive .48s ease-out .40s both;
+        transform-origin: left center;
+    }
+    @keyframes garage-scene-arrive { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes garage-panel-arrive { from { opacity: 0; translate: -16px 0; } to { opacity: 1; translate: 0 0; } }
+    @keyframes garage-control-arrive { from { opacity: 0; translate: 0 15px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+    @keyframes garage-charge-arrive { from { scale: 0 1; } to { scale: 1 1; } }
+}
+/* Ambient neon reflections: stay inside buttons, never move their hit areas. */
+@media (prefers-reduced-motion: no-preference) {
+    #hangarOverlay.in-garage:not(.hidden) #upgradeGarage button:not(:disabled):not(.cant-afford) {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        --garage-glint: #a4f6ff;
+        --garage-beat: 5.6s;
+    }
+    #hangarOverlay.in-garage:not(.hidden) #upgradeGarage button:not(:disabled):not(.cant-afford)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(112deg, transparent 28%, color-mix(in srgb,var(--garage-glint) 24%,transparent) 50%, transparent 72%);
+        animation: garage-button-glint var(--garage-beat) ease-in-out infinite;
+        animation-delay: var(--garage-glint-delay,0s);
+    }
+    #upgradeGarage button[data-slot="1"], #upgradeGarage .garage-craft-entry { --garage-glint: #c6a0ff !important; --garage-glint-delay: -1.8s; }
+    #upgradeGarage button[data-slot="2"] { --garage-glint: #ff91dc !important; --garage-glint-delay: -3.2s; }
+    #upgradeGarage button.buy { --garage-glint: #ffe1a5 !important; --garage-glint-delay: -2.4s; }
+    #upgradeGarage .garage-craft-choice:nth-child(even), #upgradeGarage .garage-item:nth-child(even) button { --garage-glint-delay: -2.8s; }
+    #hangarOverlay.in-garage:not(.hidden) #upgradeGarage button:is(:hover,:focus-visible):not(:disabled)::after { animation-duration: 2.6s; }
+    @keyframes garage-button-glint {
+        0%, 100% { transform: translateX(-100%); opacity: 0; }
+        22% { opacity: .85; }
+        52% { transform: translateX(100%); opacity: 0; }
+        53%, 99% { transform: translateX(-100%); opacity: 0; }
+    }
 }

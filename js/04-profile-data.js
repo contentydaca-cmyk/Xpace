@@ -458,6 +458,13 @@
                 desc: 'Эксклюзив бандла «НЕОН-КИЦУНЭ»: розовое свечение неоновых храмов и бирюзовый лисий огонь.'
             },
             {
+                id: 'amber_prism',
+                name: 'ЯНТАРНАЯ ПРИЗМА',
+                cost: 0, bundleOnly: true, motion: 'orbit', cssClass: 'theme-amber_prism', accent: '#ffca78',
+                fire: { outer1: '#ffca78', outer2: '#f45c92', inner1: '#fff6df', inner2: '#ffdfa0', border: '#ffca78', shadow: '#9d3655', bg: 'rgba(255, 170, 88, 0.24)', text: '#fff1d4' },
+                desc: 'Эксклюзив бандла «РАССВЕТНЫЙ ПРИЗМАТИК».'
+            },
+            {
                 id: 'lunar_corona',
                 name: 'ЛУННАЯ КОРОНА',
                 cost: 0,
@@ -548,6 +555,22 @@
         // exclusive=false — предметы продаются и по отдельности; exclusive=true — только в бандле.
         const PROMO_BUNDLES = [
             {
+                id: 'bundle_vinyl_mix', shopStartsAt: Date.parse('2026-12-06T00:00:00+03:00'),
+                name: 'НЕОНОВЫЙ МИКС',
+                tagline: 'Винил, нефрит и квантовая аура',
+                desc: 'Три предмета из каталога со скидкой.',
+                price: 1800, oldPrice: 2575, exclusive: false, accent: '#70efca', accent2: '#c084fc',
+                shipId: 'vinyl_33', trailId: 'jade_circuit', themeId: 'quantum_void'
+            },
+            {
+                id: 'bundle_dawn_prism', shopStartsAt: Date.parse('2026-12-06T00:00:00+03:00'),
+                name: 'РАССВЕТНЫЙ ПРИЗМАТИК',
+                tagline: 'Свет, заточённый в кристалле',
+                desc: 'Эксклюзивный скин, кристаллический след и анимированный профиль. Только в акциях.',
+                price: 3250, exclusive: true, accent: '#ffca78', accent2: '#f45c92',
+                shipId: 'dawn_prism', trailId: 'dawn_prism_shards', trailIsSkin: true, themeId: 'amber_prism', themeLabel: 'ЭФФЕКТ ПРОФИЛЯ'
+            },
+            {
                 id: 'bundle_synth_start',
                 shopEndsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
                 name: 'СИНТВЕЙВ СТАРТ',
@@ -583,6 +606,7 @@
             },
             {
                 id: 'bundle_arcade_mix',
+                shopEndsAt: Date.parse('2026-12-06T00:00:00+03:00'),
                 shopStartsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
                 name: 'АРКАДНЫЙ МИКС',
                 tagline: 'Фантом, пиксели и медь',
@@ -598,6 +622,7 @@
             },
             {
                 id: 'bundle_lunar_intercept',
+                shopEndsAt: Date.parse('2026-12-06T00:00:00+03:00'),
                 shopStartsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
                 name: 'ЛУННЫЙ ПЕРЕХВАТ',
                 tagline: 'Перехватчик из тени затмения',

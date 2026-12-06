@@ -212,15 +212,18 @@
                     if (this.overdriveActive) baseFireInterval *= 0.75;
 
                     this.shootCooldown -= dt;
-                    if (this.shootCooldown <= 0) {
+                    if (this.shootCooldown <= 0 && (!this.bossRush || this.bossRush.boss)) {
                         this.firePlayerLasers();
                         this.shootCooldown = baseFireInterval / (1 + (this.expedition?.cooling || 0) * 0.15);
                     }
 
-                    if (canSpawnScoreBoss && !this.clearanceBoss && this.score >= this.nextClearanceBossScore) {
+                    if (!this.bossRush && canSpawnScoreBoss && !this.clearanceBoss && this.score >= this.nextClearanceBossScore) {
                         this.spawnClearanceBoss();
                     }
-                    if (this.clearanceBoss) {
+                    if (this.bossRush) {
+                        this.updateBossRush(dt, dt * obsTimeScale);
+                        if (this.state !== 'PLAYING') return;
+                    } else if (this.clearanceBoss) {
                         this.updateClearanceBoss(dt, obsTimeScale);
                         if (this.state !== 'PLAYING') return;
                     } else {
@@ -236,6 +239,14 @@
                         if (this.ufoSpawnTimer <= 0) {
                             this.spawnEnemyUfo();
                             this.ufoSpawnTimer = 15.0;
+                        }
+
+                        if (this.gameMode === 'CLEARANCE' && this.score >= CLEARANCE_MINE_SCORE) {
+                            this.spawnTimer -= dt * obsTimeScale;
+                            if (this.spawnTimer <= 0 && this.obstacles.length === 0) {
+                                this.spawnClearanceObstacle();
+                                this.spawnTimer = this.score >= CLEARANCE_PULSE_SCORE ? 5.2 : 6.4;
+                            }
                         }
                     }
 
@@ -411,16 +422,37 @@
                     }
                 }
 
-                // Препятствия (все 6 типов)
+                // Сначала перемещаем пули, чтобы мины и камни проверяли одинаковые координаты.
+                for (let i = this.bullets.length - 1; i >= 0; i--) {
+                    const b = this.bullets[i];
+                    b.x += b.vx * dt;
+                    b.y += b.vy * dt;
+                    if (b.y < -30 || b.x < -20 || b.x > this.width + 20) {
+                        this.bullets.splice(i, 1);
+                    }
+                }
+
+                // Препятствия
+                const obstacleStep = dt * obsTimeScale;
                 const nearMissReach = this.hasTimedSuper('drift_resonance') ? 44 : 24;
                 for (let i = this.obstacles.length - 1; i >= 0; i--) {
                     const obs = this.obstacles[i];
+                    if (obs.scoreObstacle && (this.driveBoss || this.clearanceBoss)) {
+                        this.obstacles.splice(i, 1);
+                        continue;
+                    }
+                    if (obs.warning > 0) {
+                        if (obs.type === 'drift_gate') this.positionDriftGate(obs);
+                        obs.warning = Math.max(0, obs.warning - obstacleStep);
+                        continue;
+                    }
+
                     const hitRadius = this.player.radius * 0.72;
                     let distToPlayer = 999;
                     let obsYForGraze = obs.y || 0;
 
                     if (obs.type === 'warning_laser') {
-                        obs.timer -= dt * obsTimeScale;
+                        obs.timer -= obstacleStep;
                         if (obs.phase === 'warning') {
                             if (obs.timer <= 0) {
                                 obs.phase = 'firing';
@@ -437,11 +469,33 @@
                                 continue;
                             }
                         }
+                    } else if (obs.type === 'pulse_field') {
+                        obs.activeTime -= obstacleStep;
+                        if (obs.activeTime <= 0) {
+                            this.obstacles.splice(i, 1);
+                            continue;
+                        }
+                        distToPlayer = Math.hypot(obs.x - this.player.x, obs.y - this.player.y) - obs.r;
+                        obsYForGraze = this.player.y + 15;
                     } else {
-                        obs.y += obs.vy * dt * obsTimeScale;
+                        obs.y += obs.vy * obstacleStep;
                         obsYForGraze = obs.y;
 
-                        if (obs.type === 'moving_beam') {
+                        if (obs.type === 'drift_gate') {
+                            obs.age += obstacleStep;
+                            this.positionDriftGate(obs);
+                        } else if (obs.type === 'sweep_rotor') {
+                            obs.age += obstacleStep;
+                            this.positionSweepRotor(obs);
+                        } else if (obs.type === 'reactor_mine') {
+                            obs.age += obstacleStep;
+                            this.damageReactorMine(obs);
+                            if (obs.hp <= 0) {
+                                this.spawnExplosion(obs.x, obs.y, '#fb923c', 14);
+                                this.obstacles.splice(i, 1);
+                                continue;
+                            }
+                        } else if (obs.type === 'moving_beam') {
                             obs.x += obs.vx * dt * obsTimeScale;
                             if (obs.x <= 10 || obs.x + obs.w >= this.width - 10) {
                                 obs.vx *= -1;
@@ -461,9 +515,9 @@
                             }
                         }
 
-                        if (obs.type === 'drone' || obs.type === 'emp_mine') {
+                        if (obs.r !== undefined) {
                             distToPlayer = Math.hypot(obs.x - this.player.x, obs.y - this.player.y) - obs.r;
-                        } else if (obs.type === 'laser_gate') {
+                        } else if (obs.type === 'laser_gate' || obs.type === 'drift_gate') {
                             // Левое крыло: [0 .. obs.gapX], Правое крыло: [obs.gapX + obs.gapW .. this.width]
                             const leftClosestX = Math.max(0, Math.min(this.player.x, obs.gapX));
                             const leftClosestY = Math.max(obs.y, Math.min(this.player.y, obs.y + obs.h));
@@ -517,16 +571,7 @@
                     }
                 }
 
-                // Обновление пуль, камней и капсул баффов/дебаффов в режиме «ЗАЧИСТКА»
-                for (let i = this.bullets.length - 1; i >= 0; i--) {
-                    const b = this.bullets[i];
-                    b.x += b.vx * dt;
-                    b.y += b.vy * dt;
-                    if (b.y < -30 || b.x < -20 || b.x > this.width + 20) {
-                        this.bullets.splice(i, 1);
-                    }
-                }
-
+                // Обновление камней и капсул баффов/дебаффов в режиме «ЗАЧИСТКА»
                 for (let i = this.dropCapsules.length - 1; i >= 0; i--) {
                     const cap = this.dropCapsules[i];
                     cap.y += cap.vy * dt;
@@ -645,7 +690,7 @@
                     }
                 }
 
-                // Фиолетовые искры для атаки по Боссу в режиме «ДРАЙВ»
+                // Фиолетовые искры для атаки по боссу.
                 for (let i = this.purpleSparks.length - 1; i >= 0; i--) {
                     const ps = this.purpleSparks[i];
                     ps.y += ps.vy * dt;
@@ -668,11 +713,11 @@
                         this.spawnExplosion(ps.x, ps.y, '#c084fc', 12);
                         const pts = this.awardRunScore(35 * this.combo * scoreMult, true);
 
-                        if (this.driveBoss) {
+                        if (this.driveBoss || this.bossRush?.boss) {
                             this.homingBossShots.push({
                                 x: ps.x,
                                 y: ps.y,
-                                dmg: 20,
+                                dmg: this.bossRush ? 14 : 20,
                                 speed: 700,
                                 pulse: 0
                             });
@@ -694,18 +739,24 @@
                 for (let i = this.homingBossShots.length - 1; i >= 0; i--) {
                     const hs = this.homingBossShots[i];
                     hs.pulse += dt * 14;
-                    if (!this.driveBoss) {
+                    const target = this.driveBoss || this.bossRush?.boss;
+                    if (!target) {
                         this.homingBossShots.splice(i, 1);
                         continue;
                     }
-                    const dx = this.driveBoss.x - hs.x;
-                    const dy = this.driveBoss.y - hs.y;
+                    const dx = target.x - hs.x;
+                    const dy = target.y - hs.y;
                     const dist = Math.hypot(dx, dy);
                     if (dist < 26) {
                         this.spawnExplosion(hs.x, hs.y, '#c084fc', 16);
-                        this.sound.playRockHit();
-                        this.damageDriveBoss(hs.dmg, 'ФИОЛЕТ. ИСКРА', hs.x, hs.y);
                         this.homingBossShots.splice(i, 1);
+                        if (this.bossRush) {
+                            this.damageBossRush(hs.dmg, hs.x, hs.y);
+                        } else {
+                            this.sound.playRockHit();
+                            this.damageDriveBoss(hs.dmg, 'ФИОЛЕТ. ИСКРА', hs.x, hs.y);
+                        }
+                        if (!this.driveBoss && !this.bossRush?.boss) break;
                         continue;
                     }
                     hs.x += (dx / dist) * hs.speed * dt;

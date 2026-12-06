@@ -40,34 +40,42 @@ defineNeonDriftGameMethods({
         const openButton = (capsule, label, hero = false) =>
             `<button type="button" class="capsule-open-button${hero ? ' capsule-open-primary' : ''}" data-open-capsule="${capsule.id}"
                 aria-label="Вскрыть капсулу: ${label}">${hero ? '[[xp:bolt]] ' : ''}ОТКРЫТЬ</button>`;
+        const sources = [
+            { id: 'score', label: 'Очки за вылет', icon: 'target', mode: 'Драйв и Зачистка', metric: 'Рекорд' },
+            { id: 'sectors', label: 'Секторы за вылет', icon: 'globe', mode: 'Экспедиция', metric: 'Рекорд' },
+            { id: 'contracts', label: 'Контракты', icon: 'trophy', mode: 'Полученные награды за контракты', metric: 'Засчитано' },
+            { id: 'account', label: 'Уровни аккаунта', icon: 'id-card', mode: 'Постоянный прогресс пилота', metric: 'Уровень' }
+        ].map(source => {
+            const entries = source.entries || CAPSULE_MILESTONES.filter(capsule => capsule.stat === source.id);
+            return { ...source, entries, ready: entries.filter(capsule => capsuleReady(state, capsule)).length };
+        });
+        const active = sources.find(source => source.id === this.capsuleSource)
+            || sources.find(source => source.ready > 0) || sources[0];
+        this.capsuleSource = active.id;
         const row = (capsule, value) => {
             const title = capsuleNumber(capsule.target);
             const progress = Math.max(0, Math.min(value, capsule.target));
             const opened = Object.hasOwn(state.openedCapsules, capsule.id);
-            const available = capsuleReady(state, capsule);
-            const action = available ? openButton(capsule, title) : opened
-                ? '<span class="capsule-row-status" role="img" aria-label="Открыта" title="Открыта">[[xp:check]]</span>'
-                : '<span class="capsule-row-status" role="img" aria-label="Закрыта" title="Закрыта">[[xp:lock]]</span>';
-            return `<div class="capsule-row" data-deep="${capsule.deep}" data-ready="${available}" data-opened="${opened}">
-                <span class="capsule-socket" aria-hidden="true"><i class="capsule-marker"></i></span>
-                <div class="capsule-row-copy"><strong>${title}</strong><small>${capsule.deep ? 'Усиленная' : 'Стандарт'}</small></div>
+            const ready = capsuleReady(state, capsule);
+            const action = ready ? openButton(capsule, title) : `<span class="capsule-row-status">[[xp:${opened ? 'check' : 'lock'}]] <span>${opened ? 'Открыта' : 'Закрыта'}</span></span>`;
+            return `<li class="capsule-row" data-deep="${capsule.deep}" data-ready="${ready}" data-opened="${opened}">
+                <span class="capsule-socket" aria-hidden="true">[[xp:gift]]</span>
+                <div class="capsule-row-copy"><strong>${title}</strong><small>${capsule.deep ? 'Усиленная' : 'Стандартная'}</small></div>
                 ${action}
-                <div class="capsule-row-progress">
-                    <progress value="${progress}" max="${capsule.target}" aria-label="${title}"></progress>
+                ${!ready && !opened ? `<div class="capsule-row-progress">
+                    <progress value="${progress}" max="${capsule.target}" aria-label="Прогресс до ${title}"></progress>
                     <span aria-hidden="true">${capsuleNumber(progress)} / ${title}</span>
-                </div>
-            </div>`;
+                </div>` : ''}
+            </li>`;
         };
-        const milestones = (stat, title, description, icon, progressLabel = 'Рекорд') => {
-            const value = capsuleProgress(state, stat);
-            const entries = CAPSULE_MILESTONES.filter(capsule => capsule.stat === stat);
-            return `<section class="capsule-list-section" data-stat="${stat}">
-                <header class="capsule-list-heading">
-                    <span class="capsule-list-icon" aria-hidden="true">[[xp:${icon}]]</span>
-                    <div><h3>${title}</h3><span>${description}</span></div>
-                    <span class="capsule-record"><small>${progressLabel}</small><strong>${capsuleNumber(value)}</strong></span>
+        const panel = source => {
+            const value = capsuleProgress(state, source.id);
+            return `<section class="capsule-pane" id="capsule-pane-${source.id}" data-capsule-pane="${source.id}" aria-labelledby="capsule-title-${source.id}"${source === active ? '' : ' hidden'}>
+                <header class="capsule-pane-header">
+                    <div><p>${source.mode}</p><h3 id="capsule-title-${source.id}">${source.label}</h3></div>
+                    <div class="capsule-record"><small>${source.metric}</small><strong>${capsuleNumber(value)}</strong></div>
                 </header>
-                ${entries.map(capsule => row(capsule, value)).join('')}
+                <ol class="capsule-track" role="list">${source.entries.map(capsule => row(capsule, value)).join('')}</ol>
             </section>`;
         };
         const odds = (title, table, deep) => `<section class="capsule-odds-card" data-deep="${deep}">
@@ -84,28 +92,29 @@ defineNeonDriftGameMethods({
         const showDropInfo = list.querySelector('.capsule-drop-info')?.open;
         const dailyStatus = dailyReady ? 'Готова к открытию' : dailyOpenedToday ? 'Открыта сегодня' : 'Ждёт вылета';
         list.innerHTML = `
-            <section class="capsule-feature" data-ready="${dailyReady}" data-opened="${dailyOpenedToday}">
-                <div class="capsule-feature-copy">
-                    <h3>Капсула дня</h3>
-                    <span class="capsule-feature-status">${dailyStatus}</span>
-                    <p class="capsule-feature-condition">
-                        <span>За один вылет</span>
-                        <span class="capsule-feature-targets"><strong>${capsuleNumber(CAPSULE_DAILY_SCORE)} очков</strong> <span>или</span> <strong>${CAPSULE_DAILY_SECTORS} сектора</strong></span>
-                        <small>В запасе одна.</small>
-                    </p>
-                    ${dailyReady ? openButton(daily, 'Капсула дня', true) : ''}
+            <div class="capsule-dock">
+                <div class="capsule-sidebar">
+                    <div class="capsule-source-rail" role="group" aria-label="Источники капсул">
+                        ${sources.map(source => `<button type="button" class="capsule-source" data-capsule-source="${source.id}" aria-controls="capsule-pane-${source.id}" aria-pressed="${source === active}">
+                            [[xp:${source.icon}]] <span>${source.label}</span>
+                            ${source.ready ? `<strong aria-label="Готово: ${source.ready}">${source.ready}</strong>` : ''}
+                        </button>`).join('')}
+                    </div>
+                    <section class="capsule-daily" aria-labelledby="capsule-title-daily" data-status="${dailyReady ? 'ready' : dailyOpenedToday ? 'opened' : 'waiting'}">
+                        <div class="capsule-daily-header">
+                            <div>
+                                <h3 id="capsule-title-daily" tabindex="-1">Капсула дня</h3>
+                                <span class="capsule-daily-status">${dailyStatus}</span>
+                            </div>
+                            <div class="capsule-daily-art" aria-hidden="true"><canvas class="capsule-preview" width="300" height="340"></canvas></div>
+                        </div>
+                        <p class="capsule-daily-condition">За один вылет: <strong>${capsuleNumber(CAPSULE_DAILY_SCORE)} очков</strong> или <strong>${CAPSULE_DAILY_SECTORS} сектора</strong>.</p>
+                        ${dailyReady ? openButton(daily, 'Капсула дня', true) : ''}
+                    </section>
                 </div>
-                <div class="capsule-feature-art" aria-hidden="true">
-                    <span class="capsule-feature-scan"></span>
-                    <canvas class="capsule-preview" width="300" height="340"></canvas>
-                    <span class="capsule-feature-dock"></span>
+                <div class="capsule-panes">
+                    ${sources.map(panel).join('')}
                 </div>
-            </section>
-            <div class="capsule-milestones">
-                ${milestones('score', 'Очки за вылет', 'Драйв и Зачистка', 'target')}
-                ${milestones('sectors', 'Секторы за вылет', 'Экспедиция', 'globe')}
-                ${milestones('contracts', 'Выполненные контракты', 'С полученной наградой', 'trophy', 'Засчитано')}
-                ${milestones('account', 'Капсулы за уровни', 'Награды за уровень аккаунта', 'id-card', 'Уровень')}
             </div>
             <details class="capsule-drop-info"${showDropInfo ? ' open' : ''}>
                 <summary>[[xp:gift]] <span>Что внутри</span></summary>
@@ -120,21 +129,10 @@ defineNeonDriftGameMethods({
                         `<li data-kind="${kind}">[[xp:${CAPSULE_EXCLUSIVE_ICONS[kind]}]] <span>${item.name}</span></li>`).join('')}</ul>
                 </div>
             </details>`;
-        const feature = list.firstElementChild;
-        createCapsulePainter(feature.querySelector('.capsule-preview'), daily.deep, true)?.();
-        const observer = this.capsuleMotionObserver;
-        if (observer) {
-            observer.disconnect();
-            for (const element of list.querySelectorAll('.capsule-feature-art, .capsule-row')) observer.observe(element);
-        }
+        createCapsulePainter(list.querySelector('.capsule-preview'), daily.deep, true)?.();
     },
 
     bindCapsuleControls() {
-        if ('IntersectionObserver' in window) {
-            this.capsuleMotionObserver = new IntersectionObserver(entries => {
-                for (const entry of entries) entry.target.classList.toggle('is-visible', entry.isIntersecting);
-            }, { root: document.getElementById('capsuleScroll') });
-        }
         for (const [id, section] of [['btnContractSection', 'contracts'], ['btnCapsuleSection', 'capsules']]) {
             this.bindClick(id, () => {
                 this.contractSection = section;
@@ -146,6 +144,18 @@ defineNeonDriftGameMethods({
         const dialog = document.getElementById('capsuleDialog');
         this.bindClick('btnCloseCapsule', () => dialog.close(), 'back');
         document.getElementById('capsulesList').addEventListener('click', event => {
+            const source = event.target.closest('[data-capsule-source]');
+            if (source) {
+                this.capsuleSource = source.dataset.capsuleSource;
+                const list = source.closest('#capsulesList');
+                for (const button of list.querySelectorAll('[data-capsule-source]')) {
+                    button.setAttribute('aria-pressed', String(button === source));
+                }
+                for (const pane of list.querySelectorAll('[data-capsule-pane]')) {
+                    pane.hidden = pane.id !== source.getAttribute('aria-controls');
+                }
+                return;
+            }
             const button = event.target.closest('[data-open-capsule]');
             if (button) this.openCapsule(button.dataset.openCapsule);
         });
@@ -156,9 +166,15 @@ defineNeonDriftGameMethods({
         });
         dialog.addEventListener('close', () => {
             cancelAnimationFrame(this.capsuleAnimationFrame);
+            const openedDaily = this.capsuleReward?.capsule.stat === 'daily';
             this.capsuleReward = null;
             if (!document.getElementById('contractsOverlay').classList.contains('hidden')) {
-                (document.querySelector('#capsulesList [data-open-capsule]') || document.getElementById('btnCapsuleSection')).focus();
+                const list = document.getElementById('capsulesList');
+                const target = (openedDaily ? list.querySelector('#capsule-title-daily') : null)
+                    || list.querySelector('[data-capsule-pane]:not([hidden]) [data-open-capsule]')
+                    || list.querySelector('[data-capsule-source][aria-pressed="true"]')
+                    || document.getElementById('btnCapsuleSection');
+                target.focus();
             }
         });
     },

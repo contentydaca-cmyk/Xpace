@@ -34,7 +34,7 @@
                 this.settings = this.loadSettings();
                 this.sound.muted = Boolean(this.settings.muted);
                 this.sound.setVolumes(this.settings.musicVolume, this.settings.effectsVolume);
-                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
+                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX', 'BOSS_RUSH'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
                 this.online = new XpaceOnline();
                 // Отладочная ссылка на экземпляр игры (удобно для диагностики в консоли)
                 window.__xpace = this;
@@ -165,7 +165,7 @@
                 this.overdriveDuration = BASE_OVERDRIVE_DURATION;
 
                 // Новые таймеры вспомогательных предметов
-                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
+                this.gameMode = ['CLEARANCE', 'EXPEDITION', 'BLACKBOX', 'BOSS_RUSH'].includes(this.settings.lastMode) ? this.settings.lastMode : 'DRIVE';
                 this.magnetTimer = 0;
                 this.slowmoTimer = 0;
                 this.empWaves = [];

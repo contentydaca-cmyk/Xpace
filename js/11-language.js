@@ -162,6 +162,13 @@ const XpaceLanguage = (() => {
 Сначала установите супер в ангаре|Equip a super in the hangar first
 Язык игры|Game language
 Заставка Xpace|Xpace intro
+// ПРОТОКОЛ ВЫЛЕТА|// LAUNCH PROTOCOL
+КАНАЛ ВЫЛЕТА / 07|LAUNCH CHANNEL / 07
+НАСТРОЙКА КАНАЛА|TUNING FLIGHT CHANNEL
+ПРОВЕРКА ДВИГАТЕЛЕЙ|CHECKING THRUSTERS
+ОТКРЫТИЕ ПОРТАЛА|OPENING THE GATE
+РАЗРЕШЕНИЕ НА ВЫЛЕТ|FLIGHT CLEARANCE
+КУРС СВОБОДЕН|FLIGHT PATH CLEAR
 Загрузка игры|Loading game
 Пропустить заставку|Skip intro
 СИНХРОНИЗАЦИЯ НЕОНОВОЙ СЕТИ|SYNCING THE NEON NETWORK

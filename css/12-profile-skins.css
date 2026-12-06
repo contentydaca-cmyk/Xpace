@@ -1216,3 +1216,5 @@
         animation: none;
     }
 }
+
+.theme-amber_prism { background-color: #25152d; background-image: linear-gradient(128deg, #4a253b, #21152c 52%, #57352e); border-color: #ffca78; }

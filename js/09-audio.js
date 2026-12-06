@@ -3,6 +3,7 @@
             SHOP: './tuesday_at_the_kiosk.mp3',
             DRIVE: './passing_the_apex (1).mp3',
             CLEARANCE: './the_seventh_orbit.mp3',
+            BOSS_RUSH: './the_seventh_orbit.mp3',
             EXPEDITION: './the_seventh_orbit.mp3',
             BLACKBOX: './the_seventh_orbit.mp3'
         };

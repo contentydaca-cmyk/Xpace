@@ -46,6 +46,7 @@
                     bestScore: 0,
                     bestExpeditionSectors: 0,
                     bestBlackboxData: 0,
+                    bestBossRushBosses: 0,
                     bestScoreDrive: 0,
                     bestScoreClearance: 0,
                     bestSurviveSec: 0,
@@ -102,6 +103,7 @@
                 this.state.bestScore = Math.max(this.state.bestScore, Number(data.bestScore) || 0);
                 this.state.bestExpeditionSectors = Math.max(this.state.bestExpeditionSectors || 0, Number(data.bestExpeditionSectors) || 0);
                 this.state.bestBlackboxData = Math.max(0, this.state.bestBlackboxData || 0, Number(data.bestBlackboxData) || 0);
+                this.state.bestBossRushBosses = Math.max(0, this.state.bestBossRushBosses || 0, Number(data.bestBossRushBosses) || 0);
                 this.state.bestScoreDrive = Math.max(this.state.bestScoreDrive || 0, Number(data.bestScoreDrive) || 0);
                 this.state.bestScoreClearance = Math.max(this.state.bestScoreClearance || 0, Number(data.bestScoreClearance) || 0);
                 this.state.bestSurviveSec = Math.max(this.state.bestSurviveSec || 0, Number(data.bestSurviveSec) || 0);
@@ -232,6 +234,7 @@
                     bestScore: Number(data.bestScore) || 0,
                     bestExpeditionSectors: Number(data.bestExpeditionSectors) || 0,
                     bestBlackboxData: Math.max(0, Number(data.bestBlackboxData) || 0),
+                    bestBossRushBosses: Math.max(0, Number(data.bestBossRushBosses) || 0),
                     bestScoreDrive: Number(data.bestScoreDrive) || (Number(data.bestScore) || 0),
                     bestScoreClearance: Number(data.bestScoreClearance) || 0,
                     bestSurviveSec: Number(data.bestSurviveSec) || 0,

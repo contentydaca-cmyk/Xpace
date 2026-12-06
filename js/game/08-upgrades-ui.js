@@ -124,82 +124,140 @@ function paintGarageArchitecture(c, w, h, bayX, bayY, bayWidth, bayHeight) {
     return { x: winLeft, y: winTop, width: winRight - winLeft, height: floor - winTop };
 }
 
-function makeGarageMeteor(seed) {
-    const sprite = document.createElement('canvas');
-    sprite.width = sprite.height = 80;
-    const c = sprite.getContext('2d');
-    const contour = Array.from({ length: 9 }, (_, i) => {
-        const angle = i * Math.PI * 2 / 9;
-        const radius = 21 + (i * 17 + seed * 11 + i * seed * 13) % 14;
-        return [Math.cos(angle) * radius, Math.sin(angle) * radius * .78];
-    });
-    c.translate(40, 40);
-    const stone = c.createLinearGradient(-25, -21, 18, 25);
-    stone.addColorStop(0, '#ad83ae');
-    stone.addColorStop(.35, '#634f78');
-    stone.addColorStop(.73, '#302842');
-    stone.addColorStop(1, '#170f29');
-    const outline = new Path2D();
-    outline.moveTo(...contour[0]);
-    for (const point of contour.slice(1)) outline.lineTo(...point);
-    outline.closePath();
-    c.fillStyle = stone;
-    c.fill(outline);
-    c.save();
-    c.clip(outline);
+function paintGarageNightCity(c,w,h) {
+    const animatedWindows = [];
+    c.save(); c.scale(w/900,h/500);
+    let seed=8129; const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    const sky=c.createLinearGradient(0,0,0,500); sky.addColorStop(0,'#05051c'); sky.addColorStop(.6,'#171035'); sky.addColorStop(1,'#40165c'); c.fillStyle=sky;c.fillRect(0,0,900,500);
+    for(let i=0;i<90;i++){c.fillStyle=i%7===0?'#d9c7ffb0':'#a9c6ef55';c.beginPath();c.arc(rnd()*900,rnd()*300,.4+rnd(),0,Math.PI*2);c.fill();}
+    const mx=670,my=100,mr=49;const halo=c.createRadialGradient(mx,my,35,mx,my,110);halo.addColorStop(0,'#c7caff55');halo.addColorStop(1,'#a8a5ff00');c.fillStyle=halo;c.fillRect(mx-110,my-110,220,220);
+    c.save();c.beginPath();c.arc(mx,my,mr,0,Math.PI*2);c.clip();const moon=c.createLinearGradient(mx-40,my-40,mx+40,my+40);moon.addColorStop(0,'#fff4f8');moon.addColorStop(.5,'#d8d9ff');moon.addColorStop(1,'#939ad4');c.fillStyle=moon;c.fillRect(mx-mr,my-mr,mr*2,mr*2);
+    for(let i=0;i<16;i++){const x=mx+(rnd()-.5)*85,y=my+(rnd()-.5)*85,r=3+rnd()*13;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#777fad45');g.addColorStop(1,'#777fad00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}c.restore();
+    const colors=['#28dfff','#b385ff','#ff42b4','#7bf7ee'];
+    // Different silhouettes: stepped spires, curved glass towers, rooftop terraces.
+    for(let layer=0;layer<3;layer++){
+        let x=-25;const base=365+layer*75;
+        while(x<925){
+            const bw=34+layer*18+rnd()*62,bh=45+layer*30+rnd()*(125+layer*40),y=base-bh,ink=colors[Math.floor(rnd()*colors.length)],kind=Math.floor(rnd()*4);
+            // Remove windows hidden behind nearer buildings.
+            for(let j=animatedWindows.length-1;j>=0;j--){const p=animatedWindows[j];if(p.x+p.w>x && p.x<x+bw && p.y+p.h>y-24) animatedWindows.splice(j,1);}
+            const face=c.createLinearGradient(x,y,x+bw,y);face.addColorStop(0,['#211c49','#171530','#111025'][layer]);face.addColorStop(.65,['#302153','#30234d','#25203d'][layer]);face.addColorStop(1,'#080a20');
+            c.beginPath();c.moveTo(x,base);c.lineTo(x,y+18);
+            if(kind===0){c.lineTo(x+bw*.2,y+18);c.lineTo(x+bw*.2,y);c.lineTo(x+bw*.7,y);c.lineTo(x+bw*.7,y+10);c.lineTo(x+bw,y+10);}
+            else if(kind===1){c.quadraticCurveTo(x+bw*.48,y-28,x+bw,y+18);}
+            else if(kind===2){c.lineTo(x+bw*.55,y-23);c.lineTo(x+bw,y+10);}
+            else {c.lineTo(x,y);c.lineTo(x+bw,y);}
+            c.lineTo(x+bw,base);c.closePath();c.fillStyle=face;c.fill();c.strokeStyle=ink+'75';c.lineWidth=1.2;c.stroke();
+            c.save();c.clip(); const dx=layer===0?8:12,dy=layer===0?10:14;
+            for(let wy=y+25;wy<base-5;wy+=dy)for(let wx=x+6;wx<x+bw-5;wx+=dx)if(rnd()<.65){c.fillStyle=colors[Math.floor(rnd()*colors.length)];const alpha=.22+rnd()*.65,ww=kind===1?3:dx*.65,wh=kind===1?dy-2:dy*.52;const roadNear=[ [305,56,18],[425,-85,29] ].some(([ry,bend,width])=>{const u=Math.max(0,Math.min(1,(wx+40)/980)),v=1-u;const py=ry+3*v*v*u*bend-3*v*u*u*bend+12*u*u*u;return Math.abs(wy-py)<width/2+22;});if(!roadNear&&wy>=y+25&&((wx+wy)|0)%3!==0){animatedWindows.push({x:wx,y:wy,w:ww,h:wh,ink:c.fillStyle,phase:(wx*.17+wy*.31)%6.28});c.globalAlpha=1;c.fillStyle="#17132c";}else c.globalAlpha=alpha;c.fillRect(wx,wy,ww,wh);}
+            c.globalAlpha=1;c.restore();
+            if(kind===0){c.strokeStyle=ink;c.beginPath();c.moveTo(x+bw*.45,y);c.lineTo(x+bw*.45,y-24);c.stroke();c.fillStyle='#ffe1ff';c.fillRect(x+bw*.45-1,y-25,3,3);}
 
-    const facets = ['#efbee735', '#0908184a', '#a285bf2b', '#160a234a'];
-    for (let i = 0; i < contour.length; i++) {
-        c.beginPath();
-        c.moveTo(...contour[i]);
-        c.lineTo(...contour[(i + 1) % contour.length]);
-        c.lineTo(-5 + seed, -3);
-        c.closePath();
-        c.fillStyle = facets[(i + seed) % facets.length];
-        c.fill();
+            x+=bw+8+rnd()*18;
+        }
+        if(layer<2){const mist=c.createLinearGradient(0,base-75,0,base+20);mist.addColorStop(0,'#633a9b00');mist.addColorStop(1,'#633a9b38');c.fillStyle=mist;c.fillRect(0,base-75,900,95);}
     }
-    for (const [x, y, radius] of [[-12, -5, 7], [8, 9, 5], [12, -11, 3.5], [-6, 15, 3]]) {
-        const crater = c.createRadialGradient(x - 1, y - 1, 0, x, y, radius);
-        crater.addColorStop(0, '#150f28bb');
-        crater.addColorStop(.65, '#2e213c9c');
-        crater.addColorStop(.88, '#c697bc70');
-        crater.addColorStop(1, '#c697bc00');
-        c.fillStyle = crater;
-        c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    // Suspended expressways with separate luminous rail edges and lane markings.
+    for(const [y,bend,ink,width] of [[305,56,'#45ddff',18],[425,-85,'#ff65c9',29]]){
+        const road=new Path2D();road.moveTo(-40,y);road.bezierCurveTo(220,y+bend,590,y-bend,940,y+12);
+        c.lineCap='round';c.strokeStyle='#090a20';c.lineWidth=width+9;c.stroke(road);c.strokeStyle=ink+'99';c.lineWidth=width+3;c.stroke(road);c.strokeStyle='#25213c';c.lineWidth=width;c.stroke(road);c.strokeStyle='#c7a9ee55';c.lineWidth=1;c.setLineDash([13,20]);c.stroke(road);c.setLineDash([]);
     }
     c.restore();
-    const rim = c.createLinearGradient(-25, -19, 10, 18);
-    rim.addColorStop(0, '#ffc4dfb8');
-    rim.addColorStop(.6, '#9d8bd05c');
-    rim.addColorStop(1, '#7799bc19');
-    c.strokeStyle = rim;
-    c.stroke(outline);
-    return sprite;
+    return animatedWindows;
 }
 
-const GARAGE_METEOR_PATHS = [
-    { x: .59, y: .20, size: .045, speed: .017, spin: -.17, alpha: .55 },
-    { x: .35, y: .37, size: .060, speed: .027, spin: .21, alpha: .63 },
-    { x: .89, y: .53, size: .076, speed: .035, spin: -.24, alpha: .76 },
-    { x: .81, y: .42, size: .098, speed: .047, spin: .19, alpha: .89 },
-    { x: .245, y: .30, size: .128, speed: .062, spin: -.28, alpha: 1 }
-];
-
-function paintGarageMeteors(c, width, height, time, sprites) {
-    const padding = width * .12;
-    const route = width + padding * 2;
-    GARAGE_METEOR_PATHS.forEach((meteor, i) => {
-        const progress = (meteor.x + time * meteor.speed) % 1;
-        const size = meteor.size * Math.min(width, height * 1.8);
-        const x = progress * route - padding;
-        const y = (meteor.y + (progress - meteor.x) * .24) * height;
+// Rasterize the small glows once per window size, not once per animation frame.
+function makeGarageCityEffects(scaleX, scaleY) {
+    const atlas = document.createElement('canvas');
+    const rows = [[44, 24, 2], [164, 80, 3], [48, 32, 12]].map(([w, h, count]) => ({
+        w: Math.ceil(w * scaleX), h: Math.ceil(h * scaleY), count, next: 0, y: 0
+    }));
+    rows[1].y = rows[0].h;
+    rows[2].y = rows[1].y + rows[1].h;
+    atlas.width = Math.max(...rows.map(row => row.w * row.count));
+    atlas.height = rows[2].y + rows[2].h;
+    const c = atlas.getContext('2d');
+    const sprite = (rowIndex, draw) => {
+        const row = rows[rowIndex];
+        const sx = row.next++ * row.w, sy = row.y, sw = row.w, sh = row.h;
         c.save();
-        c.translate(x, y);
-        c.rotate(i * 1.5 + time * meteor.spin);
-        c.globalAlpha = meteor.alpha;
-        c.drawImage(sprites[i], -size / 2, -size / 2, size, size);
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.beginPath(); c.rect(sx, sy, sw, sh); c.clip();
+        c.setTransform(scaleX, 0, 0, scaleY, sx + sw / 2, sy + sh / 2);
+        draw(c);
         c.restore();
+        return { sx, sy, sw, sh, w: sw / scaleX, h: sh / scaleY };
+    };
+    const roads = [[305, 56, '#7cf6ff', 9, .045], [425, -85, '#ff8bdf', 7, .065]].map(([y, bend, ink, count, speed]) => ({
+        y, bend, count, speed, image: sprite(0, c => {
+            c.shadowColor = ink; c.shadowBlur = 7;
+            c.fillStyle = ink; c.fillRect(-10, -1, 17, 3);
+            c.shadowBlur = 0; c.fillStyle = '#f6ffff'; c.fillRect(5, -1, 3, 3);
+            c.fillStyle = '#29243e'; c.fillRect(-5, -2, 8, 2);
+        })
+    }));
+    const signs = [[170, 105, 'NOVA / SKYLINE', '#59eeff', 0], [455, 155, 'XPACE', '#f979e4', 2], [790, 210, 'ORBIT / 07', '#be98ff', 4]].map(([x, y, label, ink, phase]) => ({
+        x, y, ink, phase, image: sprite(1, c => {
+            c.shadowColor = ink; c.shadowBlur = 14; c.strokeStyle = ink; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(-65, -18); c.lineTo(59, -18); c.lineTo(70, -7);
+            c.lineTo(65, 18); c.lineTo(-59, 18); c.lineTo(-70, 7); c.closePath();
+            c.fillStyle = '#17112cda'; c.fill(); c.stroke();
+            c.shadowBlur = 5; c.fillStyle = ink; c.font = 'bold 15px sans-serif';
+            c.textAlign = 'center'; c.fillText(label, 0, 5, 120); c.shadowBlur = 0;
+            c.globalAlpha = .35; c.beginPath(); c.ellipse(0, 29, 40, 4, 0, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1;
+        })
+    }));
+    const sparkImages = Array.from({ length: 12 }, (_, i) => {
+        const dir = i % 2 ? 1 : -1, r = 1 + i % 4 * .45;
+        const ink = ['#71eeff', '#ff8ed8', '#c29aff'][i % 3];
+        return sprite(2, c => {
+            const trail = c.createLinearGradient(-dir * 14, 0, 0, 0);
+            trail.addColorStop(0, ink + '00'); trail.addColorStop(1, ink + '99');
+            c.fillStyle = trail; c.fillRect(dir > 0 ? -14 : 0, -.6, 14, 1.2);
+            c.shadowColor = ink; c.shadowBlur = 8; c.fillStyle = ink;
+            c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+            if (i % 4 === 0) { c.fillRect(-r * 2.5, -.5, r * 5, 1); c.fillRect(-.5, -r * 2.5, 1, r * 5); }
+            c.shadowBlur = 0;
+        });
     });
+    const sparks = Array.from({ length: 32 }, (_, i) => ({
+        speed: (8 + i % 7 * 3) * (i % 2 ? 1 : -1),
+        x: i * 137, y: 20 + (i * 47) % 240, phase: i, image: sparkImages[i % sparkImages.length]
+    }));
+    return { atlas, roads, signs, sparks };
+}
+
+function paintGarageCityMotion(c, t, windows, { atlas, roads, signs, sparks }) {
+    for (const p of windows) {
+        const wave = .5 + .5 * Math.sin(t * (1.15 + p.phase * .09) + p.phase * 3);
+        const glow = Math.max(0, Math.min(1, (wave - .25) * 2));
+        c.fillStyle = p.ink;
+        c.globalAlpha = .08 + .92 * glow;
+        c.fillRect(p.x, p.y, p.w, p.h);
+        if (glow > .75) { c.globalAlpha = .25 * glow; c.fillRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2); }
+    }
+    const draw = ({ sx, sy, sw, sh, w, h }, x, y) => c.drawImage(atlas, sx, sy, sw, sh, x - w / 2, y - h / 2, w, h);
+    c.globalAlpha = 1;
+    for (const { y, bend, count, speed, image } of roads) {
+        for (let i = 0; i < count; i++) {
+            const u = (i / count + t * speed) % 1, v = 1 - u;
+            const x = -40 * v ** 3 + 660 * v * v * u + 1770 * v * u * u + 940 * u ** 3;
+            const py = y + 3 * v * u * (v - u) * bend + 12 * u ** 3;
+            draw(image, x, py + (i % 2 ? 4 : -4));
+        }
+    }
+    for (const { x, y, ink, phase, image } of signs) {
+        const py = y + Math.sin(t * .7 + phase) * 5;
+        c.globalAlpha = .8 + .13 * Math.sin(t * 1.3 + phase);
+        draw(image, x, py);
+        c.globalAlpha = .3; c.fillStyle = ink;
+        c.fillRect(x - 59, py - 13 + (t * 12 + phase * 7) % 26, 118, 2);
+    }
+    for (const { x, y, speed, phase, image } of sparks) {
+        c.globalAlpha = .45 + .55 * (.5 + .5 * Math.sin(t * 1.7 + phase)) ** 2;
+        draw(image, ((t * speed + x) % 960 + 960) % 960 - 30, y + Math.sin(t * .75 + phase) * 12);
+    }
+    c.globalAlpha = 1;
 }
 
 function paintDockPlatform(c, x, y, radius, t, shipColor, shipOffset) {
@@ -591,38 +649,39 @@ defineNeonDriftGameMethods({
             const ctx = backdrop.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             const opening = paintGarageArchitecture(ctx, width, height, bayX, bayY, bayWidth, bayHeight);
-            const windowCanvas = document.getElementById('garageWindow');
-            windowCanvas.style.left = opening.x + 'px';
-            windowCanvas.style.top = opening.y + 'px';
-            windowCanvas.style.width = opening.width + 'px';
-            windowCanvas.style.height = opening.height + 'px';
-            windowCanvas.width = Math.ceil(opening.width * dpr);
-            windowCanvas.height = Math.ceil(opening.height * dpr);
-
-            const city = document.createElement('canvas');
-            city.width = windowCanvas.width;
-            city.height = windowCanvas.height;
-            const cityCtx = city.getContext('2d');
-            cityCtx.scale(city.width / opening.width, city.height / opening.height);
-            this.paintDriveDistantCity(cityCtx, opening.width, opening.height);
-            const windowCtx = windowCanvas.getContext('2d');
-            windowCtx.setTransform(city.width / opening.width, 0, 0, city.height / opening.height, 0, 0);
-            this.garageWindowView = { ...opening, city, ctx: windowCtx, time: null };
+            const city = document.getElementById('garageWindow');
+            const motion = document.getElementById('garageWindowMotion');
+            for (const layer of [city, motion]) {
+                layer.style.left = opening.x + 'px';
+                layer.style.top = opening.y + 'px';
+                layer.style.width = opening.width + 'px';
+                layer.style.height = opening.height + 'px';
+            }
+            // Keep the skyline sharp; the soft animated lights need fewer pixels.
+            city.width = Math.ceil(opening.width * dpr);
+            city.height = Math.ceil(opening.height * dpr);
+            const cityCtx = city.getContext('2d', { alpha: false });
+            cityCtx.setTransform(city.width / opening.width, 0, 0, city.height / opening.height, 0, 0);
+            const windows = paintGarageNightCity(cityCtx, opening.width, opening.height);
+            const motionDpr = Math.min(dpr, 1.25);
+            motion.width = Math.ceil(opening.width * motionDpr);
+            motion.height = Math.ceil(opening.height * motionDpr);
+            const sx = motion.width / 900, sy = motion.height / 500;
+            const motionCtx = motion.getContext('2d');
+            // Cap the atlas resolution independently of window size on large displays.
+            const effects = makeGarageCityEffects(Math.min(2, sx), Math.min(2, sy));
+            motionCtx.setTransform(sx, 0, 0, sy, 0, 0);
+            this.garageWindowView = { windows, effects, ctx: motionCtx, time: null };
             this.garageGeometry = geometry;
         }
 
         const selecting = this.garageSlot === 'craft' || Number.isInteger(this.garageSlot);
         const view = this.garageWindowView;
-        if (!selecting || view.time === null) {
-            this.garageWindowStartedAt ??= now;
-            const elapsed = (now - this.garageWindowStartedAt) / 1000;
-            const time = detailedShipMotion.matches ? 0 : Math.floor(elapsed * 30) / 30;
-            if (view.time !== time) {
-                view.ctx.drawImage(view.city, 0, 0, view.width, view.height);
-                this.garageMeteors ||= GARAGE_METEOR_PATHS.map((_, index) => makeGarageMeteor(index));
-                paintGarageMeteors(view.ctx, view.width, view.height, time, this.garageMeteors);
-                view.time = time;
-            }
+        const cityTime = detailedShipMotion.matches ? 0 : Math.floor(now / 50) / 20;
+        if (view.time === null || (!selecting && view.time !== cityTime)) {
+            view.ctx.clearRect(0, 0, 900, 500);
+            paintGarageCityMotion(view.ctx, cityTime, view.windows, view.effects);
+            view.time = cityTime;
         }
 
         if (selecting) return;

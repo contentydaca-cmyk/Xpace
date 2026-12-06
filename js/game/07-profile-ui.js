@@ -1,6 +1,6 @@
         // Profile, titles, themes and contracts UI
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
-        const animatedShipPreviewIds = new Set(['aurum', 'valkyrie_x', 'ronin', 'dragon', 'bathyscaphe_liman', 'selene_9', 'kitsune', 'cryoray', 'black_sun']);
+        const animatedShipPreviewIds = new Set(['aurum', 'valkyrie_x', 'ronin', 'dragon', 'bathyscaphe_liman', 'dawn_prism', 'selene_9', 'kitsune', 'cryoray', 'black_sun']);
 
         const frameSignalTrace = 'M0 16H16L22 13 28 16H38L45 10 50 18 56 13H64L70 4 76 20 82 8 88 15H96L102 11 108 16H121L128 13 134 16H156';
         const frameHoneycombCluster = `<svg class="frame-honeycomb-cluster" viewBox="0 0 92 58" focusable="false">

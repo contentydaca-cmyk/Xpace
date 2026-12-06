@@ -2,7 +2,7 @@
 const bossModels = (() => {
     const tau = Math.PI * 2;
     const recoilTime = 0.24;
-    const impactTime = 0.24;
+    const impactTime = 0.38;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const path = data => new Path2D(data);
 
@@ -84,6 +84,40 @@ const bossModels = (() => {
         }
     }
 
+    // Extruded armor edges remain attached to their moving local assemblies.
+    function depth(ctx, shape, thickness, edge) {
+        ctx.save();
+        for (let z = thickness; z >= 1; z--) {
+            ctx.save();
+            ctx.translate(0, z);
+            paint(ctx, shape, z === thickness ? '#090a13' : '#222130', z === 1 ? edge : '#11111c', 1);
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    function reactorGimbal(ctx, radius, state, theme) {
+        ctx.save();
+        ctx.translate(0, -2);
+        const phase = state.motion * 0.7;
+        for (let i = 0; i < 2; i++) {
+            ctx.save();
+            ctx.rotate(phase * (i ? -0.65 : 0.8) + i * Math.PI / 2);
+            const squash = 0.32 + 0.19 * Math.sin(phase + i);
+            ctx.scale(1, squash);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#101421';
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = theme.glow;
+            ctx.stroke();
+            disc(ctx, radius, 0, 1.8, theme.bright);
+            ctx.restore();
+        }
+        ctx.restore();
+    }
     function metal(ctx, y1, y2, light, middle, shadow) {
         const gradient = ctx.createLinearGradient(0, y1, 0, y2);
         gradient.addColorStop(0, light);
@@ -134,16 +168,20 @@ const bossModels = (() => {
             mode: warning || beam ? 1 : recoil ? boss.volleyMode : next,
             open: Math.max(charge, beamPower, Math.min(1, recoil * 1.75)),
             recoil,
-            hit
+            hit,
+            shock: boss.impact ? Math.sin(boss.impact.age * 32) * hit * hit : 0,
+            impactX: boss.impact ? boss.impact.x : 0
         };
     }
 
     function positionModel(ctx, boss, state) {
-        const { t, motion, recoil, hit, scale } = state;
-        const x = boss.x + Math.sin(t * 12) * hit * 1.4 * scale;
-        const y = boss.y + (Math.sin(motion * 0.63) * 1.65 - 3.2 * recoil * recoil
-            + Math.cos(t * 15) * hit * 0.75) * scale;
+        const { t, motion, recoil, hit, scale, shock, impactX } = state;
+        const x = boss.x + (-Math.sign(impactX) * hit * 3 + shock * 2.5) * scale;
+        const y = boss.y + (Math.sin(motion * 0.63) * 2.8 - 3.2 * recoil * recoil
+            + -hit * 3.5 + shock * 2) * scale;
         ctx.translate(x, y);
+        ctx.rotate((Math.sin(motion * 0.46) * 0.035 - Math.sign(impactX) * shock * 0.065) * scale);
+        ctx.scale(1 - hit * 0.025 * scale, 1 + shock * 0.035 * scale);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
     }
@@ -305,8 +343,13 @@ const bossModels = (() => {
         glow(ctx, x, y, 7 + age * 4, '#ffad83', flash);
         ctx.save();
         ctx.globalAlpha *= state.hit;
+        ctx.strokeStyle = '#ffdaaa';
+        ctx.lineWidth = 1.4 * state.hit;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3 + age * 19, 2 + age * 12, 0, 0, tau);
+        ctx.stroke();
         ctx.lineWidth = 1.15;
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 11; i++) {
             const theta = i * 2.4;
             const dx = Math.cos(theta);
             const dy = Math.sin(theta);
@@ -339,6 +382,9 @@ const bossModels = (() => {
             ctx.translate(40, -20);
             paint(ctx, overlord.aft, '#383348', '#787087');
             ctx.restore();
+            ctx.translate((1 + Math.sin(state.motion * 0.8)) * 1.4 * state.scale + state.hit * 2 * state.scale, 0);
+            ctx.rotate((Math.sin(state.motion * 0.65) * 0.035 + state.shock * 0.07) * state.scale);
+            depth(ctx, overlord.sponson, 4, '#51445f');
             paint(ctx, overlord.sponson, '#242134', '#605471');
             paint(ctx, overlord.shoulder, steel, '#252139');
             paint(ctx, overlord.bevel, '#8e809a', null);
@@ -355,6 +401,7 @@ const bossModels = (() => {
             disc(ctx, 56, -8, 1.1, '#d2b7cd');
             ctx.restore();
         }
+        depth(ctx, overlord.spine, 5, '#645875');
         paint(ctx, overlord.spine, steel, '#14101d', 2);
         paint(ctx, overlord.armorInset, metal(ctx, -16, 18, '#58536d', '#262435', '#11121f'), '#635871', 0.8);
         paint(ctx, overlord.spineBevel, '#9991a8', null);
@@ -362,6 +409,7 @@ const bossModels = (() => {
         if (state.hit > 0) armorFlash(ctx, state.hit, boss.impact.x, boss.impact.y, overlord.hull);
         if (damaged) armorCracks(ctx, overlord.cracks, overlord.hull, '#ff9a76');
         rotor(ctx, -2, 11, state, purple, false);
+        reactorGimbal(ctx, 15, state, purple);
         for (const x of [-33, -11, 11, 33]) {
             weaponPort(ctx, x, 17, state, state.mode === 0 || (state.mode === 2 && Math.abs(x) === 33), purple, true);
         }
@@ -385,8 +433,8 @@ const bossModels = (() => {
         const crown = metal(ctx, -26, 23, '#ffe1a1', '#ac7c44', '#473021');
         const wing = metal(ctx, -20, 22, '#e9c488', '#b2864f', '#573823');
         const breath = Math.sin(state.motion * 0.68) * 0.095 * state.scale;
-        const wingAngle = breath - state.open * 0.17;
-        const wingSpread = state.open * 1.9;
+        const wingAngle = breath * 1.65 - state.open * 0.17 + state.shock * 0.13 * state.scale;
+        const wingSpread = state.open * 1.9 + (1 + Math.sin(state.motion * 0.72)) * 1.6 * state.scale + state.hit * 2 * state.scale;
 
         damageSmoke(ctx, boss, state, 51, -14);
         for (const side of [-1, 1]) {
@@ -402,6 +450,8 @@ const bossModels = (() => {
             paint(ctx, architect.nozzle, '#5c502f', '#bf9d66');
             ctx.restore();
             paint(ctx, architect.joint, '#12272c', '#63968d', 0.9);
+            depth(ctx, architect.backPetal, 3, '#8d633b');
+            depth(ctx, architect.frontPetal, 4, '#8d633b');
             paint(ctx, architect.backPetal, wing, '#211b26', 2.4);
             paint(ctx, architect.backBevel, '#f2d39a', null);
             paint(ctx, architect.frontPetal, wing, '#211b26', 2.4);
@@ -431,6 +481,7 @@ const bossModels = (() => {
             }
             ctx.restore();
         }
+        depth(ctx, architect.keel, 5, '#397477');
         paint(ctx, architect.keel, '#183135', '#0c1420', 2);
         for (const side of [-1, 1]) {
             ctx.save();
@@ -443,6 +494,7 @@ const bossModels = (() => {
         if (state.hit > 0) armorFlash(ctx, state.hit, boss.impact.x, boss.impact.y, architect.keel);
         if (damaged) armorCracks(ctx, architect.cracks, architect.keel, '#f9c17d');
         rotor(ctx, -2, 13, state, teal, true);
+        reactorGimbal(ctx, 17, state, teal);
         for (const x of [-40, -20, 0, 20, 40]) {
             const inner = Math.abs(x) === 20;
             const outer = Math.abs(x) === 40;

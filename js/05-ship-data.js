@@ -308,6 +308,12 @@
                 desc: 'Эксклюзив бандла «НЕОН-КИЦУНЭ»: истребитель в форме лисы с ушами-килями и двумя плазменными хвостами.'
             },
             {
+                id: 'dawn_prism', name: 'ПРИЗМА-АМБЕР', cost: 0, bundleOnly: true,
+                bundleName: 'РАССВЕТНЫЙ ПРИЗМАТИК', primary: '#ffca78', secondary: '#f45c92',
+                trail: 'rgba(255, 202, 120, ', builtinTrail: 'dawn_prism_shards', trailLabel: 'Осколки рассвета',
+                desc: 'Янтарный корпус с раскрывающимися гранями и розовым ядром.'
+            },
+            {
                 id: 'selene_9',
                 name: 'СЕЛЕНА-9',
                 cost: 0,

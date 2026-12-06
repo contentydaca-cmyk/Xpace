@@ -1,11 +1,83 @@
         // Obstacles, collectibles and EMP
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
+        const DRIVE_ROTOR_SCORE = 2000;
+        const DRIVE_DRIFT_GATE_SCORE = 8000;
+        const CLEARANCE_MINE_SCORE = 1200;
+        const CLEARANCE_PULSE_SCORE = 4000;
+        const CLEARANCE_PULSE_WARNING = 1.2;
+        const CLEARANCE_PULSE_DURATION = 0.62;
+
         defineNeonDriftGameMethods({
+
+            positionDriftGate(obs) {
+                obs.gapW = Math.max(116, this.width * 0.38);
+                const travel = Math.min(88, this.width * 0.16);
+                const limit = 14 + travel;
+                const center = Math.max(limit, Math.min(this.width - obs.gapW - limit, this.width * obs.lane - obs.gapW / 2));
+                obs.gapX = center + Math.sin(obs.age * 1.45) * travel * obs.direction;
+            },
+
+            spawnDriveScoreObstacle(baseSpeed) {
+                if (this.gameMode !== 'DRIVE' || this.score < DRIVE_ROTOR_SCORE
+                    || this.obstacles.some(obs => obs.scoreObstacle)) return false;
+
+                let obstacle;
+                if (this.score >= DRIVE_DRIFT_GATE_SCORE && Math.random() < 0.5
+                    && !this.obstacles.some(obs => obs.type === 'laser_gate' || obs.type === 'warning_laser')) {
+                    obstacle = {
+                        type: 'drift_gate', y: -24, h: 16, vy: baseSpeed * 0.82,
+                        lane: this.player.x / this.width, direction: Math.random() < 0.5 ? -1 : 1,
+                        age: 0, warning: 0.85
+                    };
+                    this.positionDriftGate(obstacle);
+                    this.sound.playLaserWarning();
+                } else {
+                    obstacle = {
+                        type: 'sweep_rotor', y: -32, r: 23, vy: baseSpeed * 0.86,
+                        lane: 0.23 + Math.random() * 0.54, phase: Math.random() * Math.PI * 2,
+                        age: 0, x: 0
+                    };
+                    this.positionSweepRotor(obstacle);
+                }
+                this.obstacles.push({ ...obstacle, scoreObstacle: true, grazed: false });
+                return true;
+            },
+
+            positionSweepRotor(obs) {
+                const edge = obs.r + 10;
+                const amplitude = Math.min(64, this.width * 0.17);
+                const x = this.width * obs.lane + Math.sin(obs.phase + obs.age * 2.45) * amplitude;
+                obs.x = Math.max(edge, Math.min(this.width - edge, x));
+            },
+
+            spawnClearanceObstacle() {
+                let obstacle;
+                if (this.score >= CLEARANCE_PULSE_SCORE && Math.random() < 0.45) {
+                    obstacle = {
+                        type: 'pulse_field', x: this.player.x, y: this.player.y,
+                        r: Math.max(54, Math.min(78, this.width * 0.17)),
+                        warning: CLEARANCE_PULSE_WARNING, activeTime: CLEARANCE_PULSE_DURATION
+                    };
+                    this.sound.playLaserWarning();
+                } else {
+                    const r = 22;
+                    obstacle = {
+                        type: 'reactor_mine', x: r + 14 + Math.random() * (this.width - (r + 14) * 2),
+                        y: -28, r, vy: 132 + this.difficulty * 12,
+                        hp: 4, maxHp: 4, age: 0
+                    };
+                }
+                this.obstacles.push({ ...obstacle, scoreObstacle: true, grazed: false });
+            },
 
             // Генерация разнообразных препятствий (включая новые: лазерные ворота, ЭМИ-мины и снайперские лучи)
             spawnObstacle() {
                 const roll = Math.random();
                 const baseSpeed = 240 + this.difficulty * 46;
+
+                // Пока поперечные шлюзы на трассе, оставляем их проход свободным.
+                if (this.obstacles.some(obs => obs.type === 'drift_gate')) return;
+                if (roll < 0.3 && this.spawnDriveScoreObstacle(baseSpeed)) return;
 
                 if (roll < 0.28) {
                     // 1. Классический лазерный барьер
@@ -185,7 +257,7 @@
                 let clearedCount = 0;
                 for (let i = this.obstacles.length - 1; i >= 0; i--) {
                     const obs = this.obstacles[i];
-                    const ox = obs.type === 'laser_gate' ? this.width / 2 : (obs.x || this.player.x);
+                    const ox = obs.gapW ? this.width / 2 : (obs.x ?? this.player.x);
                     const oy = obs.y || this.player.y;
                     this.spawnExplosion(ox, oy, '#ffd60a', 12);
                     this.obstacles.splice(i, 1);
@@ -222,6 +294,10 @@
                 }
                 this.enemyBullets = [];
                 this.bossProjectiles = [];
+                if (this.bossRush) {
+                    this.bossRush.hazards.length = 0;
+                    this.clearanceBossBullets.length = 0;
+                }
 
                 const bonusPts = this.awardRunScore(Math.max(100, clearedCount * 45 * this.combo));
                 this.addFloatingText(this.player.x, this.player.y - 24, `[ ЭМИ-ИМПУЛЬС +${bonusPts} ]`, '#ff9f1c');

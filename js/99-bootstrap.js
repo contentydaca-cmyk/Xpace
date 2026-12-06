@@ -28,7 +28,7 @@
             const status = document.getElementById('xpaceIntroStatus');
             const skip = document.getElementById('xpaceIntroSkip');
             const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-            const duration = reducedMotion ? 1100 : 4000;
+            const duration = reducedMotion ? 750 : 3300;
             const startedAt = performance.now();
             const messages = [
                 { at: 0, text: 'СИНХРОНИЗАЦИЯ НЕОНОВОЙ СЕТИ' },
@@ -110,77 +110,27 @@
                 const game = bootXpaceGame();
                 initXpaceIntro(() => {
                     wrapper.inert = false;
-                    document.body.classList.remove('xpace-booting');
+                    document.body.classList.remove('xpace-booting', 'xpace-menu-reveal');
                 }, () => {
+                    document.body.classList.add('xpace-menu-reveal');
                     if (game.state === 'MENU') game.sound.startBgm('MENU');
                 });
             };
             XpaceLanguage.start();
-            const terminalRevision = '1.9.9.1';
-            let terminalSeen = false;
-            try { terminalSeen = localStorage.getItem('xpace_terminal_revision') === terminalRevision; } catch {}
-            if (XpaceLanguage.selected && terminalSeen) {
+            if (XpaceLanguage.selected) {
                 startIntro();
                 return;
             }
             const terminal = document.getElementById('xpaceTerminal');
-            const command = document.getElementById('terminalCommand');
-            const output = document.getElementById('terminalOutput');
-            const meter = document.getElementById('terminalMeter');
-            const languages = document.getElementById('terminalLanguages');
             terminal.hidden = false;
-            const script = 'FLIGHT.SYS / LAUNCH';
-            const lines = [
-                ['MEMORY INTEGRITY', 'PASS'],
-                ['THRUSTER CONTROL', 'PASS'],
-                ['PILOT STORAGE', 'LOCAL'],
-                ['NEON GRID SIGNAL', 'LOCKED'],
-                ['DRIVE / CLEARANCE / EXPEDITION', 'READY'],
-                ['PILOT LANGUAGE', 'INPUT']
-            ];
-            function appendLog(index) {
-                const [label, status] = lines[index];
-                const row = document.createElement('div');
-                const name = document.createElement('span');
-                const badge = document.createElement('span');
-                name.textContent = label;
-                badge.textContent = status;
-                if (status === 'INPUT') badge.className = 'boot-terminal__pending';
-                row.append(name, badge);
-                output.append(row);
-                meter.style.transform = 'scaleX(' + (index + 1) / lines.length + ')';
-            }
-            const reveal = () => {
-                terminal.classList.add('is-ready');
-                languages.hidden = false;
-                document.getElementById('terminalLanguageHeading').focus({ preventScroll: true });
-            };
+            document.getElementById('terminalLanguageHeading').focus({ preventScroll: true });
             terminal.addEventListener('click', event => {
                 const choice = event.target.closest('[data-xpace-language]');
                 if (!choice) return;
                 terminal.remove();
                 XpaceLanguage.set(choice.dataset.xpaceLanguage);
-                try { localStorage.setItem('xpace_terminal_revision', terminalRevision); } catch {}
                 startIntro();
             });
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                command.textContent = script;
-                lines.forEach((_, index) => appendLog(index));
-                reveal();
-                return;
-            }
-            let step = 0;
-            function printCommand() {
-                command.textContent = script.slice(0, ++step);
-                if (step < script.length) setTimeout(printCommand, 34);
-                else printLog(0);
-            }
-            function printLog(index) {
-                appendLog(index);
-                if (index + 1 < lines.length) setTimeout(() => printLog(index + 1), 133);
-                else setTimeout(reveal, 220);
-            }
-            setTimeout(printCommand, 200);
         }
 
         function bootXpaceGame() {

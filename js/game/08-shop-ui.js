@@ -130,7 +130,14 @@
                 const upgrades = this.activeShopTab === 'MASKS';
                 const styles = this.activeShopTab === 'THEMES';
                 const frames = this.activeShopStyle === 'FRAMES';
-                document.getElementById('hangarOverlay').classList.toggle('in-garage', upgrades);
+                const hangar = document.getElementById('hangarOverlay');
+                const garage = document.getElementById('upgradeGarage');
+                const enteringGarage = upgrades && (hangar.classList.contains('hidden') || !hangar.classList.contains('in-garage') || garage.classList.contains('hidden'));
+                hangar.classList.toggle('in-garage', upgrades);
+                if (!upgrades || enteringGarage) {
+                    clearTimeout(this.garageEntranceTimer);
+                    garage.classList.remove('garage-entering');
+                }
                 document.getElementById('upgradeGarage').classList.toggle('hidden', !upgrades);
                 document.getElementById('shopStyleTabs').classList.toggle('hidden', !styles);
                 if (styles) {
@@ -142,6 +149,10 @@
                 }
                 if (upgrades) {
                     this.renderUpgradeGarage();
+                    if (enteringGarage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        garage.classList.add('garage-entering');
+                        this.garageEntranceTimer = setTimeout(() => garage.classList.remove('garage-entering'), 1050);
+                    }
                     return;
                 }
                 document.getElementById('hangarSparksBalance').textContent = this.pass.state.sparks;

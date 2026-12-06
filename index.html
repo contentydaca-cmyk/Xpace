@@ -3,45 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Xpace 2.4</title>
-    <link rel="stylesheet" href="./css/01-base.css">
-    <link rel="stylesheet" href="./css/02-menu.css">
-    <link rel="stylesheet" href="./css/03-profile-hangar.css">
-    <link rel="stylesheet" href="./css/04-neon-pass.css">
-    <link rel="stylesheet" href="./css/05-menu-themes.css">
-    <link rel="stylesheet" href="./css/06-online-shop.css">
-    <link rel="stylesheet" href="./css/07-rewards-settings.css">
-    <link rel="stylesheet" href="./css/08-contracts.css">
-    <link rel="stylesheet" href="./css/09-polish.css">
-    <link rel="stylesheet" href="./css/10-intro.css">
-    <link rel="stylesheet" href="./css/11-type.css">
-    <link rel="stylesheet" href="./css/12-profile-skins.css">
-    <link rel="stylesheet" href="./css/13-terminal.css">
-    <link rel="stylesheet" href="./css/14-upgrades.css">
-    <link rel="stylesheet" href="./css/15-capsules.css">
-    <link rel="stylesheet" href="./css/16-account-levels.css">
-    <link rel="stylesheet" href="./css/17-blackbox.css">
+    <title>Xpace 2.5 - Boss Animation Update</title>
+    <link rel="stylesheet" href="./css/01-base.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/02-menu.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/03-profile-hangar.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/04-neon-pass.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/05-menu-themes.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/06-online-shop.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/07-rewards-settings.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/08-contracts.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/09-polish.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/10-intro.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/11-type.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/12-profile-skins.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/13-terminal.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/14-upgrades.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/15-capsules.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/16-account-levels.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/17-blackbox.css?v=2.5.0">
 </head>
 <body class="xpace-booting">
-    <section id="xpaceTerminal" class="boot-terminal" aria-label="Xpace terminal" hidden>
+    <section id="xpaceTerminal" class="boot-terminal" aria-labelledby="terminalLanguageHeading" translate="no" hidden>
         <div class="boot-terminal__screen">
             <header class="boot-terminal__header">
-                <h1>XPACE <span>FLIGHT COMPUTER</span></h1>
-                <span class="boot-terminal__signal">LOCAL LINK</span>
+                <span class="boot-terminal__brand">X<span>PACE</span></span>
+                <span class="boot-terminal__signal">01 / PILOT SETUP</span>
             </header>
-            <div class="boot-terminal__prompt" aria-hidden="true">X:\&gt; <span id="terminalCommand"></span></div>
-            <div id="terminalOutput" class="boot-terminal__output" aria-hidden="true"></div>
-            <div class="boot-terminal__meter" aria-hidden="true"><div id="terminalMeter"></div></div>
-            <div id="terminalLanguages" class="boot-terminal__languages" hidden>
-                <h2 id="terminalLanguageHeading" tabindex="-1">Выберите язык <span lang="en">/ Select language</span></h2>
+            <div class="boot-terminal__languages">
+                <h1 id="terminalLanguageHeading" tabindex="-1">Выберите язык <span lang="en">Select your language</span></h1>
                 <div class="boot-terminal__choices">
-                    <button type="button" data-xpace-language="ru" lang="ru">Русский</button>
-                    <button type="button" data-xpace-language="en" lang="en">English</button>
+                    <button type="button" data-xpace-language="ru" lang="ru"><span class="boot-terminal__code" aria-hidden="true">RU</span><strong>Русский</strong><span class="boot-terminal__arrow" aria-hidden="true">↗</span></button>
+                    <button type="button" data-xpace-language="en" lang="en"><span class="boot-terminal__code" aria-hidden="true">EN</span><strong>English</strong><span class="boot-terminal__arrow" aria-hidden="true">↗</span></button>
                 </div>
+                <p class="boot-terminal__hint">Можно изменить в настройках. <span lang="en">You can change it in Settings.</span></p>
             </div>
         </div>
     </section>
-    <!-- XPACE v1.8: заставка перед главным меню -->
+
     <section id="xpaceIntro" class="xpace-intro" aria-label="Заставка Xpace" aria-busy="true" hidden>
         <div class="xpace-intro__scene" aria-hidden="true">
             <div class="xpace-intro__nebula"></div>
@@ -67,7 +65,7 @@
                 </svg>
                 <span>XPACE // ARCADE SYSTEM</span>
             </div>
-            <span class="xpace-intro__build">NEON LINK · BUILD 2.4</span>
+            <span class="xpace-intro__build">NEON LINK · BUILD 2.5</span>
         </header>
 
         <div class="xpace-intro__core">
@@ -318,7 +316,7 @@
 
                 <div id="hmLogoTrigger" class="hm-logo-wrap" style="cursor:pointer;" title="Xpace">
                     <div class="hm-title-top">Xpace</div>
-                    <div class="hm-title-sub">2.4</div>
+                    <div class="hm-title-sub">2.5</div>
                 </div>
 
                 <!-- Карточка Игрового Профиля и кнопка Настроек в меню -->
@@ -350,13 +348,21 @@
                 </div>
 
                 <button id="btnOpenAccountProgress" class="menu-account-entry" type="button" aria-haspopup="dialog" aria-controls="accountLevelsDialog">
-                    <span class="menu-account-insignia" aria-hidden="true">[[xp:account-rank]]</span>
+                    <span class="menu-account-insignia" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                            <path class="menu-account-shield" d="M16 2.5 27 8v9.5l-4 6L16 29l-7-5.5-4-6V8L16 2.5Z"/>
+                            <path class="menu-account-wings" d="M9.5 17.5 16 13l6.5 4.5m-11 2.5L16 17l4.5 3"/>
+                            <path class="menu-account-star" d="m16 6.5.9 1.6 1.6.9-1.6.9-.9 1.6-.9-1.6-1.6-.9 1.6-.9.9-1.6Z"/>
+                        </svg>
+                    </span>
                     <span class="menu-account-progress">
                         <span>Уровень аккаунта</span>
-                        <strong id="menuAccountLevel">1 / 100</strong>
                         <span class="menu-account-meter" aria-hidden="true"><span id="menuAccountBar"></span></span>
                     </span>
-                    <span class="menu-account-chevron" aria-hidden="true"></span>
+                    <span class="menu-account-readout">
+                        <strong id="menuAccountLevel">1 / 100</strong>
+                        <span class="menu-account-chevron" aria-hidden="true"></span>
+                    </span>
                 </button>
 
                 <div class="stats-row">
@@ -489,7 +495,7 @@
 
                 <div class="retro-arcade-strip">
                     <span>SELECT GAME MODE</span>
-                    <span class="blink-insert-coin">4 MODES READY</span>
+                    <span class="blink-insert-coin">5 MODES READY</span>
                 </div>
 
                 <h2 class="retro-main-title" style="font-size:1.45rem; margin-bottom:4px;">ВЫБОР РЕЖИМА</h2>
@@ -520,6 +526,13 @@
                             Корабль автоматически стреляет лазерами по метеоритам с разным <strong style="color:#ffd60a;">HP</strong>. Взрывай <strong style="color:#ff9f1c;">детонирующие ядра</strong>, лови <strong style="color:#4ade80;">баффы пушек</strong> и уворачивайся от <strong style="color:#ef4444;">дебаффов</strong>!
                         </div>
                     </div>
+                    <button id="btnStartBossRush" class="retro-mode-card boss-rush-mode-card" type="button">
+                        <span class="retro-mode-header">
+                            <span class="retro-mode-name boss-rush-mode-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 7 20 5 21 14 17 20 12 22 7 20 3 14 4 5 9 7Z"/><path d="m7 12 3 2m7-2-3 2m-4 4h4"/></svg>БОСС-РАШ</span>
+                            <span class="retro-mode-tag">РЕКОРД <span id="startBossRushBest">0</span></span>
+                        </span>
+                        <span class="retro-mode-desc">Бесконечная серия боёв. Каждый босс сильнее предыдущего. Стреляй автолазерами и лови фиолетовые кристаллы.</span>
+                    </button>
                     <button id="btnStartExpedition" class="retro-mode-card expedition-card" type="button">
                         <span class="retro-mode-name expedition-name"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7z" fill="#9060c8"/><circle cx="12" cy="12" r="1" fill="#fff"/></svg>ЭКСПЕДИЦИЯ</span>
                         <span class="retro-mode-desc">Чередуй слалом и бой. Между секторами выбирай улучшение или штраф. Каждый четвёртый сектор охраняет босс.</span>
@@ -632,6 +645,10 @@
                 <div id="endBlackboxResult" class="account-run-result blackbox-result" hidden>
                     <span id="endBlackboxLabel">Данные вывезены</span>
                     <strong id="endBlackboxData">0</strong>
+                </div>
+                <div id="endBossRushResult" class="account-run-result" hidden>
+                    <span>Боссов побеждено</span>
+                    <strong id="endBossRushCount">0</strong>
                 </div>
 
                 <button id="btnRestart" class="btn-primary" type="button">▶ ИГРАТЬ СНОВА</button>
@@ -1141,6 +1158,7 @@
             </div>
             <section id="upgradeGarage" class="hidden" aria-labelledby="garageTitle">
                 <canvas id="garageWindow" aria-hidden="true"></canvas>
+                <canvas id="garageWindowMotion" aria-hidden="true"></canvas>
                 <canvas id="garageArchitecture" aria-hidden="true"></canvas>
                 <header class="garage-toolbar">
                     <button type="button" class="btn-ship-action select garage-return" data-garage-action="shop"><span aria-hidden="true">←</span> <span>В магазин</span></button>
@@ -1596,47 +1614,50 @@
         <div id="toast"></div>
     </div>
 
-    <script src="./js/01-config.js"></script>
-    <script src="./js/02-firebase.js"></script>
-    <script src="./js/03-icons.js"></script>
-    <script src="./js/04-profile-data.js"></script>
-    <script src="./js/05-ship-data.js"></script>
-    <script src="./js/06-trail-art.js"></script>
-    <script src="./js/06-cosmetic-data.js"></script>
-    <script src="./js/06-loadout.js"></script>
-    <script src="./js/06-account-levels.js"></script>
-    <script src="./js/06-capsules.js"></script>
-    <script src="./js/07-online.js"></script>
-    <script src="./js/08-cloud-save.js"></script>
-    <script src="./js/09-audio.js"></script>
-    <script src="./js/10-neon-pass.js"></script>
-    <script src="./js/11-language.js"></script>
-    <script src="./js/game/01-core.js"></script>
-    <script src="./js/game/02-ship-models.js"></script>
-    <script src="./js/game/02-ships.js"></script>
-    <script src="./js/game/02-trails.js"></script>
-    <script src="./js/game/03-backgrounds.js"></script>
-    <script src="./js/game/03-drive-city.js"></script>
-    <script src="./js/game/04-dev-tools.js"></script>
-    <script src="./js/game/05-events.js"></script>
-    <script src="./js/game/06-daily-rewards.js"></script>
-    <script src="./js/game/07-profile-ui.js"></script>
-    <script src="./js/game/07-capsule-art.js"></script>
-    <script src="./js/game/07-capsules-ui.js"></script>
-    <script src="./js/game/08-shop-ui.js"></script>
-    <script src="./js/game/08-upgrades-icons.js"></script>
-    <script src="./js/game/07-account-reward-art.js"></script>
-    <script src="./js/game/08-upgrades-ui.js"></script>
-    <script src="./js/game/09-social-ui.js"></script>
-    <script src="./js/game/10-session-pass-ui.js"></script>
-    <script src="./js/game/10-blackbox.js"></script>
-    <script src="./js/game/11-spawning.js"></script>
-    <script src="./js/game/12-boss-models.js"></script>
-    <script src="./js/game/12-bosses.js"></script>
-    <script src="./js/game/13-combat.js"></script>
-    <script src="./js/game/14-update.js"></script>
-    <script src="./js/game/15-pickup-render.js"></script>
-    <script src="./js/game/16-render-loop.js"></script>
-    <script src="./js/99-bootstrap.js"></script>
+    <script src="./js/01-config.js?v=2.5.0"></script>
+    <script src="./js/02-firebase.js?v=2.5.0"></script>
+    <script src="./js/03-icons.js?v=2.5.0"></script>
+    <script src="./js/04-profile-data.js?v=2.5.0"></script>
+    <script src="./js/05-ship-data.js?v=2.5.0"></script>
+    <script src="./js/06-trail-art.js?v=2.5.0"></script>
+    <script src="./js/06-cosmetic-data.js?v=2.5.0"></script>
+    <script src="./js/06-loadout.js?v=2.5.0"></script>
+    <script src="./js/06-account-levels.js?v=2.5.0"></script>
+    <script src="./js/06-capsules.js?v=2.5.0"></script>
+    <script src="./js/07-online.js?v=2.5.0"></script>
+    <script src="./js/08-cloud-save.js?v=2.5.0"></script>
+    <script src="./js/09-audio.js?v=2.5.0"></script>
+    <script src="./js/10-neon-pass.js?v=2.5.0"></script>
+    <script src="./js/11-language.js?v=2.5.0"></script>
+    <script src="./js/game/01-core.js?v=2.5.0"></script>
+    <script src="./js/game/02-ship-models.js?v=2.5.0"></script>
+    <script src="./js/game/02-ships.js?v=2.5.0"></script>
+    <script src="./js/game/02-trails.js?v=2.5.0"></script>
+    <script src="./js/game/03-backgrounds.js?v=2.5.0"></script>
+    <script src="./js/game/03-drive-city.js?v=2.5.0"></script>
+    <script src="./js/game/04-dev-tools.js?v=2.5.0"></script>
+    <script src="./js/game/05-events.js?v=2.5.0"></script>
+    <script src="./js/game/06-daily-rewards.js?v=2.5.0"></script>
+    <script src="./js/game/07-profile-ui.js?v=2.5.0"></script>
+    <script src="./js/game/07-capsule-art.js?v=2.5.0"></script>
+    <script src="./js/game/07-capsules-ui.js?v=2.5.0"></script>
+    <script src="./js/game/08-shop-ui.js?v=2.5.0"></script>
+    <script src="./js/game/08-upgrades-icons.js?v=2.5.0"></script>
+    <script src="./js/game/07-account-reward-art.js?v=2.5.0"></script>
+    <script src="./js/game/08-upgrades-ui.js?v=2.5.0"></script>
+    <script src="./js/game/09-social-ui.js?v=2.5.0"></script>
+    <script src="./js/game/10-session-pass-ui.js?v=2.5.0"></script>
+    <script src="./js/game/10-blackbox.js?v=2.5.0"></script>
+    <script src="./js/game/11-spawning.js?v=2.5.0"></script>
+    <script src="./js/game/12-boss-models.js?v=2.5.0"></script>
+    <script src="./js/game/12-bosses.js?v=2.5.0"></script>
+    <script src="./js/game/12-boss-rush-art.js?v=2.5.0"></script>
+    <script src="./js/game/12-boss-rush-effects.js?v=2.5.0"></script>
+    <script src="./js/game/12-boss-rush.js?v=2.5.0"></script>
+    <script src="./js/game/13-combat.js?v=2.5.0"></script>
+    <script src="./js/game/14-update.js?v=2.5.0"></script>
+    <script src="./js/game/15-pickup-render.js?v=2.5.0"></script>
+    <script src="./js/game/16-render-loop.js?v=2.5.0"></script>
+    <script src="./js/99-bootstrap.js?v=2.5.0"></script>
 </body>
 </html>

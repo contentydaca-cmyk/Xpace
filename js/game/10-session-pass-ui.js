@@ -35,6 +35,7 @@
             returnToMenu() {
                 this.closeAccountLevels();
                 this.resetBlackbox();
+                this.resetBossRush();
                 this.expedition = null;
                 document.getElementById('expeditionHud').classList.add('hidden');
                 document.getElementById('expeditionRefit').classList.add('hidden');
@@ -138,6 +139,7 @@
                 this.runXp = 0;
                 this.runTime = 0;
                 this.resetBlackbox(this.gameMode === 'BLACKBOX');
+                this.resetBossRush(this.gameMode === 'BOSS_RUSH');
                 this.runAccountState = this.pass.state;
                 this.driveSceneryDistance = 0;
                 this.difficulty = 1;
@@ -214,6 +216,7 @@
             },
 
             flightMode() {
+                if (this.gameMode === 'BOSS_RUSH') return 'CLEARANCE';
                 return this.gameMode === 'BLACKBOX' ? 'DRIVE' : (this.expedition?.style || this.gameMode);
             },
 
@@ -602,7 +605,13 @@
                 document.getElementById('endBestScore').textContent = this.expedition
                     ? `${this.pass.state.bestExpeditionSectors || 0} сект.`
                     : (this.blackbox ? (this.pass.state.bestBlackboxData || 0) : this.pass.state.bestScore);
-                document.getElementById('btnOpenLeaderboardEnd').classList.toggle('hidden', Boolean(this.blackbox));
+                if (this.bossRush) {
+                    document.getElementById('endBestScoreLabel').textContent = 'РЕКОРД БОССОВ';
+                    document.getElementById('endBestScore').textContent = this.pass.state.bestBossRushBosses || 0;
+                    document.getElementById('endBossRushCount').textContent = this.bossRush.defeated;
+                }
+                document.getElementById('btnOpenLeaderboardEnd').classList.toggle('hidden', Boolean(this.blackbox || this.bossRush));
+                document.getElementById('endBossRushResult').hidden = !this.bossRush;
                 document.getElementById('endBlackboxResult').hidden = !this.blackbox;
                 if (this.blackbox) {
                     document.getElementById('endBlackboxLabel').textContent = extraction ? 'Данные вывезены' : 'Данные потеряны';
@@ -736,6 +745,7 @@
 
                 document.getElementById('startBestScore').textContent = this.pass.state.bestScore;
                 document.getElementById('startBlackboxBest').textContent = this.pass.state.bestBlackboxData || 0;
+                document.getElementById('startBossRushBest').textContent = this.pass.state.bestBossRushBosses || 0;
                 document.getElementById('startSparks').textContent = this.pass.state.sparks;
                 document.getElementById('hudSparks').textContent = this.pass.state.sparks;
 

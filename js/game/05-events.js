@@ -521,6 +521,11 @@
                     document.getElementById('modeSelectOverlay').classList.add('hidden');
                     this.startGame();
                 }, 'start');
+                this.bindClick('btnStartBossRush', () => {
+                    this.gameMode = 'BOSS_RUSH';
+                    this.saveSettings({ lastMode: this.gameMode });
+                    this.startGame();
+                }, 'start');
                 this.bindClick('btnRestart', () => this.startGame(), 'start');
                 this.bindClick('btnRestartPause', () => this.startGame(), 'start');
 
