@@ -412,3 +412,115 @@
             overflow: hidden;
             background: #100b27;
         }
+
+/* --- Neon repair workshop --- */
+#hangarOverlay:not(.in-garage, .hidden) {
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at center, rgba(8, 7, 21, .29), transparent 73%),
+        #121020 url("../assets/shop-neon-workshop.svg?v=3") center center / cover no-repeat !important;
+}
+@media (max-aspect-ratio: 4/5) {
+    #hangarOverlay:not(.in-garage, .hidden) { background-position: center, center center !important; }
+}
+#hangarOverlay:not(.in-garage) .hangar-shop-card {
+    z-index: 1;
+    background: linear-gradient(155deg, rgba(23, 16, 48, .94), rgba(12, 9, 29, .89));
+    border-color: rgba(0,245,212,.72);
+    box-shadow: 0 0 0 1px rgba(255,10,120,.28), 0 0 34px rgba(83,43,180,.38), 0 18px 60px rgba(0,0,0,.55);
+}
+
+
+/* --- Leaderboard: orbital observation gallery --- */
+#leaderboardOverlay:not(.hidden) {
+    background:
+        linear-gradient(180deg, rgba(5, 7, 22, .08) 45%, #05071a 98%),
+        #05071a url("../assets/leaderboard-orbital-gallery.svg?v=2") center / cover no-repeat !important;
+}
+#leaderboardOverlay .lb-card {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(155deg, rgba(25, 21, 51, .94), rgba(9, 13, 31, .97)) !important;
+    border-color: rgba(142, 171, 255, .43);
+    box-shadow: 0 20px 56px rgba(1, 3, 15, .78), inset 0 1px rgba(230, 194, 255, .13), 0 0 25px rgba(119, 66, 210, .14);
+}
+#leaderboardOverlay .lb-hologram-pair {
+    --lb-holo-height: clamp(100px, 17dvh, 138px);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: clamp(2px, 2vw, 18px);
+    width: 100%;
+    flex: none;
+    pointer-events: none;
+}
+#leaderboardOverlay .lb-hologram {
+    display: block;
+    object-fit: contain;
+    flex: none;
+    width: min(48%, calc(var(--lb-holo-height) * 1.04));
+    height: auto;
+    aspect-ratio: 26 / 25;
+    position: relative;
+}
+#leaderboardOverlay .lb-rank-hologram > img { display: block; width: 100%; height: 100%; }
+#leaderboardOverlay .lb-rank-hologram { container-type: inline-size; }
+.lb-rank-projection {
+    position: absolute;
+    inset: 23% 14% 29%;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    text-align: center;
+    line-height: 1;
+    color: #f5e6ff;
+    text-shadow: 0 0 12px #bf70ff;
+}
+.lb-rank-caption, .lb-rank-note { font-size: clamp(8px, 6.3cqw, 14px); font-weight: 800; }
+.lb-rank-caption { letter-spacing: .08em; }
+#lbPersonalRank { color: #dffcff; font-size: clamp(19px, 19cqw, 52px); font-variant-numeric: tabular-nums; text-shadow: 0 0 14px #6deaff; }
+.lb-rank-note { color: #ffd4fa; }
+.lb-rank-note:empty { display: none; }
+@media (min-width: 760px) {
+    #leaderboardOverlay .lb-hologram-pair { display: contents; }
+    #leaderboardOverlay .lb-hologram {
+        position: absolute;
+        z-index: 1;
+        top: 45%;
+        width: min(280px, calc((100% - 460px) / 2 - 12px));
+        transform: translateY(-27%);
+    }
+    #leaderboardOverlay .lb-rank-hologram { left: max(6px, calc((100% - 460px) / 4 - 140px)); }
+    #leaderboardOverlay .lb-trophy-hologram { right: max(6px, calc((100% - 460px) / 4 - 140px)); }
+}
+@media (max-width: 759px) {
+    #leaderboardOverlay:not(.hidden) { justify-content: safe center; }
+    #leaderboardOverlay .lb-card { max-height: calc(100dvh - clamp(100px, 17dvh, 138px) - 24px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #leaderboardOverlay:not(.hidden) .lb-rank-projection { animation: xpRankProjectionFloat 4.8s ease-in-out infinite alternate; }
+}
+@keyframes xpRankProjectionFloat {
+    from { transform: translateY(2%); }
+    to { transform: translateY(-3%); }
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 759px) and (min-height: 490px) {
+    #leaderboardOverlay:not(.hidden) { background-position: center, 27% -12vh !important; }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+    #leaderboardOverlay:not(.hidden)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(ellipse at 23% 35%, rgba(219, 96, 220, .18), transparent 38%),
+            radial-gradient(ellipse at 82% 63%, rgba(65, 177, 250, .16), transparent 36%);
+        animation: xpLeaderboardGalleryGlow 8s ease-in-out infinite alternate;
+    }
+}
+@keyframes xpLeaderboardGalleryGlow {
+    from { opacity: .22; }
+    to { opacity: .9; }
+}

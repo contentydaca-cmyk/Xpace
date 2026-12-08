@@ -42,6 +42,7 @@
                 }, 'start');
                 this.bindClick('btnBlackboxExtract', () => this.extractBlackbox());
                 this.bindClick('btnBlackboxContinue', () => this.continueBlackbox(), 'start');
+                this.bindClick('btnBlackboxRed', () => this.continueBlackbox(true), 'start');
                 document.getElementById('blackboxCheckpoint').addEventListener('cancel', event => event.preventDefault());
                 window.addEventListener('resize', () => {
                     this.resize();
@@ -509,6 +510,18 @@
                 this.bindClick('btnCloseModeSelect', () => {
                     document.getElementById('modeSelectOverlay').classList.add('hidden');
                 }, 'back');
+                const modeHelp = document.getElementById('modeHelpDialog');
+                const modeGuides = modeHelp.querySelectorAll('.mode-help-copy > section');
+                document.querySelectorAll('#modeSelectOverlay [data-mode-guide]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const guide = document.getElementById('modeGuide-' + button.dataset.modeGuide);
+                        if (!guide || modeHelp.open) return;
+                        modeGuides.forEach(section => { section.hidden = section !== guide; });
+                        this.sound.init();
+                        this.sound.playUiClick();
+                        modeHelp.showModal();
+                    });
+                });
                 this.bindClick('btnStartDriveMode', () => {
                     this.gameMode = 'DRIVE';
                     this.saveSettings({ lastMode: 'DRIVE' });

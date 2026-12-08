@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="-180 -180 360 360">
+ <defs>
+  <clipPath id="disk"><circle r="100"/></clipPath>
+  <radialGradient id="skin" cx=".27" cy=".22" r=".86"><stop stop-color="#87546e"/><stop offset="1" stop-color="#38253c"/></radialGradient>
+  <radialGradient id="air"><stop offset=".75" stop-color="#ff9466" stop-opacity="0"/><stop offset=".81" stop-color="#ff9466" stop-opacity=".25"/><stop offset="1" stop-color="#ff9466" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shade" cx=".29" cy=".23" r=".79"><stop stop-color="#fff4e8" stop-opacity=".12"/><stop offset=".47" stop-color="#080919" stop-opacity="0"/><stop offset=".76" stop-color="#08091c" stop-opacity=".58"/><stop offset="1" stop-color="#050919" stop-opacity=".97"/></radialGradient>
+  <linearGradient id="edge" x2="1" y2="1"><stop stop-color="#ff9466" stop-opacity=".87"/><stop offset=".57" stop-color="#ff9466" stop-opacity=".14"/><stop offset="1" stop-color="#ff9466" stop-opacity="0"/></linearGradient>
+  
+ </defs>
+ <circle r="125" fill="url(#air)"/>
+ 
+ <g clip-path="url(#disk)"><circle r="100" fill="url(#skin)"/>
+ <path transform='translate(49 -78) rotate(37)' d='M-15 0 Q-15 -5 0 -5 T15 0 Q15 5 0 5 T-15 0' fill='#936478' opacity='.21'/>
+<path transform='translate(94 35) rotate(-88)' d='M-19 0 Q-19 -13 0 -13 T19 0 Q19 13 0 13 T-19 0' fill='#5c3951' opacity='.09'/>
+<path transform='translate(53 -68) rotate(-56)' d='M-25 0 Q-25 -13 0 -13 T25 0 Q25 13 0 13 T-25 0' fill='#342039' opacity='.09'/>
+<path transform='translate(-42 -64) rotate(25)' d='M-20 0 Q-20 -13 0 -13 T20 0 Q20 13 0 13 T-20 0' fill='#a75661' opacity='.25'/>
+<path transform='translate(70 45) rotate(11)' d='M-7 0 Q-7 -13 0 -13 T7 0 Q7 13 0 13 T-7 0' fill='#936478' opacity='.28'/>
+<path transform='translate(33 52) rotate(-12)' d='M-8 0 Q-8 -8 0 -8 T8 0 Q8 8 0 8 T-8 0' fill='#5c3951' opacity='.19'/>
+<path transform='translate(-100 42) rotate(-22)' d='M-11 0 Q-11 -3 0 -3 T11 0 Q11 3 0 3 T-11 0' fill='#342039' opacity='.27'/>
+<path transform='translate(60 -14) rotate(77)' d='M-19 0 Q-19 -15 0 -15 T19 0 Q19 15 0 15 T-19 0' fill='#a75661' opacity='.19'/>
+<path transform='translate(-56 91) rotate(-90)' d='M-30 0 Q-30 -4 0 -4 T30 0 Q30 4 0 4 T-30 0' fill='#936478' opacity='.24'/>
+<path transform='translate(-101 -105) rotate(-31)' d='M-17 0 Q-17 -11 0 -11 T17 0 Q17 11 0 11 T-17 0' fill='#5c3951' opacity='.28'/>
+<path transform='translate(3 -58) rotate(-85)' d='M-6 0 Q-6 -11 0 -11 T6 0 Q6 11 0 11 T-6 0' fill='#342039' opacity='.13'/>
+<path transform='translate(85 -21) rotate(34)' d='M-24 0 Q-24 -6 0 -6 T24 0 Q24 6 0 6 T-24 0' fill='#a75661' opacity='.18'/>
+<path transform='translate(60 -51) rotate(79)' d='M-26 0 Q-26 -13 0 -13 T26 0 Q26 13 0 13 T-26 0' fill='#936478' opacity='.12'/>
+<path transform='translate(-45 -100) rotate(-4)' d='M-25 0 Q-25 -11 0 -11 T25 0 Q25 11 0 11 T-25 0' fill='#5c3951' opacity='.21'/>
+<path transform='translate(-102 9) rotate(-32)' d='M-24 0 Q-24 -8 0 -8 T24 0 Q24 8 0 8 T-24 0' fill='#342039' opacity='.16'/>
+<path transform='translate(-91 -13) rotate(4)' d='M-14 0 Q-14 -7 0 -7 T14 0 Q14 7 0 7 T-14 0' fill='#a75661' opacity='.11'/>
+<path transform='translate(71 -58) rotate(72)' d='M-15 0 Q-15 -7 0 -7 T15 0 Q15 7 0 7 T-15 0' fill='#936478' opacity='.18'/>
+<path transform='translate(64 -100) rotate(-31)' d='M-10 0 Q-10 -10 0 -10 T10 0 Q10 10 0 10 T-10 0' fill='#5c3951' opacity='.23'/>
+<path transform='translate(98 -33) rotate(-36)' d='M-5 0 Q-5 -7 0 -7 T5 0 Q5 7 0 7 T-5 0' fill='#342039' opacity='.14'/>
+<path transform='translate(-63 91) rotate(6)' d='M-24 0 Q-24 -10 0 -10 T24 0 Q24 10 0 10 T-24 0' fill='#a75661' opacity='.18'/>
+<path transform='translate(4 1) rotate(-66)' d='M-6 0 Q-6 -7 0 -7 T6 0 Q6 7 0 7 T-6 0' fill='#936478' opacity='.13'/>
+<path transform='translate(-82 -4) rotate(62)' d='M-23 0 Q-23 -13 0 -13 T23 0 Q23 13 0 13 T-23 0' fill='#5c3951' opacity='.22'/>
+<path transform='translate(62 105) rotate(51)' d='M-7 0 Q-7 -6 0 -6 T7 0 Q7 6 0 6 T-7 0' fill='#342039' opacity='.17'/>
+<path transform='translate(-25 6) rotate(-13)' d='M-9 0 Q-9 -3 0 -3 T9 0 Q9 3 0 3 T-9 0' fill='#a75661' opacity='.28'/>
+<path transform='translate(-32 58) rotate(-74)' d='M-7 0 Q-7 -4 0 -4 T7 0 Q7 4 0 4 T-7 0' fill='#936478' opacity='.20'/>
+<path transform='translate(-23 -31) rotate(49)' d='M-22 0 Q-22 -16 0 -16 T22 0 Q22 16 0 16 T-22 0' fill='#5c3951' opacity='.16'/>
+<path transform='translate(-13 -5) rotate(-22)' d='M-28 0 Q-28 -17 0 -17 T28 0 Q28 17 0 17 T-28 0' fill='#342039' opacity='.25'/>
+<path transform='translate(-105 -46) rotate(0)' d='M-17 0 Q-17 -8 0 -8 T17 0 Q17 8 0 8 T-17 0' fill='#a75661' opacity='.14'/>
+<path transform='translate(-72 94) rotate(-73)' d='M-8 0 Q-8 -7 0 -7 T8 0 Q8 7 0 7 T-8 0' fill='#936478' opacity='.08'/>
+<path transform='translate(-49 3) rotate(86)' d='M-6 0 Q-6 -4 0 -4 T6 0 Q6 4 0 4 T-6 0' fill='#5c3951' opacity='.15'/>
+<path transform='translate(-85 -99) rotate(-39)' d='M-14 0 Q-14 -5 0 -5 T14 0 Q14 5 0 5 T-14 0' fill='#342039' opacity='.18'/>
+<path transform='translate(-104 78) rotate(58)' d='M-9 0 Q-9 -14 0 -14 T9 0 Q9 14 0 14 T-9 0' fill='#a75661' opacity='.14'/>
+<path transform='translate(11 -25) rotate(89)' d='M-8 0 Q-8 -8 0 -8 T8 0 Q8 8 0 8 T-8 0' fill='#936478' opacity='.11'/>
+<path transform='translate(-8 103) rotate(76)' d='M-11 0 Q-11 -15 0 -15 T11 0 Q11 15 0 15 T-11 0' fill='#5c3951' opacity='.11'/>
+<path transform='translate(-13 -88) rotate(28)' d='M-10 0 Q-10 -13 0 -13 T10 0 Q10 13 0 13 T-10 0' fill='#342039' opacity='.13'/>
+<path transform='translate(-39 -35) rotate(72)' d='M-17 0 Q-17 -11 0 -11 T17 0 Q17 11 0 11 T-17 0' fill='#a75661' opacity='.15'/>
+<path transform='translate(-11 76) rotate(-26)' d='M-4 0 Q-4 -3 0 -3 T4 0 Q4 3 0 3 T-4 0' fill='#936478' opacity='.21'/>
+<path transform='translate(-89 -17) rotate(46)' d='M-7 0 Q-7 -15 0 -15 T7 0 Q7 15 0 15 T-7 0' fill='#5c3951' opacity='.23'/>
+<path transform='translate(73 83) rotate(25)' d='M-18 0 Q-18 -16 0 -16 T18 0 Q18 16 0 16 T-18 0' fill='#342039' opacity='.28'/>
+<path transform='translate(-89 -51) rotate(37)' d='M-7 0 Q-7 -6 0 -6 T7 0 Q7 6 0 6 T-7 0' fill='#a75661' opacity='.12'/>
+<path transform='translate(-58 -39) rotate(-14)' d='M-9 0 Q-9 -17 0 -17 T9 0 Q9 17 0 17 T-9 0' fill='#936478' opacity='.18'/>
+<path transform='translate(62 -103) rotate(77)' d='M-17 0 Q-17 -15 0 -15 T17 0 Q17 15 0 15 T-17 0' fill='#5c3951' opacity='.10'/>
+<path transform='translate(-76 -12) rotate(47)' d='M-21 0 Q-21 -12 0 -12 T21 0 Q21 12 0 12 T-21 0' fill='#342039' opacity='.18'/>
+<path transform='translate(-102 19) rotate(62)' d='M-13 0 Q-13 -11 0 -11 T13 0 Q13 11 0 11 T-13 0' fill='#a75661' opacity='.23'/>
+<path transform='translate(48 -25) rotate(-8)' d='M-22 0 Q-22 -10 0 -10 T22 0 Q22 10 0 10 T-22 0' fill='#936478' opacity='.21'/>
+<path transform='translate(-58 -63) rotate(52)' d='M-8 0 Q-8 -15 0 -15 T8 0 Q8 15 0 15 T-8 0' fill='#5c3951' opacity='.08'/>
+<path transform='translate(-18 -82) rotate(-81)' d='M-30 0 Q-30 -12 0 -12 T30 0 Q30 12 0 12 T-30 0' fill='#342039' opacity='.23'/>
+<path transform='translate(-57 -99) rotate(52)' d='M-30 0 Q-30 -8 0 -8 T30 0 Q30 8 0 8 T-30 0' fill='#a75661' opacity='.12'/>
+<path transform='translate(-32 -13) rotate(-50)' d='M-17 0 Q-17 -12 0 -12 T17 0 Q17 12 0 12 T-17 0' fill='#936478' opacity='.10'/>
+<path transform='translate(77 40) rotate(-47)' d='M-16 0 Q-16 -9 0 -9 T16 0 Q16 9 0 9 T-16 0' fill='#5c3951' opacity='.08'/>
+<path transform='translate(60 -48) rotate(15)' d='M-19 0 Q-19 -15 0 -15 T19 0 Q19 15 0 15 T-19 0' fill='#342039' opacity='.23'/>
+<path transform='translate(101 -34) rotate(-50)' d='M-21 0 Q-21 -11 0 -11 T21 0 Q21 11 0 11 T-21 0' fill='#a75661' opacity='.21'/>
+<path transform='translate(0 -26) rotate(-35)' d='M-18 0 Q-18 -11 0 -11 T18 0 Q18 11 0 11 T-18 0' fill='#936478' opacity='.25'/>
+<path transform='translate(61 -35) rotate(-60)' d='M-20 0 Q-20 -10 0 -10 T20 0 Q20 10 0 10 T-20 0' fill='#5c3951' opacity='.08'/>
+<path transform='translate(-80 23) rotate(79)' d='M-30 0 Q-30 -3 0 -3 T30 0 Q30 3 0 3 T-30 0' fill='#342039' opacity='.10'/>
+<path transform='translate(12 97) rotate(64)' d='M-27 0 Q-27 -17 0 -17 T27 0 Q27 17 0 17 T-27 0' fill='#a75661' opacity='.24'/>
+<path transform='translate(-68 -26) rotate(-15)' d='M-16 0 Q-16 -6 0 -6 T16 0 Q16 6 0 6 T-16 0' fill='#936478' opacity='.17'/>
+<path transform='translate(7 53) rotate(-70)' d='M-9 0 Q-9 -15 0 -15 T9 0 Q9 15 0 15 T-9 0' fill='#5c3951' opacity='.25'/>
+<path transform='translate(16 -50) rotate(31)' d='M-14 0 Q-14 -12 0 -12 T14 0 Q14 12 0 12 T-14 0' fill='#342039' opacity='.26'/>
+<path transform='translate(-13 -46) rotate(41)' d='M-6 0 Q-6 -11 0 -11 T6 0 Q6 11 0 11 T-6 0' fill='#a75661' opacity='.28'/>
+<path transform='translate(50 92) rotate(-84)' d='M-14 0 Q-14 -11 0 -11 T14 0 Q14 11 0 11 T-14 0' fill='#936478' opacity='.13'/>
+<path transform='translate(56 9) rotate(-15)' d='M-18 0 Q-18 -14 0 -14 T18 0 Q18 14 0 14 T-18 0' fill='#5c3951' opacity='.27'/>
+<path transform='translate(-30 8) rotate(84)' d='M-28 0 Q-28 -5 0 -5 T28 0 Q28 5 0 5 T-28 0' fill='#342039' opacity='.16'/>
+<path transform='translate(64 -50) rotate(-7)' d='M-17 0 Q-17 -5 0 -5 T17 0 Q17 5 0 5 T-17 0' fill='#a75661' opacity='.22'/>
+<path transform='translate(45 83) rotate(3)' d='M-11 0 Q-11 -17 0 -17 T11 0 Q11 17 0 17 T-11 0' fill='#936478' opacity='.19'/>
+<path transform='translate(35 29) rotate(2)' d='M-21 0 Q-21 -10 0 -10 T21 0 Q21 10 0 10 T-21 0' fill='#5c3951' opacity='.18'/>
+<path transform='translate(-97 101) rotate(-73)' d='M-23 0 Q-23 -17 0 -17 T23 0 Q23 17 0 17 T-23 0' fill='#342039' opacity='.20'/>
+<path transform='translate(-40 67) rotate(-35)' d='M-26 0 Q-26 -9 0 -9 T26 0 Q26 9 0 9 T-26 0' fill='#a75661' opacity='.10'/>
+<path transform='translate(101 -45) rotate(43)' d='M-12 0 Q-12 -13 0 -13 T12 0 Q12 13 0 13 T-12 0' fill='#936478' opacity='.17'/>
+<path transform='translate(-5 20) rotate(62)' d='M-16 0 Q-16 -13 0 -13 T16 0 Q16 13 0 13 T-16 0' fill='#5c3951' opacity='.11'/>
+<path transform='translate(101 61) rotate(-74)' d='M-4 0 Q-4 -17 0 -17 T4 0 Q4 17 0 17 T-4 0' fill='#342039' opacity='.24'/>
+<path transform='translate(-48 81) rotate(-71)' d='M-4 0 Q-4 -9 0 -9 T4 0 Q4 9 0 9 T-4 0' fill='#a75661' opacity='.28'/>
+<path transform='translate(42 76) rotate(60)' d='M-8 0 Q-8 -16 0 -16 T8 0 Q8 16 0 16 T-8 0' fill='#936478' opacity='.21'/>
+<path transform='translate(67 -51) rotate(90)' d='M-19 0 Q-19 -5 0 -5 T19 0 Q19 5 0 5 T-19 0' fill='#5c3951' opacity='.12'/>
+<path transform='translate(-54 99) rotate(90)' d='M-28 0 Q-28 -5 0 -5 T28 0 Q28 5 0 5 T-28 0' fill='#342039' opacity='.27'/>
+<path transform='translate(-105 -41) rotate(85)' d='M-7 0 Q-7 -11 0 -11 T7 0 Q7 11 0 11 T-7 0' fill='#a75661' opacity='.14'/>
+<path transform='translate(9 -32) rotate(-58)' d='M-23 0 Q-23 -4 0 -4 T23 0 Q23 4 0 4 T-23 0' fill='#936478' opacity='.16'/>
+<path transform='translate(-85 7) rotate(90)' d='M-8 0 Q-8 -8 0 -8 T8 0 Q8 8 0 8 T-8 0' fill='#5c3951' opacity='.26'/>
+<path transform='translate(-45 11) rotate(75)' d='M-24 0 Q-24 -15 0 -15 T24 0 Q24 15 0 15 T-24 0' fill='#342039' opacity='.20'/>
+<path transform='translate(11 67) rotate(39)' d='M-25 0 Q-25 -15 0 -15 T25 0 Q25 15 0 15 T-25 0' fill='#a75661' opacity='.10'/>
+<path transform='translate(80 -90) rotate(-11)' d='M-27 0 Q-27 -4 0 -4 T27 0 Q27 4 0 4 T-27 0' fill='#936478' opacity='.24'/>
+<path transform='translate(74 -80) rotate(-22)' d='M-28 0 Q-28 -15 0 -15 T28 0 Q28 15 0 15 T-28 0' fill='#5c3951' opacity='.18'/>
+<path transform='translate(88 52) rotate(-80)' d='M-6 0 Q-6 -5 0 -5 T6 0 Q6 5 0 5 T-6 0' fill='#342039' opacity='.17'/>
+<path transform='translate(-97 87) rotate(73)' d='M-30 0 Q-30 -3 0 -3 T30 0 Q30 3 0 3 T-30 0' fill='#a75661' opacity='.17'/>
+<path transform='translate(-76 -70) rotate(-87)' d='M-14 0 Q-14 -11 0 -11 T14 0 Q14 11 0 11 T-14 0' fill='#936478' opacity='.11'/>
+<path transform='translate(2 51) rotate(-55)' d='M-21 0 Q-21 -12 0 -12 T21 0 Q21 12 0 12 T-21 0' fill='#5c3951' opacity='.10'/>
+<path transform='translate(7 102) rotate(-3)' d='M-6 0 Q-6 -8 0 -8 T6 0 Q6 8 0 8 T-6 0' fill='#342039' opacity='.26'/>
+<path transform='translate(103 -16) rotate(75)' d='M-8 0 Q-8 -7 0 -7 T8 0 Q8 7 0 7 T-8 0' fill='#a75661' opacity='.11'/>
+<path transform='translate(1 -26) rotate(47)' d='M-24 0 Q-24 -7 0 -7 T24 0 Q24 7 0 7 T-24 0' fill='#936478' opacity='.24'/>
+<path transform='translate(-75 75) rotate(85)' d='M-8 0 Q-8 -9 0 -9 T8 0 Q8 9 0 9 T-8 0' fill='#5c3951' opacity='.13'/>
+<path transform='translate(-21 -42) rotate(-27)' d='M-6 0 Q-6 -14 0 -14 T6 0 Q6 14 0 14 T-6 0' fill='#342039' opacity='.21'/>
+<path transform='translate(72 -40) rotate(25)' d='M-18 0 Q-18 -17 0 -17 T18 0 Q18 17 0 17 T-18 0' fill='#a75661' opacity='.09'/>
+<path transform='translate(-28 34) rotate(-84)' d='M-15 0 Q-15 -4 0 -4 T15 0 Q15 4 0 4 T-15 0' fill='#936478' opacity='.17'/>
+<path transform='translate(-50 75) rotate(-82)' d='M-11 0 Q-11 -6 0 -6 T11 0 Q11 6 0 6 T-11 0' fill='#5c3951' opacity='.21'/>
+<path transform='translate(-24 -67) rotate(-8)' d='M-30 0 Q-30 -15 0 -15 T30 0 Q30 15 0 15 T-30 0' fill='#342039' opacity='.15'/>
+<path transform='translate(89 -87) rotate(87)' d='M-4 0 Q-4 -15 0 -15 T4 0 Q4 15 0 15 T-4 0' fill='#a75661' opacity='.11'/>
+<path transform='translate(56 -55) rotate(-9)' d='M-6 0 Q-6 -11 0 -11 T6 0 Q6 11 0 11 T-6 0' fill='#936478' opacity='.20'/>
+<path transform='translate(24 5) rotate(82)' d='M-24 0 Q-24 -13 0 -13 T24 0 Q24 13 0 13 T-24 0' fill='#5c3951' opacity='.10'/>
+<path transform='translate(-27 -97) rotate(-59)' d='M-26 0 Q-26 -13 0 -13 T26 0 Q26 13 0 13 T-26 0' fill='#342039' opacity='.10'/>
+<path transform='translate(-105 -70) rotate(-27)' d='M-10 0 Q-10 -10 0 -10 T10 0 Q10 10 0 10 T-10 0' fill='#a75661' opacity='.11'/>
+<path transform='translate(32 -106) rotate(-80)' d='M-27 0 Q-27 -6 0 -6 T27 0 Q27 6 0 6 T-27 0' fill='#936478' opacity='.19'/>
+<path transform='translate(-94 9) rotate(-30)' d='M-22 0 Q-22 -6 0 -6 T22 0 Q22 6 0 6 T-22 0' fill='#5c3951' opacity='.24'/>
+<path transform='translate(-22 47) rotate(21)' d='M-14 0 Q-14 -12 0 -12 T14 0 Q14 12 0 12 T-14 0' fill='#342039' opacity='.18'/>
+<path transform='translate(83 43) rotate(-7)' d='M-10 0 Q-10 -16 0 -16 T10 0 Q10 16 0 16 T-10 0' fill='#a75661' opacity='.16'/>
+<path transform='translate(3 -60) rotate(58)' d='M-28 0 Q-28 -16 0 -16 T28 0 Q28 16 0 16 T-28 0' fill='#936478' opacity='.24'/>
+<g fill='none' stroke-linejoin='round'><path d='M-107 -36 L-75 -42 -59 -31 -47 -37 -36 -21 -20 -17 -8 1 11 7 27 25 38 22 62 34 72 31 108 39 M-35 -22 L-32 -44 -15 -56 -8 -77 14 -93 24 -112 M-8 2 L-17 22 -34 28 -41 51 -67 64 -78 91 M27 25 L25 45 39 63 32 81 48 109 M60 33 L62 17 80 7 92 -13 106 -19 M-74 -41 L-73 -64 -84 -78 M-16 22 L-2 27 11 42 M-41 51 L-24 61 -21 75 M-32 -44 L-47 -56 -55 -80 M62 17 L54 7 58 -5' stroke='#e24d66' stroke-width='8' opacity='.19'/><path d='M-107 -36 L-75 -42 -59 -31 -47 -37 -36 -21 -20 -17 -8 1 11 7 27 25 38 22 62 34 72 31 108 39 M-35 -22 L-32 -44 -15 -56 -8 -77 14 -93 24 -112 M-8 2 L-17 22 -34 28 -41 51 -67 64 -78 91 M27 25 L25 45 39 63 32 81 48 109 M60 33 L62 17 80 7 92 -13 106 -19 M-74 -41 L-73 -64 -84 -78 M-16 22 L-2 27 11 42 M-41 51 L-24 61 -21 75 M-32 -44 L-47 -56 -55 -80 M62 17 L54 7 58 -5' stroke='#2a162b' stroke-width='5'/><path d='M-107 -36 L-75 -42 -59 -31 -47 -37 -36 -21 -20 -17 -8 1 11 7 27 25 38 22 62 34 72 31 108 39 M-35 -22 L-32 -44 -15 -56 -8 -77 14 -93 24 -112 M-8 2 L-17 22 -34 28 -41 51 -67 64 -78 91 M27 25 L25 45 39 63 32 81 48 109 M60 33 L62 17 80 7 92 -13 106 -19 M-74 -41 L-73 -64 -84 -78 M-16 22 L-2 27 11 42 M-41 51 L-24 61 -21 75 M-32 -44 L-47 -56 -55 -80 M62 17 L54 7 58 -5' stroke='#f27164' stroke-width='2.4' opacity='.87'/><path d='M-107 -36 L-75 -42 -59 -31 -47 -37 -36 -21 -20 -17 -8 1 11 7 27 25 38 22 62 34 72 31 108 39 M-35 -22 L-32 -44 -15 -56 -8 -77 14 -93 24 -112 M-8 2 L-17 22 -34 28 -41 51 -67 64 -78 91 M27 25 L25 45 39 63 32 81 48 109 M60 33 L62 17 80 7 92 -13 106 -19 M-74 -41 L-73 -64 -84 -78 M-16 22 L-2 27 11 42 M-41 51 L-24 61 -21 75 M-32 -44 L-47 -56 -55 -80 M62 17 L54 7 58 -5' stroke='#ffca82' stroke-width='.8' opacity='.89'/></g><ellipse cx='-8' cy='2' rx='5' ry='3' fill='#ffab71' opacity='.69'/><ellipse cx='27' cy='25' rx='4' ry='3' fill='#ffd59a' opacity='.66'/>
+
+ <circle r="100" fill="url(#shade)"/></g>
+ <circle r="99.15" fill="none" stroke="url(#edge)" stroke-width="1.6"/>
+ 
+</svg>

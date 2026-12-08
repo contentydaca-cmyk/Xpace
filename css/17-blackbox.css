@@ -33,66 +33,116 @@
     z-index: 2;
     transform: translateX(-50%);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px 10px;
-    width: min(280px, calc(100% - 32px));
-    padding: 6px 9px;
-    border: 1px solid #ba805b;
-    border-radius: 9px 3px 9px 3px;
-    background: #181225f2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    box-sizing: border-box;
+    width: min(300px, calc(100% - 32px));
+    padding: 7px 12px;
+    border: 1px solid #a76d57;
+    border-radius: 12px 3px 12px 3px;
+    background: linear-gradient(116deg, #302037, #171323 74%);
     color: #fff3dc;
-    font: 800 .78rem var(--game-font);
+    font: 800 .82rem var(--game-font);
     pointer-events: none;
 }
 
-.blackbox-hud-field { display: grid; gap: 2px; min-width: 0; }
-.blackbox-hud-field small { color: #e4c8b7; font-size: .67rem; }
+.blackbox-hud-heading {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #ffffff22;
+    color: var(--blackbox-signal);
+}
+#blackboxLeg { flex: none; color: #ead3de; font-size: .69rem; }
+.blackbox-hud-field { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.blackbox-hud-field small { color: #ead3de; font-size: .68rem; }
 .blackbox-hud-field strong { font-variant-numeric: tabular-nums; }
-.blackbox-hud-field:nth-child(3) { text-align: right; }
-
+.blackbox-hud-field:nth-child(3) { justify-content: end; text-align: right; }
 .blackbox-meter { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: #56374e; }
 .blackbox-meter i { display: block; height: 100%; background: var(--blackbox-signal); transform-origin: left center; }
-#blackboxHud[data-final-seconds="true"] { border-color: #ffb070; }
+#blackboxHud[data-route="red"] { --blackbox-signal: #ffa1bd; border-color: #d2688a; }
+#blackboxHud[data-route="red"] #blackboxRoute { color: var(--blackbox-signal); }
+#blackboxHud[data-final-seconds="true"] { border-color: var(--blackbox-signal); }
 #blackboxHud[data-final-seconds="true"] #blackboxTime { color: var(--blackbox-signal); }
 
 .blackbox-checkpoint[open] {
     display: grid;
-    gap: 14px;
-    width: min(432px, calc(100% - 28px));
-    max-height: 88dvh;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(460px, calc(100% - 28px));
+    max-height: 85vh;
+    max-height: 85dvh;
     margin: auto;
+    padding: clamp(12px, 4vw, 22px);
     overflow: auto;
-    border-color: #cb8e66;
-    background: radial-gradient(ellipse at 12% 0, #523048, transparent 74%), var(--blackbox-panel);
+    border: 1px solid #ba805b;
+    border-radius: 19px 5px 19px 5px;
+    background: radial-gradient(ellipse at 10% 0, #482b46, transparent 66%), var(--blackbox-panel);
     color: #fff3dc;
 }
 
 .blackbox-checkpoint::backdrop { background: #090610d4; }
-.blackbox-checkpoint .retro-main-title { margin: 0; font-size: clamp(1.3rem, 5vw, 1.95rem); color: #fff3dc; }
-.blackbox-payout {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-}
+.blackbox-checkpoint .retro-main-title { margin: 0 0 4px; font-size: clamp(1.3rem, 5vw, 1.95rem); color: #fff3dc; }
+.blackbox-kicker { margin: 0; color: var(--blackbox-signal); font-size: .69rem; font-weight: 800; letter-spacing: .12em; }
+.blackbox-payout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .blackbox-payout > span {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 4px;
+    min-width: 0;
     padding: 8px;
     border: 1px solid #824e62;
-    border-radius: 7px;
+    border-radius: 8px 3px 8px 3px;
     background: #1d142a;
     font-size: .76rem;
 }
-.blackbox-payout strong { color: var(--blackbox-signal); font-size: 1.08rem; font-variant-numeric: tabular-nums; }
-.blackbox-checkpoint p { margin: 0; color: #e6c6d5; font-size: .82rem; }
+.blackbox-payout strong { color: var(--blackbox-signal); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.blackbox-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+    margin-top: 5px;
+    padding-top: 10px;
+    border-top: 1px solid #ffffff24;
+    font-size: .82rem;
+}
+.blackbox-next small { color: #ead3de; }
+.blackbox-next b { margin-inline-start: auto; color: var(--blackbox-signal); }
 .blackbox-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.blackbox-actions button { min-height: 44px; margin: 0; white-space: normal; }
-.blackbox-actions .btn-primary { background: #ffc97d; color: #29151d; border-color: #ffe2ac; }
-.blackbox-actions strong, .blackbox-result strong { color: var(--blackbox-signal); }
-.blackbox-actions button:focus-visible { outline: 2px solid #fff4d9; outline-offset: 3px; }
+.blackbox-checkpoint button:is(.btn-primary, .btn-secondary) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 10px 3px 10px 3px;
+    white-space: normal;
+    letter-spacing: normal;
+}
+.blackbox-checkpoint button#btnBlackboxExtract { background: linear-gradient(118deg, #ffe0a1, #f4a665); color: #29151d; border-color: #ffe2ac; }
+.blackbox-actions button {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    text-align: start;
+    background: #211c37;
+    color: #cde7ff;
+    border-color: #6d88aa;
+}
+.blackbox-actions button#btnBlackboxRed { background: #371a30; color: #ffc4d7; border-color: #ad526e; }
+.blackbox-actions button:hover { filter: brightness(1.2); }
+.blackbox-actions strong { color: inherit; font-size: .8rem; }
+.blackbox-actions small { color: #f0dfec; font-size: .69rem; line-height: 1.3; font-weight: 500; }
+.blackbox-result strong { color: var(--blackbox-signal); }
+.blackbox-checkpoint button:focus-visible { outline: 2px solid #fff4d9; outline-offset: 2px; }
+.blackbox-warning { margin: 0; color: #e6c6d5; font-size: .73rem; }
 
-@media (max-width: 380px) {
+@media (max-width: 340px) {
     .blackbox-actions { grid-template-columns: minmax(0, 1fr); }
 }
 

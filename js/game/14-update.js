@@ -186,9 +186,9 @@
                 }
 
                 const threatSpeed = this.expedition?.refitPenalty === 'ThreatRush' ? 1.15 : 1;
-                const blackboxThreat = this.blackbox ? BLACKBOX_LEGS[this.blackbox.leg].threat : 1;
+                const blackboxThreat = this.blackbox ? this.blackboxThreat() : 1;
                 const obsTimeScale = RUN_THREAT_TIME_SCALE * (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed * blackboxThreat;
-                const canSpawnScoreBoss = !this.expedition && this.runTime >= this.nextScoreBossTime;
+                const canSpawnScoreBoss = !this.expedition && !this.blackbox && this.runTime >= this.nextScoreBossTime;
 
                 if (this.flightMode() === 'DRIVE') {
                     if (canSpawnScoreBoss && !this.driveBoss && this.score >= this.nextDriveBossScore) {
@@ -283,6 +283,8 @@
                     this.collectibleTimer = 1.6 + Math.random() * 0.75;
                 }
 
+                if (this.blackbox) this.spawnBlackboxSignals();
+
                 this.powerupTimer -= dt;
                 if (this.powerupTimer <= 0) {
                     if (this.powerups.length === 0) {
@@ -308,7 +310,7 @@
                     if (dist < bs.r + this.player.radius + 6) {
                         const pts = this.awardRunScore(15 * this.combo * scoreMult, true);
                         this.runBlueSparks += 1;
-                        if (this.blackbox && bs.dataPacket) this.blackbox.packets++;
+                        if (this.blackbox && bs.dataPacket) this.blackbox.packets += bs.dataPacket;
 
                         this.combo = Math.min(10, this.combo + 1);
                         this.comboTimer = this.comboDuration;
@@ -316,8 +318,9 @@
                         this.addOverdriveCharge(8);
 
                         this.sound.playBlueSpark(this.combo);
-                        this.spawnExplosion(bs.x, bs.y, bs.dataPacket ? '#ffb36b' : '#00f3ff', 8);
-                        this.addFloatingText(bs.x, bs.y - 10, `+${pts} • x${this.combo}`, bs.dataPacket ? '#ffce7e' : '#38bdf8');
+                        const packetColor = bs.dataPacket === 2 ? '#ff7f9d' : '#ffce7e';
+                        this.spawnExplosion(bs.x, bs.y, bs.dataPacket ? packetColor : '#00f3ff', 8);
+                        this.addFloatingText(bs.x, bs.y - 10, bs.dataPacket ? `◆ +${bs.dataPacket}` : `+${pts} • x${this.combo}`, bs.dataPacket ? packetColor : '#38bdf8');
 
                         this.pass.recordProgress('blue_sparks', 1, false);
                         this.pass.recordProgress('combo', this.combo, true);

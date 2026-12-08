@@ -131,17 +131,23 @@
             draw() {
                 const ctx = this.ctx;
                 const isDrive = this.flightMode() === 'DRIVE';
-                const driveScenery = isDrive && this.state !== 'MENU';
+                const inFlight = this.state !== 'MENU';
+                const arena = inFlight && this.gameMode === 'BOSS_RUSH' && Boolean(this.bossRush);
+                const salvage = inFlight && this.gameMode === 'BLACKBOX' && Boolean(this.blackbox);
+                const driveLook = isDrive && inFlight;
+                const driveScenery = driveLook && !salvage;
                 const shaking = this.shakeTime > 0 && this.state !== 'REFIT';
-                // The Outrun base covers the whole canvas when the camera is steady.
-                if (!driveScenery || shaking) ctx.clearRect(0, 0, this.width, this.height);
+                // The cached scenery covers the whole canvas when the camera is steady.
+                if (!(driveScenery || arena || salvage) || shaking) ctx.clearRect(0, 0, this.width, this.height);
 
                 ctx.save();
                 if (shaking) {
                     ctx.translate((Math.random() - 0.5) * this.shakeMag, (Math.random() - 0.5) * this.shakeMag);
                 }
 
-                if (!isDrive) {
+                if (arena || salvage) {
+                    this.drawSpecialModeBackground(ctx, arena);
+                } else if (!isDrive) {
                     this.drawClearanceSpaceBackground(ctx);
                 } else if (this.state === 'MENU') {
                     this.drawDrive3DBackground(ctx);
@@ -161,9 +167,9 @@
                     ctx.restore();
                 });
 
-                this.blueSparks.forEach(bs => this.drawBlueSpark(bs, driveScenery));
+                this.blueSparks.forEach(bs => this.drawBlueSpark(bs, driveLook));
                 this.rareCoins.forEach(c => this.drawPixelCoin(c));
-                this.powerups.forEach(p => this.drawPowerup(p, driveScenery));
+                this.powerups.forEach(p => this.drawPowerup(p, driveLook));
 
                 // Отрисовка фиолетовых искр для атаки по Боссу
                 this.purpleSparks.forEach(ps => {
@@ -171,7 +177,7 @@
                     ctx.save();
                     ctx.translate(ps.x, ps.y);
                     ctx.scale(scale, scale);
-                    if (driveScenery) this.drawDriveEnergyWake(ctx, '#a855f7', 13.5, 31);
+                    if (driveLook) this.drawDriveEnergyWake(ctx, '#a855f7', 13.5, 31);
 
                     ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
                     ctx.lineWidth = 1.6;
@@ -695,7 +701,7 @@
             },
 
             startLoop() {
-                this.renderBlockingOverlays = ['contractsOverlay', 'hangarOverlay', 'settingsOverlay'].map(id => document.getElementById(id)).filter(Boolean);
+                this.renderBlockingOverlays = ['contractsOverlay', 'hangarOverlay', 'settingsOverlay', 'leaderboardOverlay'].map(id => document.getElementById(id)).filter(Boolean);
                 this.lastFrameTime = performance.now();
                 const frame = (now) => {
                     requestAnimationFrame(frame);

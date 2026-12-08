@@ -3,6 +3,22 @@ const XpaceLanguage = (() => {
 Чёрный ящик|Black Box
 ЧЁРНЫЙ ЯЩИК|BLACK BOX
 Лови янтарные пакеты данных. На контрольных точках выбирай эвакуацию или риск ради большего множителя.|Catch amber data packets. At checkpoints, extract or risk going farther for a higher multiplier.
+Собирай данные в шести секторах. У маяка выбирай: эвакуироваться или лететь дальше. В красном коридоре угрозы быстрее, зато красные пакеты стоят вдвое больше.|Collect data across six sectors. At each beacon, extract or push on. Threats move faster in the Red Corridor, but red packets are worth double.
+Пояс обломков|Debris Belt
+Теневая орбита|Shadow Orbit
+Кольцо антенн|Antenna Ring
+Мёртвый док|Dead Dock
+Разлом связи|Signal Rift
+Последний маяк|Last Beacon
+До маяка, сек.|Beacon in (s)
+МАЯК ЭВАКУАЦИИ|EXTRACTION BEACON
+Связь установлена|Signal acquired
+Следующий сектор|Next sector
+Обычный маршрут|Standard route
+Красный коридор|Red Corridor
+Янтарные пакеты|Amber packets
+Луч-сканер · красные пакеты ×2|Scanner beam · red packets ×2
+При крушении данные вылета сгорят.|Crashing destroys this run's data.
 Рекорд данных|Data record
 РЕКОРД ДАННЫХ|DATA RECORD
 Отрезок|Stage
@@ -21,6 +37,14 @@ const XpaceLanguage = (() => {
 Три створки шлюза складываются вокруг светящегося проёма.|Three airlock panels fold around a glowing opening.
 ОРБИТАЛЬНЫЙ МАЯК|ORBITAL BEACON
 Два орбитальных маяка ведут светящиеся спутники по кольцам.|Two orbital beacons guide luminous satellites around their rings.
+ИМПУЛЬСНЫЕ РЕЛЬСЫ|PULSE RAILS
+Малиновые направляющие с двойной светящейся дорожкой.|Crimson rails with two glowing tracks.
+ПОЛЯРНЫЙ СЕКСТАНТ|POLAR SEXTANT
+Дуга навигационной шкалы с золотыми делениями.|A navigation arc with gold tick marks.
+МЕДНАЯ ДИАФРАГМА|COPPER APERTURE
+Медные створки объектива с узкими просветами.|Copper lens blades with narrow gaps.
+РЕШЁТКА РЕЗОНАНСА|RESONANCE LATTICE
+Фиолетовая решётка с кристаллом в каждом углу.|A violet lattice with a crystal at each corner.
 САМОПИСЕЦ|FLIGHT RECORDER
 Корпус бортового самописца. Вывези 6000 данных за один вылет в «Чёрном ящике».|A flight recorder shell. Extract 6000 data in one Black Box run.
 ЗВЁЗДНЫЙ АТЛАС|STELLAR ATLAS
@@ -221,6 +245,11 @@ XPACE ПАСС|XPACE PASS
 ЩИТ АКТИВЕН|SHIELD ACTIVE
 ЛИДЕРЫ|LEADERS
 ТАБЛИЦА ЛИДЕРОВ|LEADERBOARD
+ТВОЁ МЕСТО|YOUR RANK
+ОБНОВЛЯЕТСЯ|REFRESHING
+ЛОКАЛЬНЫЙ ТОП|LOCAL RANKING
+НЕТ РЕЗУЛЬТАТА|NO RESULT
+ВНЕ ТОП-20|OUTSIDE TOP 20
 Загрузка рекордов...|Loading scores...
 ОБНОВИТЬ ТОП-20|REFRESH TOP 20
 ОТПРАВИТЬ РЕКОРД|SUBMIT SCORE
@@ -268,9 +297,27 @@ XPACE ПАСС|XPACE PASS
 ДРАЙВ|DRIVE
 ЗАЧИСТКА|CLEARANCE
 ЭКСПЕДИЦИЯ|EXPEDITION
+БОСС-РАШ|BOSS RUSH
 КЛАССИКА|CLASSIC
 ВЫБОР РЕЖИМА|MODE SELECT
 ВЫБЕРИТЕ ПРОТОКОЛ ВЫЛЕТА|CHOOSE A FLIGHT PROTOCOL
+Как играть|How to play
+Понятно|Got it
+Как играть: Драйв|How to play: Drive
+Маневрируй между лазерами, дронами и ЭМИ-минами. Чем дольше продержишься, тем больше очков наберёшь.|Dodge lasers, drones, and EMP mines. The longer you survive, the more points you earn.
+Пролетай впритирку к угрозам, не касаясь их: опасные обгоны повышают комбо. Собирай синие искры, чтобы зарядить установленный супер.|Skim past hazards without touching them to build your combo. Collect blue sparks to charge your equipped super.
+Как играть: Зачистка|How to play: Clearance
+Наводи корабль на метеориты: лазеры стреляют автоматически. Следи за прочностью целей и уходи с их траектории, если не успеваешь их разбить.|Line up your ship with meteors: your lasers fire automatically. Watch their health and move out of the way if you cannot destroy them in time.
+Взрывай детонирующие ядра, подбирай зелёные усиления оружия и избегай красных ослаблений.|Detonate volatile cores, collect green weapon buffs, and avoid red debuffs.
+Как играть: Босс-раш|How to play: Boss Rush
+Победи как можно больше боссов подряд. Направляй автоматические лазеры на босса и покидай подсвеченные зоны до начала атаки.|Defeat as many bosses in a row as you can. Aim your automatic lasers at the boss and leave marked zones before attacks land.
+Лови фиолетовые искры: каждая выпускает самонаводящийся снаряд по боссу.|Collect purple sparks: each one launches a homing shot at the boss.
+Как играть: Экспедиция|How to play: Expedition
+Выполняй цель, указанную на экране сектора: уклоняйся от угроз в зонах слалома и уничтожай цели в боевых зонах. Каждый четвёртый сектор — бой с боссом.|Complete the objective shown for each sector: dodge hazards in slalom zones and destroy targets in combat zones. Every fourth sector is a boss fight.
+Между секторами выбирай один из предложенных вариантов: улучшение или штраф, в зависимости от этапа.|Between sectors, choose one of the offered upgrades or penalties, depending on the stage.
+Как играть: Чёрный ящик|How to play: Black Box
+Собирай пакеты данных и добирайся до маяка. На маяке можно эвакуироваться и сохранить данные с наградой в Искрах или рискнуть и лететь дальше.|Collect data packets and reach the beacon. Extract to bank your data and earn Sparks, or risk continuing to the next sector.
+Всего шесть секторов. В красном коридоре угрозы быстрее, появляется луч-сканер, зато красные пакеты дают вдвое больше данных. При крушении данные вылета сгорят.|There are six sectors. The red corridor has faster hazards and a scanner beam, but red packets give twice the data. If you crash, you lose the data from the run.
 Опасные обгоны|Near Misses
 Скоростной слалом между лазерами, дронами и ЭМИ-минами. Делай|Slalom through lasers, drones and EMP mines at high speed. Chain
 впритирку и включай|and engage
@@ -581,6 +628,14 @@ XPACE ПАСС|XPACE PASS
 Невероятная удача! На отметке|Incredible luck! At
 очков сработал легендарный шанс|points, you hit the legendary odds
 КИБЕР-СТАНДАРТ|CYBER STANDARD
+МЯТНЫЙ ЛЁД|MINT ICE
+Мятные трещины расходятся веером по тёмному льду.|Mint fractures fan out across dark ice.
+ПЫЛЬ ТИТАНА|TITAN DUST
+Медные пылинки поднимаются над синим горизонтом.|Copper dust rises above a blue horizon.
+ЧЕРНИЛЬНЫЙ ИРИС|INK IRIS
+Лиловые лепестки раскрываются, как капля чернил в воде.|Lilac petals bloom like a drop of ink in water.
+ФАРФОРОВЫЙ НЕОН|NEON PORCELAIN
+На выгнутых линиях глазури чередуются розовый и жемчужный блики.|Rose and pearl highlights alternate along curves in the glaze.
 ЗАКАТ 1989|SUNSET 1989
 ЗОЛОТОЙ СИНДИКАТ|GOLD SYNDICATE
 МАТРИЦА ПРИЗРАКА|GHOST MATRIX

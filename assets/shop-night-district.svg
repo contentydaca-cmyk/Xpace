@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 900" width="1800" height="900">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#09091f"/><stop offset=".52" stop-color="#25183e"/><stop offset=".78" stop-color="#483054"/><stop offset="1" stop-color="#17162e"/>
+    </linearGradient>
+    <radialGradient id="vapor">
+      <stop stop-color="#c46fae" stop-opacity=".38"/><stop offset="1" stop-color="#c46fae" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#9084fc" stop-opacity=".43"/><stop offset="1" stop-color="#9084fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x1=".25" x2=".8" y2="1">
+      <stop stop-color="#dfdeff"/><stop offset="1" stop-color="#7c72bc"/>
+    </linearGradient>
+    <linearGradient id="far" x2="0" y2="1">
+      <stop stop-color="#302342"/><stop offset="1" stop-color="#19162e"/>
+    </linearGradient>
+    <linearGradient id="teal" x2="1" y2=".85">
+      <stop stop-color="#234053"/><stop offset=".52" stop-color="#162538"/><stop offset="1" stop-color="#0d1327"/>
+    </linearGradient>
+    <linearGradient id="violet" x2="1" y2=".9">
+      <stop stop-color="#443054"/><stop offset=".56" stop-color="#23203f"/><stop offset="1" stop-color="#110f25"/>
+    </linearGradient>
+    <linearGradient id="viaduct" x2="0" y2="1">
+      <stop stop-color="#252440"/><stop offset="1" stop-color="#0a0d21"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" x2="1800">
+      <stop stop-color="#49dedb"/><stop offset=".48" stop-color="#655a9d"/><stop offset="1" stop-color="#ef7db9"/>
+    </linearGradient>
+    <pattern id="windows-a" width="37" height="36" patternUnits="userSpaceOnUse">
+      <path fill="#61c8d6" opacity=".35" d="M3 4h10v13H3z M21 22h11v10H21z"/>
+      <path fill="#b1deec" opacity=".16" d="M21 4h11v13H21z M3 22h10v10H3z"/>
+    </pattern>
+    <pattern id="windows-b" width="46" height="34" patternUnits="userSpaceOnUse">
+      <path fill="#ef97c5" opacity=".39" d="M4 4h15v7H4z M26 21h14v7H26z"/>
+      <path fill="#a794e8" opacity=".22" d="M26 4h14v7H26z M4 21h15v7H4z"/>
+    </pattern>
+    <pattern id="windows-far" width="29" height="22" patternUnits="userSpaceOnUse">
+      <path fill="#d5a0ce" opacity=".28" d="M3 3h4v4H3z M14 14h6v4h-6z"/>
+    </pattern>
+    <path id="skyline" d="M0 493H63v-33h36v38h81v-58h28v-37h12v37h57v79h54v-90h44v-24h19v24h48v93h45V404h19v-18h53v18h24v77h55v-44h47v-36h47v-38h21v38h38v103h51V392h19v-26h14v26h29v-34h20v34h24v75h61v-46h42v-22h35v-28h10v28h31v127h54v-83h38v-42h37v42h47v44h52V374h32v-27h19v27h42v117h47v-52h33v-24h38v24h34v-60h32v-21h26v21h44v53h51v-38h52v36h36v-75h60v45h21v500H0z"/>
+  </defs>
+  <rect width="1800" height="900" fill="url(#sky)"/>
+  <ellipse cx="820" cy="464" rx="1030" ry="242" fill="url(#vapor)"/>
+  <ellipse cx="1458" cy="204" rx="212" ry="198" fill="url(#halo)"/>
+  <g fill="#e0d9ff" opacity=".55">
+    <circle cx="76" cy="94" r="1.4"/><circle cx="156" cy="165" r="1"/><circle cx="263" cy="98" r="1.7"/><circle cx="335" cy="194" r="1.3"/><circle cx="470" cy="121" r="1"/><circle cx="551" cy="176" r="1.4"/><circle cx="694" cy="86" r="1.4"/><circle cx="1070" cy="100" r="1.5"/><circle cx="1212" cy="203" r="1.1"/><circle cx="1301" cy="109" r="1.3"/><circle cx="1575" cy="88" r="1.1"/><circle cx="1664" cy="158" r="1.7"/><circle cx="1738" cy="64" r="1.3"/>
+  </g>
+  <circle cx="1458" cy="200" r="66" fill="url(#moon)"/>
+  <path fill="#8f7fc8" opacity=".27" d="M1423 165q23-16 42-3t-7 26q-20 15-28 0t-7-23zm42 54q19-13 35-2t-3 25q-19 12-34 2t2-25z"/>
+  <path d="M1517 170c23 45-16 103-66 96 43-11 65-45 66-96Z" fill="#f1dfff" opacity=".38"/>
+  <path d="M0 320Q268 279 564 304t485 0q400-55 751-24M1138 272q322-40 540-37" fill="none" stroke="#e994c9" stroke-width="5" opacity=".09"/>
+  <use href="#skyline" fill="url(#far)" stroke="#776087" stroke-width="2"/>
+  <use href="#skyline" fill="url(#windows-far)"/>
+  <ellipse cx="935" cy="557" rx="980" ry="129" fill="url(#vapor)" opacity=".7"/>
+  <!-- Midground volumes: stacked terraces, a spire and an oval observation deck. -->
+  <g stroke-linejoin="round">
+    <path d="M0 553h64v-32h37v-65h76v46h39v65h42v333H0z" fill="url(#violet)" stroke="#6d4a73" stroke-width="2"/>
+    <path d="M104 475h64v70h38v355H20V570h84z" fill="url(#windows-b)"/>
+    <path d="M397 900V470l24-27h74v-57h54v57h25l31 31v426z" fill="url(#teal)" stroke="#485d7b" stroke-width="2"/>
+    <path d="M419 488h115v274H419zM499 405h40v35h-40z" fill="url(#windows-a)"/>
+    <path d="M534 476l40-32 31 31v425h-71z" fill="#16182f" opacity=".8"/>
+    <path d="M419 475h115l35-24M493 395h59" fill="none" stroke="#7c9de0" opacity=".57" stroke-width="3"/>
+    <path d="M1203 900V449l20-25h16v-80l16-31 16 31v80h22l29 25v451z" fill="url(#violet)" stroke="#69507a" stroke-width="2"/>
+    <path d="M1219 468h67v324h-67z" fill="url(#windows-b)"/>
+    <path d="M1255 317v-40m-33 172h71" stroke="#c681bc" stroke-width="2" fill="none"/>
+    <path d="M1520 900V549h28V435l26-31h62l32 31v108h29v357z" fill="url(#teal)" stroke="#5c577e" stroke-width="2"/>
+    <path d="M1557 440h87v229h-87z" fill="url(#windows-a)"/>
+    <path d="M1644 440l24-5v108h29v357h-53z" fill="#13162d"/>
+    <ellipse cx="1604" cy="438" rx="79" ry="17" fill="#443657" stroke="#a482af" stroke-width="2"/>
+    <path d="M1531 444q73 22 145 0" fill="none" stroke="#e4a7d9" stroke-width="3" opacity=".67"/>
+  </g>
+  <!-- Near towers have separate faces and windows confined to the facades. -->
+  <path d="M206 900V351l58-70 99 23 35 47v549z" fill="url(#teal)" stroke="#3f6479" stroke-width="2"/>
+  <path d="M264 281v619h-58V351z" fill="#13283c"/>
+  <path d="M277 322l76 19 30 34v387H277z" fill="url(#windows-a)"/>
+  <path d="M220 388l31-31v367h-31z" fill="url(#windows-a)" opacity=".59"/>
+  <path d="M207 354l57-69 98 22 34 45m-138-64v-61m-49 153 56-67 96 24 29 37m-182 228 56-38 132 35" fill="none" stroke="#72e8e6" stroke-width="3" opacity=".53"/>
+  <circle cx="258" cy="227" r="3" fill="#ffd2e9"/>
+  <path d="M1340 900V436l31-49h30v-50l47-33 47 45v551z" fill="url(#violet)" stroke="#8b5989" stroke-width="2"/>
+  <path d="M1448 304l47 45v551h-47z" fill="#231a37"/>
+  <path d="M1358 447l21-28h23v-54l28-23v492h-72z" fill="url(#windows-b)"/>
+  <path d="M1460 357l24 22v440h-24z" fill="url(#windows-b)" opacity=".64"/>
+  <path d="M1344 437l28-47h30v-51l46-32 44 44m-146 255 34-21h68l43 22" fill="none" stroke="#f995cd" stroke-width="3" opacity=".6"/>
+  <path d="M0 622l75-44 107 12 37 44v266H0zm1800-59-59-38-64 29-29 51v295h152z" fill="url(#violet)" stroke="#5e5878" stroke-width="2"/>
+  <path d="M12 645l68-42 89 14 21 36v155H12z" fill="url(#windows-b)"/>
+  <path d="M1663 637l27-52 50-23 60 25v201h-137z" fill="url(#windows-a)"/>
+  <g class="lit" opacity=".83">
+    <path fill="#a5ffff" d="M299 400h9v13h-9zm37 37h9v13h-9zm-55 90h10v13h-10zm179-23h10v13h-10zm1122-9h10v13h-10zm37 72h10v13h-10z"/>
+    <path fill="#ffd0e8" d="M1377 483h15v7h-15zm46 68h14v7h-14zm-177-68h14v7h-14zm-1187 180h14v7H59zm92 34h14v7h-14z"/>
+  </g>
+  <!-- Elevated maglev line curving behind the shop panel. -->
+  <path d="M92 900l30-116 32-2-24 118zm232 0 9-96 23 3-4 93zm1044 0 17-107 28-7-10 114zm278 0-10-156 36-12 18 168z" fill="#111428" stroke="#34314d" stroke-width="3"/>
+  <path d="M-30 712C329 881 515 762 808 724S1357 823 1830 663v57c-476 161-763 20-1020 64S329 943-30 765z" fill="url(#viaduct)" stroke="#524364" stroke-width="2"/>
+  <path d="M-30 711C329 880 515 761 808 723S1357 822 1830 662" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".86"/>
+  <path d="M-30 734C329 903 515 784 808 746S1357 845 1830 685" fill="none" stroke="url(#edge)" stroke-width="2" stroke-dasharray="13 10" opacity=".58"/>
+  <g transform="translate(1500 742) rotate(-9)">
+    <path d="M-130 4h256l-17-11H-95z" fill="#d889cc" opacity=".15"/>
+    <path d="M-75 0q6-16 24-18h90q25 0 40 18z" fill="#453d62" stroke="#aa83b7" stroke-width="1.5"/>
+    <path d="M-49-13h13m7 0h17m8 0h17m8 0h17m8 1 12 5" stroke="#f7c1ec" stroke-width="3"/>
+    <path d="M-60 1H73" stroke="#ec85c9" stroke-width="2"/>
+  </g>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .lit path { animation: windows 6s ease-in-out infinite alternate; }
+      .lit path + path { animation-delay: -3s; }
+    }
+    @keyframes windows { from { opacity: .35; } to { opacity: 1; } }
+  </style>
+</svg>

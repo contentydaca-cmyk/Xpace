@@ -394,6 +394,85 @@
             text-align: left;
         }
 
+        .mode-choice {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-choice .retro-mode-card {
+            min-width: 0;
+            font: inherit;
+            text-align: left;
+        }
+
+        .mode-choice .retro-mode-header {
+            flex-wrap: wrap;
+            gap: 4px 8px;
+        }
+
+        .mode-choice .retro-mode-desc { display: block; }
+
+        .mode-help-button {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: 0;
+            border-radius: 12px;
+            color: var(--neon-cyan);
+            font: 700 1rem/1 system-ui, sans-serif;
+            cursor: pointer;
+        }
+
+        .mode-help-button[data-mode-guide="clearance"] { color: #ff83ba; }
+        .mode-help-button[data-mode-guide="boss-rush"],
+        .mode-help-button[data-mode-guide="expedition"] { color: #d3a5ff; }
+        .mode-help-button[data-mode-guide="blackbox"] { color: #ffce7e; }
+
+        .mode-help-button span {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            background: linear-gradient(150deg, #36264f, #121129 70%);
+            text-shadow: 0 0 8px currentColor;
+        }
+
+        .mode-help-button:is(:hover, :focus-visible) span {
+            box-shadow: 0 0 12px currentColor;
+        }
+
+        .mode-help-button:focus-visible,
+        .mode-choice .retro-mode-card:focus-visible {
+            outline: 2px solid #e9d5ff;
+            outline-offset: 2px;
+        }
+
+        .mode-help-dialog {
+            width: min(390px, calc(100% - 24px));
+            max-height: calc(100% - 24px);
+            margin: auto;
+            padding: clamp(14px, 4vw, 24px);
+            overflow: auto;
+            border: 1px solid #c084fc;
+            border-radius: 20px;
+            color: #f5ecff;
+            background: radial-gradient(ellipse at top left, #39234e, #13142e 65%);
+            box-shadow: 0 0 30px #a855f746, inset 0 1px #f0c5ff38;
+        }
+
+        .mode-help-dialog::backdrop { background: #070615c9; }
+        .mode-help-dialog h2 { color: var(--neon-cyan); font-size: .8rem; }
+        .mode-help-dialog h3 { margin-block: 8px 12px; color: #f0c5ff; font-size: 1rem; }
+        .mode-help-dialog p { font: 400 .92rem/1.5 system-ui, sans-serif; }
+        .mode-help-dialog p + p { margin-top: 10px; }
+        .mode-help-dialog form { margin-top: 16px; }
+
         .retro-mode-card {
             position: relative;
             background: rgba(7, 11, 30, 0.92);

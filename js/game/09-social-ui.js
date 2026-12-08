@@ -107,10 +107,20 @@
                 const rawPlayers = this.cloud.getCachedLeaderboard(this.pass.state, currentLvl);
                 const myUid = this.cloud.getLeaderboardUid();
 
-                const topPlayers = visibleLeaderboardProfiles(rawPlayers, myUid)
+                const rankedPlayers = visibleLeaderboardProfiles(rawPlayers, myUid)
                     .filter(p => Number(p[scoreKey]) > 0)
-                    .sort((a, b) => (Number(b[scoreKey]) || 0) - (Number(a[scoreKey]) || 0))
-                    .slice(0, 20);
+                    .sort((a, b) => (Number(b[scoreKey]) || 0) - (Number(a[scoreKey]) || 0));
+                const topPlayers = rankedPlayers.slice(0, 20);
+                const myRank = rankedPlayers.findIndex(p => p.uid === myUid) + 1;
+                const rankEl = document.getElementById('lbPersonalRank');
+                const rankStatus = document.getElementById('lbPersonalRankStatus');
+                if (rankEl) rankEl.textContent = myRank > 0 && myRank <= topPlayers.length && !(savedLocally && refreshing) ? `#${myRank}` : '—';
+                if (rankStatus) {
+                    rankStatus.textContent = refreshing ? 'ОБНОВЛЯЕТСЯ'
+                        : savedLocally ? 'ЛОКАЛЬНЫЙ ТОП'
+                        : !myRank ? 'НЕТ РЕЗУЛЬТАТА'
+                        : myRank > topPlayers.length ? 'ВНЕ ТОП-20' : '';
+                }
 
                 if (statusEl) {
                     const status = refreshing ? ' · ОБНОВЛЕНИЕ' : savedLocally ? ' · ЛОКАЛЬНЫЕ ДАННЫЕ' : '';

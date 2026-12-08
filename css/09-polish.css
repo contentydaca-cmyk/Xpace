@@ -665,7 +665,13 @@
             box-shadow: 0 0 9px rgba(255, 214, 10, 0.55);
         }
 
-#modeSelectOverlay .retro-card, .expedition-refit {
+#modeSelectOverlay > .retro-card {
+    /* Scroll the overlay, not the card: its corner marks stay at the real edges. */
+    flex: none;
+    padding-bottom: 28px;
+}
+
+.expedition-refit {
     max-height: 92dvh;
     overflow-y: auto;
 }

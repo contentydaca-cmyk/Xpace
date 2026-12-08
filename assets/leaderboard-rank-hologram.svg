@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="250" viewBox="0 0 260 250">
+  <defs>
+    <linearGradient id="edge" x2="100%" y2="100%"><stop stop-color="#f9d8ff"/><stop offset=".38" stop-color="#ff80dd"/><stop offset=".75" stop-color="#a58cff"/><stop offset="1" stop-color="#62edff"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="100%" x2="0" y2="0"><stop stop-color="#c080ff" stop-opacity=".65"/><stop offset="1" stop-color="#855cff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#844ee8" stop-opacity=".48"/><stop offset="1" stop-color="#6b38ca" stop-opacity="0"/></radialGradient>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="#c5bbff" stroke-opacity=".18" stroke-width=".7"/></pattern>
+    <path id="glass" d="M46 59Q130 41 214 59L226 75V153L214 171Q130 185 46 171L34 153V75Z"/>
+    <clipPath id="panel"><use href="#glass"/></clipPath>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .beam { animation: glow 4.8s ease-in-out infinite alternate }
+      .scan { animation: scan 4.1s linear infinite }
+      .ring { animation: orbit 6s linear infinite }
+    }
+    @keyframes glow { from { opacity: .45 } to { opacity: .94 } }
+    @keyframes scan { from { transform: translateY(-79px); opacity: 0 } 20%, 77% { opacity: .6 } to { transform: translateY(76px); opacity: 0 } }
+    @keyframes orbit { to { stroke-dashoffset: -100 } }
+  </style>
+  <ellipse cx="130" cy="122" rx="130" ry="121" fill="url(#halo)"/>
+  <path class="beam" d="M89 216 34 86Q130 34 226 86L171 216Z" fill="url(#beam)" opacity=".65"/>
+  <path d="M52 216Q130 197 208 216L202 227Q130 250 58 227Z" fill="#140f29" stroke="#8265ba" stroke-width="1.2"/>
+  <ellipse cx="130" cy="215" rx="78" ry="17" fill="#2a1e52" stroke="url(#edge)" stroke-width="1.5"/>
+  <ellipse cx="130" cy="215" rx="60" ry="11" fill="#dc8aff" fill-opacity=".22" stroke="#f3beff" stroke-opacity=".65"/>
+  <ellipse class="ring" cx="130" cy="215" rx="70" ry="14" pathLength="100" fill="none" stroke="#fce8ff" stroke-width="2.5" stroke-dasharray="9 41"/>
+  <use href="#glass" fill="none" stroke="#aa75ff" stroke-width="9" opacity=".22"/>
+  <use href="#glass" fill="#151436" fill-opacity=".89" stroke="url(#edge)" stroke-width="1.6"/>
+  <use href="#glass" fill="url(#lines)"/>
+  <g clip-path="url(#panel)"><path class="scan" d="M30 113Q130 121 230 113" fill="none" stroke="#a1fbff" stroke-width="1.6" opacity=".24"/></g>
+  <g fill="none" stroke="url(#edge)" stroke-linecap="round">
+    <path d="M42 92V77l9-11 22-4m114 0 22 4 9 11v15M42 137v15l9 11 22 4m114 0 22-4 9-11v-15" stroke-width="2.6"/>
+    <path d="m125 36 5-5 5 5-5 5Zm-18 154h46M17 104h7m-10 8h10m212-8h7m-7 8h10" opacity=".65"/>
+  </g>
+</svg>

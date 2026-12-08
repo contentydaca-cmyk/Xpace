@@ -68,15 +68,28 @@
                 ctx.translate(bs.x, bs.y);
                 ctx.scale(scale, scale);
                 if (bs.dataPacket) {
-                    if (driveScenery) this.drawDriveEnergyWake(ctx, '#ffb36b', 11.5, 28);
+                    const red = bs.dataPacket === 2;
+                    if (red) {
+                        ctx.save();
+                        ctx.rotate(bs.pulse * .35);
+                        ctx.strokeStyle = '#ff91ad';
+                        ctx.globalAlpha *= .65;
+                        ctx.lineWidth = 1.3;
+                        ctx.setLineDash([8, 9]);
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    if (driveScenery) this.drawDriveEnergyWake(ctx, red ? '#ff507e' : '#ffb36b', 11.5, 28);
                     const alloy = ctx.createLinearGradient(-11, -11, 11, 11);
-                    alloy.addColorStop(0, '#fff0b0');
-                    alloy.addColorStop(.42, '#c37149');
+                    alloy.addColorStop(0, red ? '#ffe0ee' : '#fff0b0');
+                    alloy.addColorStop(.42, red ? '#e03d72' : '#c37149');
                     alloy.addColorStop(1, '#472646');
-                    ctx.shadowColor = '#ffb36b';
+                    ctx.shadowColor = red ? '#ff507e' : '#ffb36b';
                     ctx.shadowBlur = 9;
                     ctx.fillStyle = alloy;
-                    ctx.strokeStyle = '#ffdfa5';
+                    ctx.strokeStyle = red ? '#ffc3da' : '#ffdfa5';
                     ctx.lineWidth = 1.4;
                     ctx.beginPath();
                     ctx.moveTo(-7, -11);
@@ -93,7 +106,7 @@
                     ctx.shadowBlur = 0;
                     ctx.fillStyle = '#291829';
                     ctx.fillRect(-6, -6, 12, 12);
-                    ctx.fillStyle = '#ffe095';
+                    ctx.fillStyle = red ? '#ffc3da' : '#ffe095';
                     ctx.fillRect(-3, -3, 6, 1.5);
                     ctx.fillRect(-3, 1, 4, 1.5);
                     ctx.restore();

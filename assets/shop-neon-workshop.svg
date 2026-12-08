@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+  <defs>
+    <linearGradient id="wall" x2=".14" y2="1"><stop stop-color="#080b19"/><stop offset=".52" stop-color="#30304a"/><stop offset="1" stop-color="#141622"/></linearGradient>
+    <linearGradient id="iron" x2=".18" y2="1"><stop stop-color="#121221"/><stop offset=".22" stop-color="#5c566f"/><stop offset=".43" stop-color="#323149"/><stop offset=".68" stop-color="#171a29"/><stop offset="1" stop-color="#090d18"/></linearGradient>
+    <linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#241d36"/><stop offset=".19" stop-color="#827388"/><stop offset=".32" stop-color="#44435c"/><stop offset=".55" stop-color="#151c2d"/><stop offset=".8" stop-color="#354c61"/><stop offset="1" stop-color="#151422"/></linearGradient>
+    <linearGradient id="concrete" x2="0" y2="1"><stop stop-color="#15131e"/><stop offset=".25" stop-color="#2c2639"/><stop offset="1" stop-color="#0a0d19"/></linearGradient>
+    <linearGradient id="copper" x2=".2" y2="1"><stop stop-color="#e3a7a0"/><stop offset=".23" stop-color="#795264"/><stop offset=".52" stop-color="#3a283c"/><stop offset=".83" stop-color="#785266"/><stop offset="1" stop-color="#231929"/></linearGradient>
+    <linearGradient id="lamp" x2="1" y2="0"><stop stop-color="#8dbbff"/><stop offset=".42" stop-color="#eee6ff"/><stop offset=".72" stop-color="#f9c7ec"/><stop offset="1" stop-color="#ae8dff"/></linearGradient>
+    <radialGradient id="rose"><stop stop-color="#ff7bbd" stop-opacity=".76"/><stop offset=".32" stop-color="#d557aa" stop-opacity=".33"/><stop offset="1" stop-color="#c2479c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cyan"><stop stop-color="#8afaff" stop-opacity=".73"/><stop offset=".29" stop-color="#39c4ed" stop-opacity=".31"/><stop offset="1" stop-color="#4389da" stop-opacity="0"/></radialGradient>
+    <radialGradient id="violet"><stop stop-color="#c3a4ff" stop-opacity=".63"/><stop offset=".32" stop-color="#9b75f7" stop-opacity=".27"/><stop offset="1" stop-color="#9659fa" stop-opacity="0"/></radialGradient>
+    <radialGradient id="steel" cx=".35" cy=".24" r=".8"><stop stop-color="#767d9d"/><stop offset=".36" stop-color="#363f57"/><stop offset=".65" stop-color="#1f2437"/><stop offset=".86" stop-color="#3d4861"/><stop offset="1" stop-color="#101322"/></radialGradient>
+    <radialGradient id="screen" cx=".36" cy=".28" r=".85"><stop stop-color="#24475a"/><stop offset="1" stop-color="#101625"/></radialGradient>
+    <radialGradient id="sump"><stop stop-color="#080911" stop-opacity=".94"/><stop offset="1" stop-color="#080911" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".72"><stop offset=".45" stop-color="#080615" stop-opacity="0"/><stop offset="1" stop-color="#070815" stop-opacity=".82"/></radialGradient>
+    <pattern id="wear" width="109" height="71" patternUnits="userSpaceOnUse">
+      <path d="m9 10 15-2m22 25 9-2m16 30 13-1m12-37 4-1M12 52l11-1m39-39 8-2M2 65l6-1" fill="none" stroke="#c8bdcc" stroke-opacity=".17" stroke-linecap="round"/>
+      <path d="m30 21 12-2m41 30 18-3M52 68l21-1m-59-34 7-1M93 9l8-2" fill="none" stroke="#090711" stroke-opacity=".52" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#0d101b"/><circle cx="6" cy="6" r="1.2" fill="#131321"/></pattern>
+    <clipPath id="scope"><rect x="1032" y="315" width="153" height="76" rx="13"/></clipPath>
+    <g id="bolt"><circle r="4" fill="#101321" stroke="#75677c" stroke-width=".8"/><path d="m-2 1 4-2" stroke="#ada0b0" stroke-opacity=".62"/></g>
+    <path id="blade" d="M0-9C-3-19-13-26-27-36q13-11 30-7Q19-31 9-8Z"/>
+    <path id="arch" d="M-90 665V452C-90 221 122 122 368 121h545c251 0 457 98 457 331v213"/>
+    <path id="trunk" d="M-25 187C92 186 112 200 166 242s139 36 198 13c83-31 188-135 267-166S798 65 874 99s166 101 434 93"/>
+    <linearGradient id="bench-surface" x2=".12" y2="1"><stop stop-color="#3b3046"/><stop offset=".34" stop-color="#635063"/><stop offset=".72" stop-color="#413448"/><stop offset="1" stop-color="#201c2c"/></linearGradient>
+    <linearGradient id="board-mask" x2=".25" y2="1"><stop stop-color="#386b61"/><stop offset=".65" stop-color="#234e4b"/><stop offset="1" stop-color="#122e35"/></linearGradient>
+    <linearGradient id="chip-case" x2=".18" y2="1"><stop stop-color="#565368"/><stop offset=".28" stop-color="#292a3a"/><stop offset="1" stop-color="#131520"/></linearGradient>
+    <linearGradient id="task-beam" gradientUnits="userSpaceOnUse" x1="262" y1="348" x2="262" y2="533"><stop stop-color="#ffbbdf" stop-opacity=".25"/><stop offset="1" stop-color="#f385c4" stop-opacity="0"/></linearGradient>
+    <g id="board-via"><circle r="1.5" fill="#c8b17e"/><circle r=".64" fill="#162b30"/></g>
+  </defs>
+  <style>
+    .breath{animation:breathe 7s ease-in-out infinite alternate}
+    .fan{transform-origin:1018px 548px;animation:spin 9s linear infinite}
+    .trace{animation:trace 4s linear infinite}
+    .steam{animation:drift 8s ease-out infinite;opacity:0}
+    .steam.second{animation-delay:-3.6s}
+    .weld{animation:weld 6.5s ease-out infinite}
+    .spark{animation:spark 6.5s ease-out infinite;opacity:0}
+    .spark.late{animation-delay:.12s}
+    .motes{animation:float 8s ease-in-out infinite alternate}
+    @keyframes breathe{from{opacity:.48}to{opacity:.92}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes trace{0%{transform:translateX(-32px)}100%{transform:translateX(148px)}}
+    @keyframes drift{0%{opacity:0;transform:translate(0,10px)}22%{opacity:.55}65%{opacity:.24}100%{opacity:0;transform:translate(-80px,-94px)}}
+    @keyframes weld{0%,43%,62%,100%{opacity:.20}45%,51%,56%{opacity:1}48%,53%{opacity:.56}}
+    @keyframes spark{0%,45%{opacity:0;transform:translate(0,0)}47%{opacity:1}57%,100%{opacity:0;transform:translate(var(--x),var(--y))}}
+    @keyframes float{from{opacity:.32;transform:translate(-8px,8px)}to{opacity:.7;transform:translate(12px,-9px)}}
+    @media(prefers-reduced-motion:reduce){.breath,.fan,.trace,.steam,.weld,.spark,.motes{animation:none}.trace{display:none}}
+  </style>
+
+  <!-- Curved shell, rolled ribs and suspended power lines -->
+  <rect width="1280" height="800" fill="url(#wall)"/>
+  <path d="M0 535V409C32 231 210 163 425 164h429c214-1 382 70 426 245v126Z" fill="#171925" stroke="#585067" stroke-width="3"/>
+  <path d="M0 472c172-22 296-29 481-29h320c179 0 306 10 479 30v102H0Z" fill="url(#iron)"/>
+  <path d="M0 472c172-22 296-29 481-29h320c179 0 306 10 479 30v102H0Z" fill="url(#wear)"/>
+  <ellipse cx="265" cy="390" rx="333" ry="272" fill="url(#rose)" opacity=".54"/>
+  <ellipse cx="1083" cy="407" rx="319" ry="289" fill="url(#cyan)" opacity=".48"/>
+  <path d="M306 550V376c0-110 80-157 185-157h300c105 0 185 47 185 157v174Z" fill="#171b29" stroke="#100f1e" stroke-width="14"/>
+  <path d="M325 552V376c0-96 68-139 166-139h299c97 0 166 43 166 139v176" fill="none" stroke="#5b536e" stroke-width="2"/>
+  <path d="M353 526V395c0-83 51-122 156-122h262c105 0 156 39 156 122v131M640 275v259" fill="none" stroke="#343345" stroke-width="3"/>
+  <path d="M366 358q274-14 548 0m-555 26q281-13 562 0m-566 32q285-11 570 0m-571 36q286-9 572 0m-573 39q287-7 574 0" fill="none" stroke="#403b50" opacity=".55"/>
+  <use href="#arch" fill="none" stroke="#0d0e1a" stroke-width="46"/>
+  <use href="#arch" fill="none" stroke="url(#iron)" stroke-width="36" transform="translate(0,-7)"/>
+  <use href="#arch" fill="none" stroke="#796b92" stroke-width="2" opacity=".67" transform="translate(0,-24)"/>
+  <use href="#arch" fill="none" stroke="#161625" stroke-width="3" transform="translate(0,-13)"/>
+  <use href="#trunk" fill="none" stroke="#080a13" stroke-width="12"/>
+  <use href="#trunk" fill="none" stroke="url(#copper)" stroke-width="6" transform="translate(0,-2)"/>
+  <path d="M36 0c12 108 105 134 212 155s130 39 126 104M1129 0c-3 64-57 96-116 114s-81 42-78 103" fill="none" stroke="#0d0d19" stroke-width="8"/>
+  <path d="M36 0c12 108 105 134 212 155s130 39 126 104M1129 0c-3 64-57 96-116 114s-81 42-78 103" fill="none" stroke="#59506b" stroke-width="2"/>
+  <ellipse class="breath" cx="643" cy="118" rx="328" ry="117" fill="url(#violet)"/>
+  <path d="M434 111q205-118 410 0" fill="none" stroke="#121423" stroke-width="24" stroke-linecap="round"/>
+  <path d="M434 106q205-118 410 0" fill="none" stroke="url(#chrome)" stroke-width="17" stroke-linecap="round"/>
+  <path d="M437 106q202-112 404 0" fill="none" stroke="url(#lamp)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M489 88q150-61 300 0" fill="none" stroke="#f6e4ff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>
+  <g fill="#afadc6" font-family="monospace" text-anchor="middle"><text x="640" y="158" letter-spacing="6" font-size="15">AFTER HOURS</text><text x="640" y="176" letter-spacing="4" font-size="8" opacity=".66">CUSTOM WORKS / BAY 07</text></g>
+
+  <!-- Scuffed floor, puddles and recessed turntable -->
+  <path d="M0 551Q640 510 1280 551v249H0Z" fill="url(#concrete)"/>
+  <path d="M0 551Q640 510 1280 551v249H0Z" fill="url(#wear)" opacity=".56"/>
+  <path d="M0 671c173-36 277-52 461-57m338 0c182 5 321 25 481 58M0 780c226-34 321-31 401-33m482 0c146 2 269 15 397 33" fill="none" stroke="#575068" stroke-width="2" opacity=".51"/>
+  <ellipse cx="641" cy="707" rx="373" ry="92" fill="url(#sump)"/>
+  <ellipse cx="640" cy="692" rx="246" ry="63" fill="url(#iron)" stroke="#151321" stroke-width="6"/>
+  <ellipse cx="640" cy="682" rx="228" ry="52" fill="#242539" stroke="#5d556b" stroke-width="2"/>
+  <ellipse cx="640" cy="682" rx="219" ry="47" fill="url(#wear)"/>
+  <path d="M469 648a228 52 0 0 1 352 4m-387 55a228 52 0 0 0 410-3" fill="none" stroke="url(#lamp)" stroke-opacity=".47" stroke-width="2" stroke-linecap="round"/>
+  <ellipse class="breath" cx="641" cy="743" rx="265" ry="46" fill="url(#violet)" opacity=".66"/>
+  <ellipse cx="209" cy="663" rx="227" ry="59" fill="url(#rose)" opacity=".6"/>
+  <ellipse cx="1082" cy="663" rx="241" ry="65" fill="url(#cyan)" opacity=".57"/>
+  <path d="M3 711q82-15 181-2t160 0m-301 19q106-9 176 0m684-25q81-10 212-1t161-5m-240 28q86-8 180 0" fill="none" stroke="url(#lamp)" stroke-width="2" stroke-linecap="round" opacity=".2"/>
+  <path d="M38 660c99 32 286-21 322 14s-72 55-18 89 168 17 223 37" fill="none" stroke="#0d0c16" stroke-width="9"/>
+  <path d="M38 659c99 31 286-21 322 14s-72 55-18 89 168 17 223 38" fill="none" stroke="#6f4d65" stroke-width="2.6"/>
+
+  <!-- Left bench: task lamp, tool rail and welding jig -->
+  <ellipse cx="147" cy="628" rx="233" ry="64" fill="url(#sump)"/>
+  <path d="M-13 345c11-24 49-39 100-43l128-1c38 1 56 21 55 53v101H-13Z" fill="url(#iron)" stroke="#45364c" stroke-width="3"/>
+  <path d="M12 347c21-23 59-28 88-29h108q47 0 45 46v72H12Z" fill="url(#mesh)"/>
+  <path d="M23 347H231" stroke="#968196" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 371q-11-8-6-18l7 8 8-3 2-10q13 13 0 23l4 44q0 7-6 7-6 0-6-7Z" fill="url(#chrome)" stroke="#a8a1ae"/>
+    <path d="M88 350v41m0 0 1 26" stroke="#a99aab" stroke-width="4"/><path d="m89 390 1 25" stroke="#946481" stroke-width="10"/>
+    <path d="M115 356q13-5 34 0v10q-17 7-34 0Z" fill="url(#chrome)" stroke="#a59db0"/><path d="M133 366v51" stroke="#aa8792" stroke-width="7"/>
+    <path d="M174 352q-4 28 12 30l-9 35m19-65q4 28-10 30l11 33" fill="none" stroke="#9d9caf" stroke-width="4"/><path d="m181 400-4 17m15-17 5 15" stroke="#8876a9" stroke-width="8"/>
+    <!-- Spare spanner and small tool details on the pegboard. -->
+    <path d="M213 363q-4-6 3-11l7 6 6-4q5 8-2 13l2 34q10 6 4 15l-7 2-6-4q-3-7 2-12l-2-35Z" fill="url(#chrome)" stroke="#aaa1b5" stroke-width=".9"/>
+    <circle cx="227" cy="411" r="2.6" fill="#161b29" stroke="#bca7b5" stroke-width=".7"/>
+    <path d="m50 378 3 34m33-18 6-1m-6 5 6-1m-6 5 6-1m-6 5 6-1m27-46q12-2 23 0m-9 16v25m48-4-4 15m20-15 4 15" fill="none" stroke="#efcadd" stroke-width="1" opacity=".52"/>
+    <circle cx="186" cy="383" r="3" fill="#303045" stroke="#b8aec4" stroke-width=".8"/>
+  </g>
+  <path d="M-8 514q124-17 310 4l40 26-19 74q-4 13-28 18H-8Z" fill="url(#iron)" stroke="#554759" stroke-width="2"/>
+  <!-- Brushed worktop with a rolled front lip and an inset repair mat. -->
+  <path d="M-13 517c78-21 227-25 323-6q31 6 36 24c-2 12-24 23-54 21C179 545 54 552-13 558Z" fill="url(#copper)" stroke="#89667c" stroke-width="1.5"/>
+  <path d="M-13 515c78-21 227-25 323-6q30 6 35 23c-7 12-28 17-58 14C176 534 55 543-13 550Z" fill="url(#bench-surface)" stroke="#956b80" stroke-width="1.3"/>
+  <path d="M-13 515c78-21 227-25 323-6q30 6 35 23c-7 12-28 17-58 14C176 534 55 543-13 550Z" fill="url(#wear)" opacity=".78"/>
+  <path d="M-4 551q181-15 294-3 32 3 49-9" fill="none" stroke="#e2a4bb" stroke-width="1" opacity=".44"/>
+  <path d="m83 522 23-22q4-4 10-4l91-3q7 0 11 3l18 24q3 6-6 7l-136 5q-16 0-11-10Z" fill="#232c3b" stroke="#696477" stroke-width="1.1"/>
+  <path d="m89 522 20-20m-14 26 130-5m-116-18 101-4m-106 9 109-4" fill="none" stroke="#6e8b9b" stroke-width=".7" opacity=".39"/>
+  <path d="M6 561q90-8 164-3m-164 26q90-8 164-3M6 608q90-8 164-3m21-50 103 7q17 1 15 15l-4 26q-1 10-15 10l-100-3Z" fill="none" stroke="#111320" stroke-width="3"/>
+  <path d="M65 567q14 5 30-1m-30 24q14 5 30-1m-30 24q14 5 30-1m132-37 39 3" fill="none" stroke="#9d7c92" stroke-width="3" stroke-linecap="round"/>
+  <!-- Lamp: machined swivel, ribbed shade, reflector and a luminous tube. -->
+  <path d="M230 348q35-5 70 0l40 159H173Z" fill="url(#task-beam)" class="breath"/>
+  <ellipse class="breath" cx="264" cy="403" rx="120" ry="100" fill="url(#rose)" opacity=".55"/>
+  <ellipse cx="246" cy="522" rx="103" ry="28" fill="url(#rose)" opacity=".38"/>
+  <path d="M86 270c35-68 96-51 138-18 25 19 34 39 35 79" fill="none" stroke="#10121e" stroke-width="12" stroke-linecap="round"/>
+  <path d="M86 268c35-68 96-51 138-18 25 19 34 39 35 79" fill="none" stroke="url(#copper)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M89 261c32-56 91-45 131-13 22 18 31 34 34 54" fill="none" stroke="#ebafbf" stroke-width="1.15" opacity=".53"/>
+  <circle cx="253" cy="303" r="8" fill="url(#chrome)" stroke="#a58299" stroke-width="1.3"/>
+  <use href="#bolt" x="253" y="303"/>
+  <path d="m252 309 16-2 6 9-20 4Z" fill="url(#chrome)" stroke="#98748b"/>
+  <path d="M222 346c6-25 18-38 37-39 23 0 40 17 47 37l2 5q-37 15-86 2Z" fill="url(#copper)" stroke="#a4778d" stroke-width="1.6"/>
+  <path d="M233 335q14-30 38-22m-29 19 5-8m1 8 5-8m1 7 5-7m1 7 5-7" fill="none" stroke="#e7aabf" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+  <path d="M224 347q39-8 83 0l-1 4q-35 15-82 1Z" fill="url(#chrome)" stroke="#c08fa7" stroke-width="1.3"/>
+  <path d="M231 350q35 8 70-1" fill="none" stroke="#f089c2" stroke-width="5" opacity=".35" stroke-linecap="round"/>
+  <path d="M232 350q35 8 68-1" fill="none" stroke="#ffe3ed" stroke-width="2.3" stroke-linecap="round"/>
+  <!-- Open logic board in perspective: solder traces, ICs and edge contacts. -->
+  <g transform="matrix(1 -.065 -.48 .61 115 481)">
+    <rect x="-3" y="7" width="102" height="62" rx="6" fill="#111524" opacity=".78"/>
+    <rect y="4" width="98" height="62" rx="5" fill="#13272e" stroke="#101c27" stroke-width="1.6"/>
+    <rect width="98" height="62" rx="5" fill="url(#board-mask)" stroke="#79a797" stroke-width="1.25"/>
+    <path d="M7 5h84v51H7z" fill="none" stroke="#b0c5a0" stroke-width=".7" stroke-dasharray="28 4 8 4" opacity=".64"/>
+    <path d="M11 36h12l8-7h8m-27 14h17l6-6h5m-26 12h28l8-7m-22 12h18l10-10m5-8h8l10-14h11M61 31h8l10-12m-17 20h11l12 9h6m-35-9 12 13h13M26 13h9l8 7v5m-26-7h18l4 6m7-12h15l5 5h9" fill="none" stroke="#c7a76d" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>
+    <use href="#board-via" x="12" y="36"/><use href="#board-via" x="14" y="49"/><use href="#board-via" x="78" y="19"/><use href="#board-via" x="90" y="22"/><use href="#board-via" x="80" y="52"/><use href="#board-via" x="26" y="13"/>
+    <path d="M42 25v-5m5 5v-5m5 5v-5m5 5v-5m5 5v-5M42 43v5m5-5v5m5-5v5m5-5v5m5-5v5M38 29h-6m6 5h-6m6 5h-6m32-10h6m-6 5h6m-6 5h6" stroke="#e1c79e" stroke-width="1.9"/>
+    <rect x="38" y="24" width="26" height="20" rx="2" fill="url(#chip-case)" stroke="#191d29"/>
+    <path d="M40 40V26h19m-14 6h12m-12 4h8" fill="none" stroke="#b8bac9" stroke-width=".8" opacity=".65"/>
+    <rect x="11" y="20" width="18" height="11" rx="1.4" fill="url(#chip-case)" stroke="#101b26"/>
+    <path d="M13 21v-3m5 3v-3m5 3v-3m5 3v-3M13 31v3m5-3v3m5-3v3m5-3v3m52-4v6m5-6v6m5-6v6" stroke="#d4c39e" stroke-width="1.5"/>
+    <path d="M66 56v5m5-5v5m5-5v5m5-5v5m5-5v5m5-5v5" stroke="#daba7c" stroke-width="2.5"/>
+    <circle cx="7" cy="7" r="2.5" fill="#1a2730" stroke="#cbb798"/><circle cx="91" cy="53" r="2.5" fill="#1a2730" stroke="#cbb798"/>
+    <rect x="72" y="8" width="6" height="4" rx="1" fill="#a9f4d3" class="breath"/>
+  </g>
+  <!-- Precision driver, loose fasteners and a bench tester with a dial. -->
+  <path d="m20 529 42-7 10 1-9 3-42 7Z" fill="url(#chrome)" stroke="#b6afbe" stroke-width=".8"/>
+  <path d="m18 527 22-4q6 1 6 5l-22 6q-8 1-6-7Z" fill="url(#copper)" stroke="#b8859d" stroke-width=".8"/>
+  <path d="m25 527 1 5m5-6 1 5m5-6 1 5" stroke="#35293e" stroke-width="1"/>
+  <use href="#bolt" x="62" y="538" transform="translate(0 181) scale(1 .66)"/>
+  <ellipse cx="74" cy="532" rx="4" ry="2.2" fill="none" stroke="#b3a6bd" stroke-width="1.1"/>
+  <path d="m225 507 17-22q3-4 12-5l47 2q8 1 12 8l8 18-14 11-59-1Z" fill="url(#chrome)" stroke="#bb91a9" stroke-width="1.2"/>
+  <path d="m231 507 19 7 55 1 13-8m-72-20 53 1" fill="none" stroke="#d4abbf" stroke-width="1" opacity=".63"/>
+  <path d="m247 491 39 1-3 12-43-1Z" fill="url(#screen)" stroke="#78a3af" stroke-width=".8"/>
+  <path d="m245 499 7 0 3-3 4 5 5-4 4 2h12" fill="none" stroke="#a1e9e0" stroke-width="1"/>
+  <ellipse cx="300" cy="500" rx="7" ry="5.3" fill="url(#steel)" stroke="#d2b7cd" stroke-width=".85"/>
+  <path d="m300 500 2-3m-46 12h3m4 0h3m4 0h3" stroke="#cbb3c8" stroke-width="1" stroke-linecap="round"/>
+  <ellipse class="weld" cx="273" cy="489" rx="42" ry="25" fill="url(#rose)" opacity=".2"/>
+  <path class="weld" d="M269 489h8m-4-4v8" stroke="#ffe0d4" stroke-width="1.4" stroke-linecap="round" opacity=".2"/>
+  <g fill="none" stroke-linecap="round">
+    <path class="spark" style="--x:-45px;--y:-44px" d="m269 489-5-5m8 1-1-5" stroke="#ffd3e2" stroke-width="1.6"/>
+    <path class="spark late" style="--x:37px;--y:-52px" d="m276 487 5-7m-3 10 6-2" stroke="#ffd3a5" stroke-width="1.8"/>
+    <path class="spark" style="--x:29px;--y:-23px" d="m277 492 7-3" stroke="#fff2e1" stroke-width="1.3"/>
+  </g>
+
+  <!-- Right station: glass oscilloscope and open turbine on a cradle -->
+  <path d="M1120 226v25c0 51-57 32-57 62m70-81v26c0 44 53 34 53 62" fill="none" stroke="#0a111c" stroke-width="9"/>
+  <path d="M1120 226v25c0 51-57 32-57 62m70-81v26c0 44 53 34 53 62" fill="none" stroke="#597391" stroke-width="2"/>
+  <path d="M1015 328q2-25 25-28h135q24 3 29 28v58q-4 24-27 25h-138q-24-3-24-26Z" fill="url(#chrome)" stroke="#638196" stroke-width="2"/>
+  <rect x="1032" y="315" width="153" height="76" rx="13" fill="url(#screen)" stroke="#4e7189"/>
+  <g clip-path="url(#scope)">
+    <path d="M1032 335h153m-153 19h153m-153 19h153m-132-58v76m27-76v76m27-76v76m27-76v76m27-76v76" fill="none" stroke="#77d9eb" opacity=".19"/>
+    <path d="M1038 355c12 0 15-10 22-10s12 20 21 20 11-32 21-32 9 30 20 30 12-14 21-14 11 6 18 6h18" fill="none" stroke="#a1f0ff" stroke-width="1.6"/>
+    <ellipse class="trace" cx="1035" cy="353" rx="24" ry="69" fill="url(#cyan)" opacity=".46"/>
+    <path d="M1024 320h130l-80 75h-24Z" fill="#b9e1fc" opacity=".07"/>
+  </g>
+  <path d="M1049 401h16m7 0h4m7 0h4m64 0h12" stroke="#88ddec" stroke-width="2" stroke-linecap="round" opacity=".77"/>
+  <path d="M1093 412v16q0 9-27 13h80q-26-4-26-13v-16" fill="url(#iron)" stroke="#56627b"/>
+  <ellipse cx="1090" cy="658" rx="261" ry="65" fill="url(#sump)"/>
+  <path d="M938 627c-10-45-20-101 19-117 44-19 155-11 244-19 39-3 54-22 68-54" fill="none" stroke="#10101c" stroke-width="16"/>
+  <path d="M937 625c-10-45-20-101 19-117 44-19 155-11 244-19 39-3 54-22 68-54" fill="none" stroke="url(#copper)" stroke-width="8"/>
+  <path d="M979 603q-30 4-40 25l-8 17q143 11 309-1l-12-23q-12-19-35-20Z" fill="url(#iron)" stroke="#626075" stroke-width="2"/>
+  <path d="M965 638q118 9 251-2m-262-8q135 9 271-2" fill="none" stroke="#816b81" stroke-opacity=".6"/>
+  <path d="M1094 571q13 58 55 55m-117-43q-14 34-37 40" fill="none" stroke="#5d6176" stroke-width="12"/>
+  <path d="M1015 466q98-29 175 2c46 21 50 91 11 120-42 30-116 42-190 35Z" fill="url(#chrome)" stroke="#71839b" stroke-width="2"/>
+  <path d="M1051 478c52-18 98-13 145 3m-130 113c63-2 104-14 145-41m-139 28c43-4 80-13 109-29" fill="none" stroke="#a5b1c5" stroke-width="2" opacity=".66"/>
+  <path d="M1100 473c29 7 46 101 18 126m15-130c30 6 43 92 19 120m14-117c26 11 34 76 16 103" fill="none" stroke="#121723" stroke-width="8"/>
+  <path d="M1103 472c26 9 43 101 15 126m19-130c26 8 40 94 16 119m16-114c24 12 32 76 14 101" fill="none" stroke="#70778f" stroke-width="2"/>
+  <path d="M1097 515q64-14 112-9m-107 29q64-15 116-11" fill="none" stroke="#85d8e8" stroke-width="2" opacity=".69"/>
+  <circle cx="1018" cy="548" r="83" fill="url(#steel)" stroke="#1d2537" stroke-width="4"/>
+  <circle cx="1018" cy="548" r="70" fill="#141a2a" stroke="#8291aa" stroke-width="2"/>
+  <circle cx="1018" cy="548" r="57" fill="url(#screen)" stroke="#476d88" stroke-width="2"/>
+  <path d="M948 528a72 72 0 0 1 141 5m-139 38a72 72 0 0 0 137 0" fill="none" stroke="#91d9f0" stroke-width="2" opacity=".56"/>
+  <g class="fan"><g transform="translate(1018 548) scale(1.16)" fill="url(#chrome)" stroke="#849fb7" stroke-width=".85">
+    <use href="#blade"/><use href="#blade" transform="rotate(60)"/><use href="#blade" transform="rotate(120)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(240)"/><use href="#blade" transform="rotate(300)"/>
+  </g></g>
+  <circle cx="1018" cy="548" r="17" fill="url(#steel)" stroke="#97c0d2" stroke-width="1.4"/>
+  <circle cx="1018" cy="548" r="5" fill="#d1f7ff"/>
+  <ellipse class="breath" cx="1018" cy="548" rx="66" ry="63" fill="url(#cyan)" opacity=".73"/>
+  <use href="#bolt" x="1018" y="471"/><use href="#bolt" x="951" y="509"/><use href="#bolt" x="951" y="586"/><use href="#bolt" x="1018" y="625"/><use href="#bolt" x="1084" y="586"/><use href="#bolt" x="1084" y="509"/>
+  <ellipse class="steam" cx="1152" cy="467" rx="82" ry="32" fill="url(#cyan)"/>
+  <ellipse class="steam second" cx="1175" cy="473" rx="102" ry="43" fill="url(#violet)"/>
+
+  <g class="motes" fill="#e9c3ee" opacity=".5"><circle cx="74" cy="200" r="1.5"/><circle cx="322" cy="290" r="1.4"/><circle cx="523" cy="109" r="1.3"/><circle cx="730" cy="133" r="1.7"/><circle cx="874" cy="166" r="1.2"/><circle cx="1220" cy="265" r="1.5"/><circle cx="908" cy="620" r="1.4"/><circle cx="761" cy="755" r="1.6"/><circle cx="521" cy="718" r="1.1"/><circle cx="362" cy="625" r="1.5"/></g>
+  <rect width="1280" height="800" fill="url(#vignette)"/>
+</svg>

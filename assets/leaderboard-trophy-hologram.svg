@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="250" viewBox="0 0 260 250">
+  <defs>
+    <linearGradient id="edge" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#e8ffff"/><stop offset=".34" stop-color="#59f1ff"/><stop offset=".67" stop-color="#aa8dff"/><stop offset="1" stop-color="#ff8cde"/></linearGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="90%" y2="100%"><stop stop-color="#67eeff" stop-opacity=".54"/><stop offset=".47" stop-color="#526af7" stop-opacity=".13"/><stop offset="1" stop-color="#e65bf6" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="beam" x1="0%" y1="100%" x2="0%" y2="0%"><stop stop-color="#5af5ff" stop-opacity=".58"/><stop offset="1" stop-color="#9274ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#658cff" stop-opacity=".34"/><stop offset=".50" stop-color="#a75eff" stop-opacity=".16"/><stop offset="1" stop-color="#502181" stop-opacity="0"/></radialGradient>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="#b5f9ff" stroke-opacity=".27" stroke-width=".65"/></pattern>
+    <path id="cup" d="M80 47Q130 36 180 47L176 67C172 106 156 129 138 136Q136 155 147 162L164 168Q168 171 168 179Q130 188 92 179Q92 171 96 168L113 162Q124 155 122 136C104 129 88 106 84 67Z"/>
+    <clipPath id="cup-mask"><use href="#cup"/></clipPath>
+  </defs>
+  <style>
+    .scan { opacity: .64 }
+    @media (prefers-reduced-motion: no-preference) {
+      .float { animation: hover 4.2s ease-in-out infinite }
+      .scan { animation: sweep 3.8s linear infinite }
+      .orbit { animation: orbit 5s linear infinite }
+      .beam { animation: breathe 4.2s ease-in-out infinite }
+      .dust { animation: rise 3.8s ease-in infinite }
+      .dust.late { animation-delay: -1.9s }
+    }
+    @keyframes hover { 0%, 100% { transform: translateY(2px) } 50% { transform: translateY(-9px) } }
+    @keyframes sweep { from { transform: translateY(-101px) } to { transform: translateY(87px) } }
+    @keyframes orbit { to { stroke-dashoffset: -100 } }
+    @keyframes breathe { 0%, 100% { opacity: .54 } 50% { opacity: 1 } }
+    @keyframes rise { from { transform: translateY(12px); opacity: 0 } 28% { opacity: .9 } to { transform: translateY(-36px); opacity: 0 } }
+  </style>
+  <ellipse cx="130" cy="124" rx="127" ry="116" fill="url(#halo)"/>
+  <g class="beam">
+    <path d="M89 216L55 104Q130 54 205 104L171 216Q130 227 89 216Z" fill="url(#beam)" opacity=".56"/>
+    <path d="M89 216L65 135M171 216l24-81" fill="none" stroke="url(#beam)" stroke-width="1.5"/>
+  </g>
+  <path d="M52 216Q130 197 208 216L202 227Q130 250 58 227Z" fill="#100e28" stroke="#7762b3" stroke-width="1.2"/>
+  <ellipse cx="130" cy="215" rx="78" ry="17" fill="#222152" stroke="url(#edge)" stroke-width="1.5"/>
+  <ellipse cx="130" cy="215" rx="60" ry="11" fill="#77e9ff" fill-opacity=".17" stroke="#abf6ff" stroke-opacity=".58"/>
+  <ellipse class="orbit" cx="130" cy="215" rx="70" ry="14" pathLength="100" fill="none" stroke="#defbff" stroke-width="2.5" stroke-dasharray="11 39"/>
+  <g class="float">
+    <path d="M83 58C45 43 43 72 61 91C75 105 86 103 96 111M177 58C215 43 217 72 199 91C185 105 174 103 164 111" fill="none" stroke="#816dff" stroke-width="11" stroke-opacity=".23"/>
+    <path d="M83 58C45 43 43 72 61 91C75 105 86 103 96 111M177 58C215 43 217 72 199 91C185 105 174 103 164 111" fill="none" stroke="url(#edge)" stroke-width="3.2"/>
+    <use href="#cup" fill="none" stroke="#776bff" stroke-width="9" stroke-opacity=".22"/>
+    <use href="#cup" fill="url(#glass)" stroke="url(#edge)" stroke-width="2.5"/>
+    <g clip-path="url(#cup-mask)">
+      <path d="M77 45H185V186H77Z" fill="url(#lines)"/>
+      <path d="M88 58Q97 114 124 128M171 57Q162 112 140 126M98 174Q130 180 162 174" fill="none" stroke="#b8eaff" stroke-opacity=".55" stroke-width="1.2"/>
+      <g class="scan"><path d="M78 99H182v8H78Z" fill="#92edff" opacity=".25"/><path d="M78 106H182" stroke="#e4ffff" stroke-width="1.8"/></g>
+    </g>
+    <ellipse cx="130" cy="48" rx="50" ry="8" fill="#78e9ff" fill-opacity=".18" stroke="url(#edge)" stroke-width="1.7"/>
+    <path d="M130 66l5.4 11 12 1.7-8.7 8.5 2.1 12-10.8-5.7-10.8 5.7 2.1-12-8.7-8.5 12-1.7Z" fill="#e1faff" fill-opacity=".75" stroke="#d1b9ff" stroke-width="1.2"/>
+    <path d="M112 109q18 7 36 0" fill="none" stroke="#edb1ff" stroke-opacity=".68"/>
+  </g>
+  <g class="dust" fill="#9ef4ff" opacity=".48"><circle cx="73" cy="153" r="1.7"/><circle cx="184" cy="167" r="1.3"/><circle cx="151" cy="195" r="1.7"/></g>
+  <g class="dust late" fill="#f4aaff" opacity=".54"><circle cx="97" cy="187" r="1.6"/><circle cx="206" cy="134" r="1.4"/><circle cx="69" cy="176" r="1.3"/></g>
+</svg>

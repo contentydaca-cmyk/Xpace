@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Xpace 2.5 - Boss Animation Update</title>
-    <link rel="stylesheet" href="./css/01-base.css?v=2.5.0">
+    <title>Xpace 2.5.1</title>
+    <link rel="stylesheet" href="./css/01-base.css?v=2.5.1">
     <link rel="stylesheet" href="./css/02-menu.css?v=2.5.0">
     <link rel="stylesheet" href="./css/03-profile-hangar.css?v=2.5.0">
     <link rel="stylesheet" href="./css/04-neon-pass.css?v=2.5.0">
     <link rel="stylesheet" href="./css/05-menu-themes.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/06-online-shop.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/06-online-shop.css?v=2.5.1-gallery">
     <link rel="stylesheet" href="./css/07-rewards-settings.css?v=2.5.0">
     <link rel="stylesheet" href="./css/08-contracts.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/09-polish.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/09-polish.css?v=2.5.1">
     <link rel="stylesheet" href="./css/10-intro.css?v=2.5.0">
     <link rel="stylesheet" href="./css/11-type.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/12-profile-skins.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/12-profile-skins.css?v=2.5.1-profile-motion">
     <link rel="stylesheet" href="./css/13-terminal.css?v=2.5.0">
     <link rel="stylesheet" href="./css/14-upgrades.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/15-capsules.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/16-account-levels.css?v=2.5.0">
-    <link rel="stylesheet" href="./css/17-blackbox.css?v=2.5.0">
+    <link rel="stylesheet" href="./css/15-capsules.css?v=2.5.1">
+    <link rel="stylesheet" href="./css/16-account-levels.css?v=2.5.1">
+    <link rel="stylesheet" href="./css/17-blackbox.css?v=2.5.1">
 </head>
 <body class="xpace-booting">
     <section id="xpaceTerminal" class="boot-terminal" aria-labelledby="terminalLanguageHeading" translate="no" hidden>
@@ -65,7 +65,7 @@
                 </svg>
                 <span>XPACE // ARCADE SYSTEM</span>
             </div>
-            <span class="xpace-intro__build">NEON LINK · BUILD 2.5</span>
+            <span class="xpace-intro__build">NEON LINK · BUILD 2.5.1</span>
         </header>
 
         <div class="xpace-intro__core">
@@ -316,7 +316,7 @@
 
                 <div id="hmLogoTrigger" class="hm-logo-wrap" style="cursor:pointer;" title="Xpace">
                     <div class="hm-title-top">Xpace</div>
-                    <div class="hm-title-sub">2.5</div>
+                    <div class="hm-title-sub">2.5.1</div>
                 </div>
 
                 <!-- Карточка Игрового Профиля и кнопка Настроек в меню -->
@@ -502,50 +502,98 @@
                 <p class="retro-subtitle" style="margin-bottom:10px;">ВЫБЕРИТЕ ПРОТОКОЛ ВЫЛЕТА</p>
 
                 <div class="mode-cards-list">
-                    <div id="btnStartDriveMode" class="retro-mode-card" role="button" tabindex="0">
-                        <div class="retro-mode-header">
-                            <span class="retro-mode-name" style="display:flex; align-items:center; gap:7px;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2" fill="rgba(0,245,212,0.2)"/></svg>
-                                <span>ДРАЙВ</span>
+                    <div class="mode-choice">
+                        <button id="btnStartDriveMode" class="retro-mode-card" type="button">
+                            <span class="retro-mode-header">
+                                <span class="retro-mode-name" style="display:flex; align-items:center; gap:7px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2" fill="rgba(0,245,212,0.2)"/></svg>
+                                    <span>ДРАЙВ</span>
+                                </span>
+                                <span class="retro-mode-tag">КЛАССИКА</span>
                             </span>
-                            <span class="retro-mode-tag">КЛАССИКА</span>
-                        </div>
-                        <div class="retro-mode-desc">
-                            Скоростной слалом между лазерами, дронами и ЭМИ-минами. Делай <strong style="color:#f472b6;">Опасные обгоны</strong> впритирку. Синие искры заряжают установленный супер.
-                        </div>
+                            <span class="retro-mode-desc">
+                                Скоростной слалом между лазерами, дронами и ЭМИ-минами. Делай <strong style="color:#f472b6;">Опасные обгоны</strong> впритирку. Синие искры заряжают установленный супер.
+                            </span>
+                        </button>
+                        <button class="mode-help-button" type="button" data-mode-guide="drive" aria-label="Как играть: Драйв" aria-haspopup="dialog" aria-controls="modeHelpDialog"><span aria-hidden="true">?</span></button>
                     </div>
 
-                    <div id="btnStartClearanceMode" class="retro-mode-card clearance" role="button" tabindex="0">
-                        <div class="retro-mode-header">
-                            <span class="retro-mode-name" style="display:flex; align-items:center; gap:7px;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0a78" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="#ffbe0b"/></svg>
-                                <span>ЗАЧИСТКА</span>
+                    <div class="mode-choice">
+                        <button id="btnStartClearanceMode" class="retro-mode-card clearance" type="button">
+                            <span class="retro-mode-header">
+                                <span class="retro-mode-name" style="display:flex; align-items:center; gap:7px;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff0a78" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2" fill="#ffbe0b"/></svg>
+                                    <span>ЗАЧИСТКА</span>
+                                </span>
                             </span>
-                        </div>
-                        <div class="retro-mode-desc">
-                            Корабль автоматически стреляет лазерами по метеоритам с разным <strong style="color:#ffd60a;">HP</strong>. Взрывай <strong style="color:#ff9f1c;">детонирующие ядра</strong>, лови <strong style="color:#4ade80;">баффы пушек</strong> и уворачивайся от <strong style="color:#ef4444;">дебаффов</strong>!
-                        </div>
+                            <span class="retro-mode-desc">
+                                Корабль автоматически стреляет лазерами по метеоритам с разным <strong style="color:#ffd60a;">HP</strong>. Взрывай <strong style="color:#ff9f1c;">детонирующие ядра</strong>, лови <strong style="color:#4ade80;">баффы пушек</strong> и уворачивайся от <strong style="color:#ef4444;">дебаффов</strong>!
+                            </span>
+                        </button>
+                        <button class="mode-help-button" type="button" data-mode-guide="clearance" aria-label="Как играть: Зачистка" aria-haspopup="dialog" aria-controls="modeHelpDialog"><span aria-hidden="true">?</span></button>
                     </div>
-                    <button id="btnStartBossRush" class="retro-mode-card boss-rush-mode-card" type="button">
-                        <span class="retro-mode-header">
-                            <span class="retro-mode-name boss-rush-mode-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 7 20 5 21 14 17 20 12 22 7 20 3 14 4 5 9 7Z"/><path d="m7 12 3 2m7-2-3 2m-4 4h4"/></svg>БОСС-РАШ</span>
-                            <span class="retro-mode-tag">РЕКОРД <span id="startBossRushBest">0</span></span>
-                        </span>
-                        <span class="retro-mode-desc">Бесконечная серия боёв. Каждый босс сильнее предыдущего. Стреляй автолазерами и лови фиолетовые кристаллы.</span>
-                    </button>
-                    <button id="btnStartExpedition" class="retro-mode-card expedition-card" type="button">
-                        <span class="retro-mode-name expedition-name"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7z" fill="#9060c8"/><circle cx="12" cy="12" r="1" fill="#fff"/></svg>ЭКСПЕДИЦИЯ</span>
-                        <span class="retro-mode-desc">Чередуй слалом и бой. Между секторами выбирай улучшение или штраф. Каждый четвёртый сектор охраняет босс.</span>
-                    </button>
-                    <button id="btnStartBlackbox" class="retro-mode-card blackbox-mode-card" type="button">
-                        <span class="retro-mode-name blackbox-mode-name">[[xp:account-rank]] <span>ЧЁРНЫЙ ЯЩИК</span></span>
-                        <span class="retro-mode-desc">Лови янтарные пакеты данных. На контрольных точках выбирай эвакуацию или риск ради большего множителя.</span>
-                        <span class="blackbox-record"><span>Рекорд данных</span> <strong id="startBlackboxBest">0</strong></span>
-                    </button>
+                    <div class="mode-choice">
+                        <button id="btnStartBossRush" class="retro-mode-card boss-rush-mode-card" type="button">
+                            <span class="retro-mode-header">
+                                <span class="retro-mode-name boss-rush-mode-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 15 7 20 5 21 14 17 20 12 22 7 20 3 14 4 5 9 7Z"/><path d="m7 12 3 2m7-2-3 2m-4 4h4"/></svg>БОСС-РАШ</span>
+                                <span class="retro-mode-tag">РЕКОРД <span id="startBossRushBest">0</span></span>
+                            </span>
+                            <span class="retro-mode-desc">Бесконечная серия боёв. Каждый босс сильнее предыдущего. Стреляй автолазерами и лови фиолетовые кристаллы.</span>
+                        </button>
+                        <button class="mode-help-button" type="button" data-mode-guide="boss-rush" aria-label="Как играть: Босс-раш" aria-haspopup="dialog" aria-controls="modeHelpDialog"><span aria-hidden="true">?</span></button>
+                    </div>
+                    <div class="mode-choice">
+                        <button id="btnStartExpedition" class="retro-mode-card expedition-card" type="button">
+                            <span class="retro-mode-name expedition-name"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-7 3 3-7z" fill="#9060c8"/><circle cx="12" cy="12" r="1" fill="#fff"/></svg>ЭКСПЕДИЦИЯ</span>
+                            <span class="retro-mode-desc">Чередуй слалом и бой. Между секторами выбирай улучшение или штраф. Каждый четвёртый сектор охраняет босс.</span>
+                        </button>
+                        <button class="mode-help-button" type="button" data-mode-guide="expedition" aria-label="Как играть: Экспедиция" aria-haspopup="dialog" aria-controls="modeHelpDialog"><span aria-hidden="true">?</span></button>
+                    </div>
+                    <div class="mode-choice">
+                        <button id="btnStartBlackbox" class="retro-mode-card blackbox-mode-card" type="button">
+                            <span class="retro-mode-name blackbox-mode-name">[[xp:account-rank]] <span>ЧЁРНЫЙ ЯЩИК</span></span>
+                            <span class="retro-mode-desc">Собирай данные в шести секторах. У маяка выбирай: эвакуироваться или лететь дальше. В красном коридоре угрозы быстрее, зато красные пакеты стоят вдвое больше.</span>
+                            <span class="blackbox-record"><span>Рекорд данных</span> <strong id="startBlackboxBest">0</strong></span>
+                        </button>
+                        <button class="mode-help-button" type="button" data-mode-guide="blackbox" aria-label="Как играть: Чёрный ящик" aria-haspopup="dialog" aria-controls="modeHelpDialog"><span aria-hidden="true">?</span></button>
+                    </div>
                 </div>
 
                 <button id="btnCloseModeSelect" class="btn-secondary" type="button">◀ НАЗАД В МЕНЮ</button>
             </div>
+            <dialog id="modeHelpDialog" class="mode-help-dialog" aria-labelledby="modeHelpHeading">
+                <h2 id="modeHelpHeading">Как играть</h2>
+                <div class="mode-help-copy">
+                    <section id="modeGuide-drive" hidden>
+                        <h3>ДРАЙВ</h3>
+                        <p>Маневрируй между лазерами, дронами и ЭМИ-минами. Чем дольше продержишься, тем больше очков наберёшь.</p>
+                        <p>Пролетай впритирку к угрозам, не касаясь их: опасные обгоны повышают комбо. Собирай синие искры, чтобы зарядить установленный супер.</p>
+                    </section>
+                    <section id="modeGuide-clearance" hidden>
+                        <h3>ЗАЧИСТКА</h3>
+                        <p>Наводи корабль на метеориты: лазеры стреляют автоматически. Следи за прочностью целей и уходи с их траектории, если не успеваешь их разбить.</p>
+                        <p>Взрывай детонирующие ядра, подбирай зелёные усиления оружия и избегай красных ослаблений.</p>
+                    </section>
+                    <section id="modeGuide-boss-rush" hidden>
+                        <h3>БОСС-РАШ</h3>
+                        <p>Победи как можно больше боссов подряд. Направляй автоматические лазеры на босса и покидай подсвеченные зоны до начала атаки.</p>
+                        <p>Лови фиолетовые искры: каждая выпускает самонаводящийся снаряд по боссу.</p>
+                    </section>
+                    <section id="modeGuide-expedition" hidden>
+                        <h3>ЭКСПЕДИЦИЯ</h3>
+                        <p>Выполняй цель, указанную на экране сектора: уклоняйся от угроз в зонах слалома и уничтожай цели в боевых зонах. Каждый четвёртый сектор — бой с боссом.</p>
+                        <p>Между секторами выбирай один из предложенных вариантов: улучшение или штраф, в зависимости от этапа.</p>
+                    </section>
+                    <section id="modeGuide-blackbox" hidden>
+                        <h3>ЧЁРНЫЙ ЯЩИК</h3>
+                        <p>Собирай пакеты данных и добирайся до маяка. На маяке можно эвакуироваться и сохранить данные с наградой в Искрах или рискнуть и лететь дальше.</p>
+                        <p>Всего шесть секторов. В красном коридоре угрозы быстрее, появляется луч-сканер, зато красные пакеты дают вдвое больше данных. При крушении данные вылета сгорят.</p>
+                    </section>
+                </div>
+                <form method="dialog">
+                    <button class="btn-secondary" type="submit" autofocus>Понятно</button>
+                </form>
+            </dialog>
         </div>
 
         <aside id="expeditionHud" class="hidden" aria-label="Цель сектора">
@@ -563,22 +611,25 @@
         </div>
 
         <aside id="blackboxHud" aria-label="Чёрный ящик" hidden>
-            <span class="blackbox-hud-field"><small>Отрезок</small><strong id="blackboxLeg">1 / 6</strong></span>
-            <span class="blackbox-hud-field"><small>Пакеты</small><strong id="blackboxPacketCount">0 ×1</strong></span>
-            <span class="blackbox-hud-field"><small>До точки</small><strong id="blackboxTime">16s</strong></span>
+            <div class="blackbox-hud-heading"><strong id="blackboxSector">Пояс обломков</strong><span id="blackboxLeg">1 / 6</span></div>
+            <div class="blackbox-hud-field"><small id="blackboxRoute">Обычный маршрут</small><strong id="blackboxPacketCount">0 ×1</strong></div>
+            <div class="blackbox-hud-field"><small>До маяка, сек.</small><strong id="blackboxTime">16</strong></div>
             <span class="blackbox-meter" aria-hidden="true"><i id="blackboxMeter"></i></span>
         </aside>
         <dialog id="blackboxCheckpoint" class="retro-card blackbox-checkpoint" aria-labelledby="blackboxCheckpointHeading">
-            <h2 id="blackboxCheckpointHeading" class="retro-main-title">Контрольная точка</h2>
+            <p class="blackbox-kicker">[[xp:account-rank]] <span>МАЯК ЭВАКУАЦИИ</span></p>
+            <h2 id="blackboxCheckpointHeading" class="retro-main-title">Связь установлена</h2>
             <div class="blackbox-payout">
                 <span>Данные к эвакуации <strong id="blackboxExitData">0</strong></span>
-                <span>Искры за эвакуацию <strong id="blackboxExitSparks">+0 [[xp:spark]]</strong></span>
+                <span>Искры за эвакуацию <strong><span id="blackboxExitSparks">+0</span> [[xp:spark]]</strong></span>
             </div>
-            <p>Дальше угрозы быстрее. При крушении данные этого вылета сгорят.</p>
+            <button id="btnBlackboxExtract" class="btn-primary" type="button" autofocus>Эвакуироваться</button>
+            <div class="blackbox-next"><small>Следующий сектор</small> <strong id="blackboxNextSector">Теневая орбита</strong> <b id="blackboxNextMultiplier">×1.35</b></div>
             <div class="blackbox-actions">
-                <button id="btnBlackboxExtract" class="btn-primary" type="button" autofocus>Эвакуироваться</button>
-                <button id="btnBlackboxContinue" class="btn-secondary" type="button"><span>Продолжить</span> <strong id="blackboxNextMultiplier">×1.35</strong></button>
+                <button id="btnBlackboxContinue" class="btn-secondary" type="button"><strong>Обычный маршрут</strong><small>Янтарные пакеты</small></button>
+                <button id="btnBlackboxRed" class="btn-secondary" type="button"><strong>Красный коридор</strong><small>Луч-сканер · красные пакеты ×2</small></button>
             </div>
+            <p class="blackbox-warning">При крушении данные вылета сгорят.</p>
         </dialog>
 
         <!-- Экран паузы -->
@@ -1192,6 +1243,17 @@
 
         <!-- Таблица лидеров по режимам -->
         <div id="leaderboardOverlay" class="overlay hidden">
+            <div class="lb-hologram-pair">
+                <div class="lb-hologram lb-rank-hologram">
+                    <img src="./assets/leaderboard-rank-hologram.svg" width="260" height="250" loading="lazy" decoding="async" alt="" aria-hidden="true">
+                    <div class="lb-rank-projection" role="status">
+                        <span class="lb-rank-caption">ТВОЁ МЕСТО</span>
+                        <strong id="lbPersonalRank">—</strong>
+                        <span id="lbPersonalRankStatus" class="lb-rank-note"></span>
+                    </div>
+                </div>
+                <img class="lb-hologram lb-trophy-hologram" src="./assets/leaderboard-trophy-hologram.svg" width="260" height="250" loading="lazy" decoding="async" alt="" aria-hidden="true">
+            </div>
             <div class="card lb-card">
                 <div class="lb-header">
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -1617,7 +1679,7 @@
     <script src="./js/01-config.js?v=2.5.0"></script>
     <script src="./js/02-firebase.js?v=2.5.0"></script>
     <script src="./js/03-icons.js?v=2.5.0"></script>
-    <script src="./js/04-profile-data.js?v=2.5.0"></script>
+    <script src="./js/04-profile-data.js?v=2.5.1-profile-motion"></script>
     <script src="./js/05-ship-data.js?v=2.5.0"></script>
     <script src="./js/06-trail-art.js?v=2.5.0"></script>
     <script src="./js/06-cosmetic-data.js?v=2.5.0"></script>
@@ -1628,15 +1690,16 @@
     <script src="./js/08-cloud-save.js?v=2.5.0"></script>
     <script src="./js/09-audio.js?v=2.5.0"></script>
     <script src="./js/10-neon-pass.js?v=2.5.0"></script>
-    <script src="./js/11-language.js?v=2.5.0"></script>
+    <script src="./js/11-language.js?v=2.5.1-profile-motion"></script>
     <script src="./js/game/01-core.js?v=2.5.0"></script>
     <script src="./js/game/02-ship-models.js?v=2.5.0"></script>
     <script src="./js/game/02-ships.js?v=2.5.0"></script>
     <script src="./js/game/02-trails.js?v=2.5.0"></script>
     <script src="./js/game/03-backgrounds.js?v=2.5.0"></script>
     <script src="./js/game/03-drive-city.js?v=2.5.0"></script>
+    <script src="./js/game/03-mode-scenery.js?v=2.5.1-space-traffic"></script>
     <script src="./js/game/04-dev-tools.js?v=2.5.0"></script>
-    <script src="./js/game/05-events.js?v=2.5.0"></script>
+    <script src="./js/game/05-events.js?v=2.5.1"></script>
     <script src="./js/game/06-daily-rewards.js?v=2.5.0"></script>
     <script src="./js/game/07-profile-ui.js?v=2.5.0"></script>
     <script src="./js/game/07-capsule-art.js?v=2.5.0"></script>
@@ -1645,19 +1708,20 @@
     <script src="./js/game/08-upgrades-icons.js?v=2.5.0"></script>
     <script src="./js/game/07-account-reward-art.js?v=2.5.0"></script>
     <script src="./js/game/08-upgrades-ui.js?v=2.5.0"></script>
-    <script src="./js/game/09-social-ui.js?v=2.5.0"></script>
+    <script src="./js/game/09-social-ui.js?v=2.5.1-gallery"></script>
     <script src="./js/game/10-session-pass-ui.js?v=2.5.0"></script>
-    <script src="./js/game/10-blackbox.js?v=2.5.0"></script>
-    <script src="./js/game/11-spawning.js?v=2.5.0"></script>
+    <script src="./js/game/10-blackbox.js?v=2.5.1"></script>
+    <script src="./js/game/11-spawning.js?v=2.5.1"></script>
     <script src="./js/game/12-boss-models.js?v=2.5.0"></script>
     <script src="./js/game/12-bosses.js?v=2.5.0"></script>
     <script src="./js/game/12-boss-rush-art.js?v=2.5.0"></script>
     <script src="./js/game/12-boss-rush-effects.js?v=2.5.0"></script>
     <script src="./js/game/12-boss-rush.js?v=2.5.0"></script>
     <script src="./js/game/13-combat.js?v=2.5.0"></script>
-    <script src="./js/game/14-update.js?v=2.5.0"></script>
-    <script src="./js/game/15-pickup-render.js?v=2.5.0"></script>
-    <script src="./js/game/16-render-loop.js?v=2.5.0"></script>
+    <script src="./js/game/14-update.js?v=2.5.1"></script>
+    <script src="./js/game/15-pickup-render.js?v=2.5.1"></script>
+    <script src="./js/game/16-render-loop.js?v=2.5.1-menu-render"></script>
     <script src="./js/99-bootstrap.js?v=2.5.0"></script>
 </body>
 </html>
+
