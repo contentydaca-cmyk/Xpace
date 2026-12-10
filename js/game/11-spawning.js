@@ -1,7 +1,7 @@
         // Obstacles, collectibles and EMP
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
-        const DRIVE_ROTOR_SCORE = 2000;
-        const DRIVE_DRIFT_GATE_SCORE = 8000;
+        const DRIVE_ROTOR_SCORE = 4000;
+        const DRIVE_DRIFT_GATE_SCORE = 16000;
         const CLEARANCE_MINE_SCORE = 1200;
         const CLEARANCE_PULSE_SCORE = 4000;
         const CLEARANCE_PULSE_WARNING = 1.2;
@@ -240,7 +240,7 @@
                 });
             },
 
-            triggerEmpShockwave(fromSuper = false) {
+            playEmpShockwave(fromSuper = false) {
                 this.sound.playEmpBlast();
                 this.triggerShake(9, 0.35);
                 this.empWaves.push({
@@ -251,7 +251,10 @@
                     alpha: 1,
                     fromSuper
                 });
+            },
 
+            triggerEmpShockwave(fromSuper = false) {
+                this.playEmpShockwave(fromSuper);
                 let clearedCount = 0;
                 for (let i = this.obstacles.length - 1; i >= 0; i--) {
                     const obs = this.obstacles[i];

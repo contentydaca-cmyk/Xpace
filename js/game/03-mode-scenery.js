@@ -1,10 +1,9 @@
-// Gameplay scenery only. The stages and effect sprites are cached; live lights
+﻿// Gameplay scenery only. The stages and effect sprites are cached; live lights
 // and parallax use the simulation clock, so they also stop at a pause or checkpoint.
 (() => {
     const TAU = Math.PI * 2;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rush = ['#a77de2', '#df9358', '#78adcf', '#cb7cba', '#58b4b8', '#d3b275'];
-    const sectors = ['#69badc', '#9b8aef', '#5cb8bf', '#b188e0', '#ba7bbe', '#85c1ea'];
     const fract = n => n - Math.floor(n);
     const noise = n => fract(Math.sin(n * 91.763 + 21.56) * 43758.545);
     const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
@@ -407,7 +406,7 @@
         return sprite;
     }
 
-    function drawCity(ctx, scene, w, h, unit, color, leg) {
+    function drawCity(ctx, scene, w, h, unit, color, leg, aboveFog = false) {
         const skyline = h * .44;
         scene.horizon = skyline;
         scene.bend = (leg % 2 ? -1 : 1) * (.13 + leg * .016);
@@ -443,7 +442,7 @@
             ctx.fill();
         }
         glow(ctx, w * .5, skyline, Math.max(w * .43, h * .23), color, .22);
-        drawCityGround(ctx, w, h, skyline, color, leg);
+        if (!aboveFog) drawCityGround(ctx, w, h, skyline, color, leg);
         const candidates = [];
         const count = Math.max(14, Math.min(31, Math.round(w / 41)));
         const step = w / count;
@@ -455,19 +454,23 @@
             if (windows) candidates.push(windows);
         }
         // Cache the skyline and reuse the transparent ruin sprites for live scan bands.
-        const ruins = ruinProfiles.map((_, i) => bakeRuin(i, i % 3 === 1, color));
+        const solids = scene.solidRuins ??= [];
+        const ruins = ruinProfiles.map((_, i) => i % 3 === 1
+            ? bakeRuin(i, true, color)
+            : (solids[i] ??= bakeRuin(i, false, color)));
         scene.roofVents = [];
         scene.projections = [];
         if (!scene.smokeSprite) scene.smokeSprite = bakeSmoke();
         if (!scene.fireGlow) scene.fireGlow = bakeGlowSprite('#ff682f', 48);
-        if (color === '#cd667f' && !scene.alarmGlow) scene.alarmGlow = bakeGlowSprite(color, 128);
-        const frontage = Math.max(8, Math.round(count * .64));
+        if (!aboveFog && color === '#cd667f' && !scene.alarmGlow) scene.alarmGlow = bakeGlowSprite(color, 128);
+        const frontage = aboveFog ? Math.max(4, Math.min(12, Math.round(w / (unit * .22)))) : Math.max(8, Math.round(count * .64));
+        const ruinFires = [];
         const front = [];
         for (let i = 0; i < frontage; i++) {
             const seed = i * 43 + leg * 137;
             const style = (i + leg) % ruins.length;
             const image = ruins[style];
-            const height = Math.min(h * .13, unit * .20) * (.53 + noise(seed) * .45);
+            const height = (aboveFog ? Math.min(h * .25, unit * .42) : Math.min(h * .13, unit * .20)) * (.53 + noise(seed) * .45);
             const width = height * image.width / image.height;
             const x = (i + .25 + noise(seed + 1) * .45) * w / frontage;
             const base = skyline + h * .02;
@@ -475,6 +478,15 @@
             const profile = ruinProfiles[style];
             const roof = Math.min(...profile.top.map(p => p[1]));
             const phase = noise(seed + 27);
+            if (aboveFog && (style === 0 || style === 3 || style === 2 || style === 5)) {
+                // First intact window on an inhabited floor, in bakeRuin's local coordinates.
+                const storey = 151 / profile.floors, bay = profile.span / profile.bays;
+                const row = style === 2 ? 2 : style === 5 ? 4 : 2;
+                const scale = height / image.height;
+                ruinFires.push({ x: left + (6 + bay * .25) * scale,
+                    y: top + (20 + (row + .30) * storey) * scale,
+                    w: bay * .45 * scale, h: storey * .34 * scale, phase: phase * TAU });
+            }
             front.push({ left, right: left + width, top: top + height * (roof - 14) / 185 });
             if (style % 3 === 1) {
                 scene.projections.push({ image, left, top, width, height, roof, phase });
@@ -492,7 +504,7 @@
             ctx.globalAlpha = 1;
         }
         // Keep fire on visible windows of solid buildings, not on the projections in front.
-        scene.fires = [];
+        scene.fires = ruinFires;
         for (const windows of candidates) {
             const visible = windows.filter(f => f.x >= 1 && f.x + f.w < w &&
                 !front.some(b => f.x + f.w > b.left && f.x < b.right && f.y + f.h >= b.top));
@@ -506,7 +518,7 @@
         haze.addColorStop(1, rgba(color, 0));
         ctx.fillStyle = haze;
         ctx.fillRect(0, skyline - h * .054, w, h * .087);
-        drawRoad(ctx, scene, w, h, color);
+        if (!aboveFog) drawRoad(ctx, scene, w, h, color);
     }
 
     function bakeCrate(sprite) {
@@ -1036,12 +1048,24 @@
     }
 
     defineNeonDriftGameMethods({
+        bakeBlackboxCity(ctx, scene, color) {
+            drawCity(ctx, scene, scene.w, scene.h, Math.min(scene.w, scene.h), color, scene.leg, true);
+        },
+        animateBlackboxCity(ctx, scene, t) {
+            drawRoofSmoke(ctx, scene, t);
+            drawCityProjections(ctx, scene.projections, t, scene.red);
+            drawWindowFires(ctx, scene.fires, t, scene.fireGlow);
+        },
         drawSpecialModeBackground(ctx, arena) {
             const w = this.width, h = this.height;
             if (w <= 0 || h <= 0) return;
-            const index = arena ? this.bossRush.defeated % rush.length : this.blackbox.leg;
-            const red = !arena && this.blackbox.red;
-            const color = arena ? rush[index] : red ? '#cd667f' : sectors[index];
+            if (!arena) {
+                this.drawBlackboxBackground(ctx);
+                return;
+            }
+            const index = this.bossRush.defeated % rush.length;
+            const color = rush[index];
+            const red = false;
             const mobile = this.isCoarseDevice;
             const unit = Math.min(w, h);
             let scene = this.specialModeScene;
@@ -1081,3 +1105,5 @@
         }
     });
 })();
+
+

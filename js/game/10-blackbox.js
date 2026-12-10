@@ -1,12 +1,12 @@
 const BLACKBOX_LEGS = [
     { name: 'Пояс обломков', seconds: 16, multiplier: 1, threat: 1, lanes: [.5, .32, .54, .68] },
-    { name: 'Теневая орбита', seconds: 18, multiplier: 1.35, threat: 1.07, lanes: [.28, .72, .36, .64] },
-    { name: 'Кольцо антенн', seconds: 18, multiplier: 1.7, threat: 1.14, lanes: [.24, .4, .6, .76, .6, .4] },
-    { name: 'Мёртвый док', seconds: 20, multiplier: 2.1, threat: 1.21, lanes: [.25, .3, .5, .75, .7, .5] },
-    { name: 'Разлом связи', seconds: 20, multiplier: 2.6, threat: 1.28, lanes: [.2, .8, .5, .32, .68, .5] },
-    { name: 'Последний маяк', seconds: 22, multiplier: 3.2, threat: 1.35, lanes: [.75, .25, .66, .34, .56, .44, .5] }
+    { name: 'Теневая орбита', seconds: 18, multiplier: 1.35, threat: 1.04, lanes: [.28, .72, .36, .64] },
+    { name: 'Кольцо антенн', seconds: 18, multiplier: 1.7, threat: 1.08, lanes: [.24, .4, .6, .76, .6, .4] },
+    { name: 'Мёртвый док', seconds: 20, multiplier: 2.1, threat: 1.12, lanes: [.25, .3, .5, .75, .7, .5] },
+    { name: 'Разлом связи', seconds: 20, multiplier: 2.6, threat: 1.16, lanes: [.2, .8, .5, .32, .68, .5] },
+    { name: 'Последний маяк', seconds: 22, multiplier: 3.2, threat: 1.20, lanes: [.75, .25, .66, .34, .56, .44, .5] }
 ];
-const BLACKBOX_RED_THREAT = 1.24;
+const BLACKBOX_RED_THREAT = 1.12;
 
 function setBlackboxText(id, value) {
     const field = document.getElementById(id);
@@ -68,10 +68,10 @@ defineNeonDriftGameMethods({
         if (this.runTime >= run.nextScannerAt && remaining > 3 && !this.obstacles.some(o => o.type === 'warning_laser')) {
             this.obstacles.push({
                 type: 'warning_laser', x: packetX(.5), w: 22,
-                phase: 'warning', timer: 1.35 * this.blackboxThreat(), grazed: false, blackboxScanner: true
+                phase: 'warning', timer: 1.65 * this.blackboxThreat(), grazed: false, blackboxScanner: true
             });
             this.sound.playLaserWarning();
-            run.nextScannerAt = this.runTime + 6;
+            run.nextScannerAt = this.runTime + 7.5;
         }
     },
 
@@ -126,8 +126,12 @@ defineNeonDriftGameMethods({
         this.blackbox.leg++;
         // A new sector cannot inherit pickups (especially red packets) from the previous route.
         this.blueSparks = this.blueSparks.filter(pickup => !pickup.dataPacket);
-        this.obstacles = this.obstacles.filter(obstacle => !obstacle.blackboxScanner);
+        // Clear the field before the first active frame, independently of the visual effect.
+        this.obstacles.length = 0;
+        this.spawnTimer = 1.25;
         this.startBlackboxLeg(red);
+        this.playEmpShockwave();
+        this.spawnExplosion(this.player.x, this.player.y, '#ffb967', 18);
         dialog.close();
         this.keys = {};
         this.state = 'PLAYING';

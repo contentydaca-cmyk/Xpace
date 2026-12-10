@@ -85,8 +85,10 @@
 
             spawnRock(forceBoss = false, forceCore = false) {
                 const baseSpeed = 115 + this.difficulty * 24;
+                const hpScale = this.gameMode === 'CLEARANCE' ? 0.75 : 1;
                 if (forceBoss) {
-                    const maxHp = Math.round(35 + this.difficulty * 15);
+                    const baseHp = Math.round(35 + this.difficulty * 15);
+                    const maxHp = Math.round(baseHp * hpScale);
                     this.rocks.push({
                         x: this.width * 0.5,
                         y: -55,
@@ -130,13 +132,15 @@
                     hp = Math.round(10 + this.difficulty * 3.5);
                 }
 
+                const maxHp = Math.round(hp * hpScale);
                 const x = r + 16 + Math.random() * Math.max(20, this.width - (r + 16) * 2);
                 this.rocks.push({
                     x: x,
                     y: -r - 15,
                     r: r,
-                    hp: hp,
-                    maxHp: hp,
+                    hp: maxHp,
+                    maxHp,
+                    scoreValue: hp * 12,
                     vy: baseSpeed * (0.85 + Math.random() * 0.3),
                     vx: (Math.random() - 0.5) * 38,
                     rot: Math.random() * Math.PI * 2,
@@ -162,7 +166,8 @@
                 const col = rk.isBoss ? '#ffd60a' : (rk.isExplosive ? '#ff9f1c' : '#38bdf8');
                 this.spawnExplosion(rk.x, rk.y, col, rk.isBoss ? 32 : 16);
 
-                const pts = this.awardRunScore((rk.isBoss ? Math.round(300 * 0.85) : rk.maxHp * 12) * this.combo * (this.overdriveActive ? 2 : 1));
+                const basePoints = rk.isBoss ? Math.round(300 * 0.85) : (rk.scoreValue ?? rk.maxHp * 12);
+                const pts = this.awardRunScore(basePoints * this.combo * (this.overdriveActive ? 2 : 1));
                 this.runRocksDestroyed += 1;
                 this.pass.state.totalRocksDestroyed = (this.pass.state.totalRocksDestroyed || 0) + 1;
                 this.pass.recordActiveContractProgress('rocksDestroyed', 1, false);

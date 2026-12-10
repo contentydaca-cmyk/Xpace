@@ -230,7 +230,8 @@
 
             awardRunScore(basePoints, pickupBoost = false, round = false) {
                 const multiplier = this.hasTimedSuper('score_rush') ? 5 : (pickupBoost && this.doubleScoreTimer > 0 ? 2 : 1);
-                const points = basePoints * multiplier;
+                const modeMultiplier = this.gameMode === 'DRIVE' ? DRIVE_SCORE_MULTIPLIER : 1;
+                const points = basePoints * multiplier * modeMultiplier;
                 const awarded = round ? Math.round(points) : points;
                 this.score += awarded;
                 return awarded;

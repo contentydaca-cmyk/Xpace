@@ -7,7 +7,7 @@
             // =========================================================================
             spawnDriveBoss() {
                 const tier = ++this.driveBossTier;
-                const maxHp = 100 + (tier - 1) * 40;
+                const maxHp = 80 + (tier - 1) * 30;
                 this.driveBoss = {
                     name: tier === 1 ? 'ЮНКЕР-ОВЕРЛОРД' : `ЮНКЕР-ОВЕРЛОРД MK-${tier}`,
                     x: this.width * 0.5,
@@ -324,7 +324,8 @@
                 const margin = 42;
                 const startX = margin + Math.random() * Math.max(40, this.width - margin * 2);
                 const targetY = 112 + Math.random() * Math.min(90, this.height * 0.15);
-                const hp = Math.max(6, Math.round(6 + this.difficulty * 2.2));
+                const baseHp = Math.max(6, Math.round(6 + this.difficulty * 2.2));
+                const hp = this.gameMode === 'CLEARANCE' ? Math.round(baseHp * 0.75) : baseHp;
                 const dir = Math.random() < 0.5 ? -1 : 1;
                 const maxSpeed = 105 + this.difficulty * 14;
 
@@ -381,7 +382,7 @@
             spawnClearanceBoss() {
                 this.clearanceBossTier = (this.clearanceBossTier || 0) + 1;
                 const tier = this.expedition ? Math.min(6, this.clearanceBossTier) : this.clearanceBossTier;
-                const maxHp = Math.round(90 + tier * 55);
+                const maxHp = this.expedition ? 90 + tier * 55 : 75 + tier * 43;
                 this.clearanceBoss = {
                     name: tier === 1 ? 'АРХИТЕКТОР РОЯ' : `АРХИТЕКТОР РОЯ MK-${tier}`,
                     x: this.width * 0.5,

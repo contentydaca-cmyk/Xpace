@@ -18,13 +18,14 @@ function getBossRushWave(defeated) {
     const extraWaves = Math.max(0, defeated - (BOSS_RUSH_ROSTER.length - 1));
     const pressure = defeated / (defeated + 9);
     // Keep the opening cycle familiar, then slow the growth rate without resetting at each rotation.
-    const maxHp = extraWaves > 0
+    const hp = extraWaves > 0
         ? BOSS_RUSH_ROSTER[BOSS_RUSH_ROSTER.length - 1].hp + 28 * Math.log2(1 + extraWaves / 2.5)
             + 52 * extraWaves / (extraWaves + 9)
         : config.hp;
+    const maxHp = Math.round(hp * 0.8);
     return {
-        ...config, hp: maxHp, maxHp, speed: config.speed * (1 + 0.16 * pressure),
-        projectileSpeed: 1 + 0.34 * pressure, interval: 2.25 - 0.72 * pressure
+        ...config, hp: maxHp, maxHp, speed: config.speed * (1 + 0.12 * pressure),
+        projectileSpeed: 1 + 0.23 * pressure, interval: 2.48 - 0.60 * pressure
     };
 }
 

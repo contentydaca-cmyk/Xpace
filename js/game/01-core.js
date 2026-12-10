@@ -1,7 +1,8 @@
         // Construction, settings and online status
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
-        const RUN_DIFFICULTY_HALF_SCORE = { DRIVE: 10000, CLEARANCE: 15000, EXPEDITION: 12000 };
-        const RUN_THREAT_TIME_SCALE = 0.95;
+        const RUN_DIFFICULTY_HALF_SCORE = { DRIVE: 24000, CLEARANCE: 24000, EXPEDITION: 12000, BLACKBOX: 24000 };
+        const RUN_THREAT_TIME_SCALE = 0.84;
+        const DRIVE_SCORE_MULTIPLIER = 1.5;
         const DRIVE_BOSS_SCORE_STEP = 30000;
         const CLEARANCE_BOSS_FIRST_SCORE = 6000;
         const CLEARANCE_BOSS_SCORE_STEP = 10000;

@@ -5,7 +5,17 @@
             getRunDifficulty() {
                 const score = Math.max(0, this.score);
                 const halfScore = RUN_DIFFICULTY_HALF_SCORE[this.gameMode] ?? RUN_DIFFICULTY_HALF_SCORE.DRIVE;
-                return 1 + 4.5 * (score / (score + halfScore));
+                const growth = this.gameMode === 'EXPEDITION' ? 4.5 : 2.8;
+                return 1 + growth * (score / (score + halfScore));
+            },
+
+            getRunPassiveScoreRate() {
+                if (this.expedition) {
+                    const completed = this.expedition.completed;
+                    return 18 * (1 + 4.5 * completed / (completed + 10));
+                }
+                const baseRate = this.gameMode === 'DRIVE' ? 30 : 18;
+                return baseRate * (1 + Math.min(4.5, this.runTime / 22));
             },
 
             recordNearMiss(threat, scoreMult) {
@@ -113,12 +123,9 @@
                 if (this.superEffectTimer > 0) this.superEffectTimer = Math.max(0, this.superEffectTimer - dt);
                 this.runTime += dt;
                 // Keep passive scoring independent of combat difficulty so it can't accelerate itself.
-                const passiveScoreRate = this.expedition
-                    ? 1 + 4.5 * this.expedition.completed / (this.expedition.completed + 10)
-                    : 1 + Math.min(4.5, this.runTime / 22);
                 const shipPerk = this.getActiveShipPerk();
                 const scoreMult = (this.overdriveActive ? 2 : 1) * (1 + shipPerk.score);
-                this.awardRunScore(dt * 18 * passiveScoreRate * scoreMult, true);
+                this.awardRunScore(dt * this.getRunPassiveScoreRate() * scoreMult, true);
                 this.difficulty = this.getRunDifficulty();
                 if (this.flightMode() === 'DRIVE') {
                     const scenerySpeed = this.overdriveActive ? 1.85 : this.slowmoTimer > 0 ? 0.5 : 1;
@@ -185,9 +192,10 @@
                     }
                 }
 
+                const baseThreatTimeScale = this.expedition ? 0.95 : RUN_THREAT_TIME_SCALE;
                 const threatSpeed = this.expedition?.refitPenalty === 'ThreatRush' ? 1.15 : 1;
                 const blackboxThreat = this.blackbox ? this.blackboxThreat() : 1;
-                const obsTimeScale = RUN_THREAT_TIME_SCALE * (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed * blackboxThreat;
+                const obsTimeScale = baseThreatTimeScale * (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed * blackboxThreat;
                 const canSpawnScoreBoss = !this.expedition && !this.blackbox && this.runTime >= this.nextScoreBossTime;
 
                 if (this.flightMode() === 'DRIVE') {
@@ -235,7 +243,7 @@
                             this.rockSpawnTimer = Math.max(0.48, 1.25 - this.difficulty * 0.14);
                         }
 
-                        this.ufoSpawnTimer -= dt * RUN_THREAT_TIME_SCALE;
+                        this.ufoSpawnTimer -= dt * baseThreatTimeScale;
                         if (this.ufoSpawnTimer <= 0) {
                             this.spawnEnemyUfo();
                             this.ufoSpawnTimer = 15.0;
