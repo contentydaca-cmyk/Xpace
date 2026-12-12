@@ -706,14 +706,14 @@
         }
         .perf-modes-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
         }
         .btn-perf-mode {
             padding: 8px 4px;
             border-radius: 9px;
             font-family: var(--game-font);
-            font-size: 0.42rem;
+            font-size: clamp(0.62rem, 2.6vw, 0.78rem);
             line-height: 1.35;
             border: 1.5px solid #64748b;
             background: rgba(100, 116, 139, 0.16);
@@ -721,6 +721,10 @@
             text-align: center;
             cursor: pointer;
             transition: all 0.14s ease;
+        }
+        .perf-mode-hint {
+            font-size: 0.64rem;
+            color: #e2e8f0;
         }
         .btn-perf-mode.active {
             border-color: #00f5d4;

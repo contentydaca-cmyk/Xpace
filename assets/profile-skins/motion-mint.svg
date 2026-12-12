@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" fill="none">
+  <defs>
+    <linearGradient id="veil" x1="432" y1="59" x2="437" y2="134" gradientUnits="userSpaceOnUse"><stop stop-color="#b7fff0" stop-opacity=".8"/><stop offset=".24" stop-color="#41f3c2" stop-opacity=".58"/><stop offset="1" stop-color="#566afa" stop-opacity="0"/></linearGradient>
+    <linearGradient id="seam"><stop stop-color="#83ffd4" stop-opacity="0"/><stop offset=".55" stop-color="#a3ffdf" stop-opacity=".8"/><stop offset="1" stop-color="#cffcf7" stop-opacity=".9"/></linearGradient>
+  </defs>
+  <path d="M159 132C256 121 279 64 330 51c53-14 75 36 150-27v67c-62 40-105-9-149-2-45 7-86 49-172 50Z" fill="url(#veil)" opacity=".65"/>
+  <path d="M195 130C295 106 320 47 373 65c34 12 61 15 107-16v46c-58 32-83 7-113 1-57-13-105 34-172 45Z" fill="url(#veil)"/>
+  <path d="M171 133c94-10 105-67 161-82 49-13 79 34 148-27M215 126c69-12 114-77 158-61 35 13 65 13 107-16" stroke="url(#seam)" stroke-width="1.5"/>
+  <path d="M248 117c48-16 74-55 103-57m56 21c21 6 47-2 63-11m-151 9c27-18 45-11 58-6m41 20c13 2 30-1 43-8" stroke="#d4fff4" stroke-opacity=".4" stroke-width=".8" stroke-linecap="round"/>
+  <path d="m245 160 57-20 31 2 41-14 41 16 65-18v34" fill="#172e61"/>
+  <path d="m302 140 33 5 39-17 41 16 65-18m-136 29 41-10 32 7 42-8" stroke="#72cfe7" stroke-opacity=".42"/>
+  <path d="M391 27v10m-5-5h10m51-16v6m-3-3h6m-128 9v6m-3-3h6" stroke="#e0fff9" stroke-opacity=".76" stroke-linecap="round"/>
+  <g fill="#b8fff1" opacity=".58"><circle cx="420" cy="42" r="1.5"/><circle cx="461" cy="103" r="1.3"/><circle cx="352" cy="22" r="1.2"/><circle cx="285" cy="68" r="1.3"/></g>
+</svg>

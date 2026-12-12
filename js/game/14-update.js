@@ -56,6 +56,40 @@
                 return distance;
             },
 
+            updateWinterSnowflake(dt, magnetRadius) {
+                const flake = this.winterSnowflakePickup;
+                if (flake) {
+                    flake.y += flake.vy * dt;
+                    flake.phase += dt * 2;
+                    const distance = this.pullFlightPickup(flake, magnetRadius, 460, dt);
+                    if (distance < flake.r + this.player.radius + 6) {
+                        this.winterSnowflakePickup = null;
+                        if (collectWinterSnowflake(this.pass.state)) {
+                            this.pass.triggerSave();
+                            this.sound.playRareCoin(this.combo);
+                            this.spawnExplosion(flake.x, flake.y, '#baf4ff', 12);
+                            this.addFloatingText(flake.x, flake.y - 14, '+1 [[xp:snowflake]]', '#baf4ff');
+                        }
+                    } else if (flake.y > this.height + 30) {
+                        this.winterSnowflakePickup = null;
+                    }
+                    return;
+                }
+
+                if (this.runTime < this.nextWinterSnowflakeAt) return;
+                // Leave enough time before a Blackbox checkpoint.
+                if (this.blackbox && this.blackbox.checkpointAt - this.runTime < 4.5) return;
+                if (!winterCalendar(Date.now(), this.pass.state).active) {
+                    this.nextWinterSnowflakeAt = this.runTime + WINTER_PASS.firstPickupAt;
+                    return;
+                }
+                this.nextWinterSnowflakeAt = this.runTime + WINTER_PASS.pickupInterval + Math.random() * WINTER_PASS.pickupJitter;
+                this.winterSnowflakePickup = {
+                    x: this.width * (.18 + Math.random() * .64), y: -24,
+                    r: 13, vy: Math.max(150, (this.height + 24) / 4), phase: 0
+                };
+            },
+
             update(dt) {
                 if (this.state === 'PAUSED' || this.state === 'REFIT') return;
                 const starSpeedMult = this.state === 'PLAYING'
@@ -132,15 +166,6 @@
                     this.driveSceneryDistance += 150 * (1 + (this.difficulty - 1) * 0.12) * scenerySpeed * dt;
                 }
 
-                // Каждые 4 242 очков в классической игре и в зачистке — шанс 0.42% на выпадение титула «42 БРАТУХА»
-                while (this.score >= this.next4242Milestone) {
-                    this.next4242Milestone += 4242;
-                    if (!this.pass.state.unlockedTitles.includes('bratukha_42') && Math.random() < 0.0042) {
-                        this.triggerTitle42Drop(false);
-                        return;
-                    }
-                }
-
                 if (this.overdriveActive) {
                     this.overdriveTimer -= dt;
                     if (this.overdriveTimer <= 0) {
@@ -192,7 +217,7 @@
                     }
                 }
 
-                const baseThreatTimeScale = this.expedition ? 0.95 : RUN_THREAT_TIME_SCALE;
+                const baseThreatTimeScale = (this.expedition ? 0.95 : RUN_THREAT_TIME_SCALE) * 1.05;
                 const threatSpeed = this.expedition?.refitPenalty === 'ThreatRush' ? 1.15 : 1;
                 const blackboxThreat = this.blackbox ? this.blackboxThreat() : 1;
                 const obsTimeScale = baseThreatTimeScale * (this.slowmoTimer > 0 ? 0.55 : 1) * threatSpeed * blackboxThreat;
@@ -306,6 +331,7 @@
                 const polarRadius = this.hasTimedSuper('polar_capture') ? this.runSuper.pullRadius : 0;
                 const blueMagnetRadius = Math.max(polarRadius, magnetActive ? magnetRadius : shipPerk.blueMagnet);
                 const coinMagnetRadius = Math.max(polarRadius, magnetActive ? magnetRadius + 15 : 0);
+                this.updateWinterSnowflake(dt, coinMagnetRadius);
 
                 // Синие Искры
                 for (let i = this.blueSparks.length - 1; i >= 0; i--) {
@@ -352,14 +378,12 @@
 
                     if (dist < c.r + this.player.radius + 7) {
                         const modPerk = this.getActiveShipPerk();
-                        const xpGain = (this.overdriveActive ? 50 : 25) + modPerk.coinXp;
                         const sparksGain = this.pass.awardSparks(this.overdriveActive ? 6 : 3, modPerk.coinSparks);
                         const pts = this.awardRunScore(50 * this.combo * scoreMult, true);
                         this.runRareCoins += 1;
                         this.pass.state.totalCoins += 1;
                         this.pass.recordActiveContractProgress('coins', 1, false);
                         this.runSparks += sparksGain;
-                        this.runXp += xpGain;
 
                         this.combo = Math.min(10, this.combo + 1);
                         this.comboTimer = this.comboDuration;
@@ -367,12 +391,7 @@
 
                         this.sound.playRareCoin(this.combo);
                         this.spawnExplosion(c.x, c.y, '#ffd60a', 14);
-                        this.addFloatingText(c.x, c.y - 12, `+${sparksGain} [[xp:spark]] • +${xpGain} XP`, '#ffd60a');
-
-                        const leveledUp = this.pass.addXp(xpGain);
-                        if (leveledUp) {
-                            this.showToast(`XPACE ПАСС • УРОВЕНЬ ${this.pass.getLevelInfo().level}!`);
-                        }
+                        this.addFloatingText(c.x, c.y - 12, `+${sparksGain} [[xp:spark]]`, '#ffd60a');
                         this.pass.recordProgress('total_coins', 1, false);
                         this.pass.recordProgress('run_coins', this.runRareCoins, true);
                         this.pass.recordProgress('combo', this.combo, true);
@@ -591,7 +610,7 @@
                     const dist = this.pullFlightPickup(cap, cap.category === 'buff' ? polarRadius : 0, 420, dt);
                     if (dist < cap.r + this.player.radius + 5) {
                         if (cap.category === 'buff') {
-                            this.pass.recordProgress('weapon_buffs', 1, false);
+                            this.pass.recordProgress('weapon_buffs', 1, this.gameMode);
                             this.pass.recordProgress('powerups', 1, false);
                             if (this.expedition) this.expedition.supplies++;
                             if (cap.subType === 'shield_drop') {

@@ -13,28 +13,24 @@
                 if (this.questTickerInterval) clearInterval(this.questTickerInterval);
                 this.questTickerInterval = setInterval(() => {
                     const now = Date.now();
-                    const refreshed = this.pass.checkCooldowns();
+                    const calendar = winterCalendar(now, this.pass.state);
+                    const day = Math.max(-1, Math.min(35, calendar.day));
+                    const refreshed = this.lastWinterPassDay !== day;
+                    this.lastWinterPassDay = day;
                     const passOverlay = document.getElementById('passOverlay');
                     const isPassOpen = passOverlay && !passOverlay.classList.contains('hidden');
 
                     this.updateDailyBonusButton();
                     this.updateShopOfferTimers(now);
+                    if (isPassOpen) {
+                        for (const node of passOverlay.querySelectorAll('.winter-countdown')) {
+                            node.textContent = winterCountdownText(Number(node.dataset.unlockAt), now);
+                        }
+                    }
 
                     if (refreshed) {
                         this.updateAllUI();
-                        if (isPassOpen) {
-                            this.renderPassModal(false);
-                            this.showToast('Новый квест доступен в НЕОН ПАССЕ!');
-                        }
-                        return;
-                    }
-
-                    if (isPassOpen && this.activePassTab === 'QUESTS') {
-                        const timerEls = document.querySelectorAll('[data-cooldown-until]');
-                        timerEls.forEach(el => {
-                            const targetTs = Number(el.getAttribute('data-cooldown-until')) || 0;
-                            el.textContent = this.formatRemainingTime(targetTs - now);
-                        });
+                        if (isPassOpen) this.renderPassModal(false);
                     }
                 }, 1000);
             },
@@ -258,79 +254,6 @@
                     this.showToast(leveledUp
                         ? `[[xp:gift]] День ${info.day}: награда получена и НОВЫЙ УРОВЕНЬ!`
                         : `[[xp:gift]] День ${info.day}: получено (${title})!`);
-                }
-            },
-
-            triggerTitle42Drop(isDevPreview = false) {
-                const prevState = this.state;
-                this._stateBeforeTitleDrop = (prevState === 'PLAYING' || prevState === 'PAUSED') ? 'PLAYING' : 'MENU';
-                this.state = 'TITLE_DROP';
-                this.pointerActive = false;
-                this.activePointerId = null;
-                this.sound.pauseBgm();
-
-                if (!this.pass.state.unlockedTitles.includes('bratukha_42')) {
-                    this.pass.state.unlockedTitles.push('bratukha_42');
-                }
-                this.pass.triggerSave();
-                this.updateAllUI();
-
-                // Неожиданный звуковой «глитч-перехват» с резким переходом в фанфары
-                this.sound.playEmpBlast();
-                setTimeout(() => this.sound.playLaserWarning(), 110);
-                setTimeout(() => this.sound.playLevelUp(), 260);
-                setTimeout(() => this.sound.playOverdriveStart(), 520);
-                this.triggerShake(14, 0.55);
-
-                const scoreLabel = document.getElementById('dropMilestoneScore');
-                if (scoreLabel) {
-                    scoreLabel.textContent = isDevPreview
-                        ? 'ТЕСТ ДЕБАГ-МЕНЮ'
-                        : Math.max(4242, Math.floor(this.score)).toLocaleString('ru-RU');
-                }
-
-                // Перезапускаем CSS-анимации вспышки и появления карточки
-                const flashEl = document.getElementById('dropBreachFlash');
-                const stageEl = document.getElementById('dropStageBox');
-                if (flashEl) {
-                    flashEl.style.animation = 'none';
-                    void flashEl.offsetWidth;
-                    flashEl.style.animation = '';
-                }
-                if (stageEl) {
-                    stageEl.style.animation = 'none';
-                    void stageEl.offsetWidth;
-                    stageEl.style.animation = '';
-                }
-
-                document.getElementById('titleDropOverlay').classList.remove('hidden');
-            },
-
-            openTitleInfoAfterDrop(toastMsg = '') {
-                document.getElementById('titleDropOverlay').classList.add('hidden');
-                if (toastMsg) this.showToast(toastMsg);
-                const infoOverlay = document.getElementById('titleInfoOverlay');
-                if (infoOverlay) {
-                    infoOverlay.classList.remove('hidden');
-                } else {
-                    this.resumeAfterTitleDrop();
-                }
-            },
-
-            resumeAfterTitleDrop(toastMsg = '') {
-                document.getElementById('titleDropOverlay').classList.add('hidden');
-                const infoOverlay = document.getElementById('titleInfoOverlay');
-                if (infoOverlay) infoOverlay.classList.add('hidden');
-                if (toastMsg) this.showToast(toastMsg);
-
-                if (this._stateBeforeTitleDrop === 'PLAYING') {
-                    this.state = 'PLAYING';
-                    this.lastFrameTime = performance.now();
-                    this.sound.startBgm(this.gameMode, this.overdriveActive);
-                } else {
-                    this.state = 'MENU';
-                    const shop = document.getElementById('hangarOverlay');
-                    this.sound.startBgm(shop && !shop.classList.contains('hidden') ? 'SHOP' : 'MENU');
                 }
             }
         });

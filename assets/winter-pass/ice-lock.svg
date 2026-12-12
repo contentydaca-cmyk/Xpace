@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 164" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#4496bc"/><stop offset=".18" stop-color="#ebffff"/><stop offset=".5" stop-color="#71c7ed"/><stop offset=".84" stop-color="#edffff"/><stop offset="1" stop-color="#4388b6"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".28" y2="1">
+      <stop stop-color="#67e6ff"/><stop offset=".38" stop-color="#25689b"/><stop offset="1" stop-color="#202958"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#40dfff" stop-opacity=".55"/><stop offset="1" stop-color="#40dfff" stop-opacity="0"/></radialGradient>
+    <path id="bow" d="M72 73V52a28 28 0 0 1 56 0V73"/>
+    <path id="star" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+  </defs>
+  <ellipse cx="100" cy="85" rx="98" ry="78" fill="url(#light)"/>
+  <circle cx="100" cy="82" r="73" stroke="#88efff" stroke-opacity=".4" stroke-dasharray="2 7"/>
+  <path d="M31 57A74 74 0 0 1 66 16M169 57A74 74 0 0 0 134 16M31 107A74 74 0 0 0 66 148M169 107A74 74 0 0 1 134 148" stroke="#79d8f6" stroke-width="2"/>
+  <use href="#bow" stroke="#0a2445" stroke-width="19"/>
+  <use href="#bow" stroke="url(#steel)" stroke-width="14"/>
+  <use href="#bow" stroke="#eeffff" stroke-width="2"/>
+  <path d="M45 77 60 61H140L155 77V122L140 137H60L45 122Z" fill="#0c2442" stroke="#87dcf6" stroke-width="2"/>
+  <path d="M50 78 62 65H138L150 78V118L137 131H63L50 118Z" fill="url(#glass)" stroke="url(#steel)" stroke-width="4"/>
+  <path d="M52 79 63 67H136L55 103Z" fill="#cbffff" opacity=".23"/>
+  <path d="M52 78 63 66H137L148 78M56 108V116L65 125M144 108V116L135 125" stroke="#edffff" stroke-width="2"/>
+  <path d="M62 88 72 98 62 108M138 88 128 98 138 108" stroke="#83ebff" stroke-width="3"/>
+  <path d="M100 70 123 98 100 126 77 98Z" fill="#0d294c" stroke="#8ceaff" stroke-width="2"/>
+  <path d="M96 98a8 8 0 1 1 8 0l3 13H93Z" fill="#ffce74" stroke="#fff5c3" stroke-width="2"/>
+  <g fill="#eaffff"><use href="#star" x="22" y="82"/><use href="#star" x="178" y="82"/><use href="#star" x="65" y="65"/></g>
+  <use href="#star" x="147" y="32" fill="#ffdf90"/>
+</svg>

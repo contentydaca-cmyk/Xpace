@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510">
+  <defs>
+    <linearGradient id="tail"><stop stop-color="#6e52be" stop-opacity="0"/><stop offset=".35" stop-color="#9c7fe7" stop-opacity=".62"/><stop offset=".63" stop-color="#65d3c3" stop-opacity=".87"/><stop offset="1" stop-color="#72e0c0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="curtain" x2="0" y2="1"><stop stop-color="#8f8cff" stop-opacity="0"/><stop offset=".47" stop-color="#62bde4" stop-opacity=".18"/><stop offset=".77" stop-color="#8beddb" stop-opacity=".62"/><stop offset="1" stop-color="#a1ffd7" stop-opacity="0"/></linearGradient>
+    <filter id="soft-edge" x="-10%" y="-16%" width="120%" height="132%"><feGaussianBlur stdDeviation="11"/></filter>
+    <mask id="fade"><rect width="1200" height="510" fill="url(#tail)"/></mask>
+  </defs>
+  <g mask="url(#fade)"><g filter="url(#soft-edge)">
+    <path d="M-31 326c179 10 227-155 397-150 91 2 127 63 210 89 125 39 231 69 371 5 88-40 176-92 293-65l0 99c-119-20-208 69-322 98-189 48-271-58-425-107-79-25-162-48-242 9-88 65-184 100-282 80Z" fill="url(#curtain)"/>
+    <path d="M29 370c126-23 180-153 325-141 149 13 219 154 407 156 175 2 254-158 439-108-183-28-261 126-430 132-193 6-274-137-416-160C205 225 160 374 29 370Z" fill="url(#curtain)" opacity=".74"/>
+  </g></g>
+</svg>

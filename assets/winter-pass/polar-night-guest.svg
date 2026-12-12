@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="moon" x1="16" y1="6" x2="28" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#85c6ff"/></linearGradient>
+    <linearGradient id="aurora" x1="3" y1="36" x2="46" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#70ddff" stop-opacity="0"/><stop offset=".35" stop-color="#6bffd0"/><stop offset=".73" stop-color="#8ddaff"/><stop offset="1" stop-color="#cf9cff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M24 5C12 6 7 19 12 27c5 9 18 10 25 0-7 3-14 0-17-6-3-5-1-11 4-16Z" fill="url(#moon)"/>
+  <path d="M30 11q0 5-5 5 5 0 5 5 0-5 5-5-5 0-5-5ZM39 5q0 4-4 4 4 0 4 4 0-4 4-4-4 0-4-4Z" fill="#eafcff"/>
+  <path d="M2 41c13-15 19 5 44-15-19 26-32 8-44 15Z" fill="url(#aurora)"/>
+  <path d="M8 43c15-6 19 5 34-6" stroke="url(#aurora)" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

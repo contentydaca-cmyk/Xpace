@@ -1,5 +1,10 @@
         // Game session, HUD and Neon Pass UI
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
+        function setHudText(node, value) {
+            const text = String(value);
+            if (node.textContent !== text) node.textContent = text;
+        }
+
         const EXPEDITION_REFIT_BUFFS = {
             Power: ['target', 'Пушка · +1 к урону'],
             Cooling: ['snowflake', 'Охлаждение · +15% к темпу стрельбы'],
@@ -49,6 +54,7 @@
                 this.obstacles = [];
                 this.blueSparks = [];
                 this.rareCoins = [];
+                this.winterSnowflakePickup = null;
                 this.powerups = [];
                 this.empWaves = [];
                 this.bullets = [];
@@ -77,7 +83,6 @@
                 this.nextDriveBossScore = DRIVE_BOSS_SCORE_STEP;
                 this.driveBossTier = 0;
                 this.nextScoreBossTime = 0;
-                this.next4242Milestone = 4242;
 
                 this.player.x = this.width * 0.5;
                 this.player.y = this.height * 0.78;
@@ -136,8 +141,8 @@
                 this.runLaserVolleys = 0;
                 this.rescueBeaconUsed = false;
                 this.nextDebuffFilterAt = 0;
-                this.runXp = 0;
                 this.runTime = 0;
+                this.nextWinterSnowflakeAt = WINTER_PASS.firstPickupAt;
                 this.resetBlackbox(this.gameMode === 'BLACKBOX');
                 this.resetBossRush(this.gameMode === 'BOSS_RUSH');
                 this.runAccountState = this.pass.state;
@@ -154,6 +159,7 @@
                 this.obstacles = [];
                 this.blueSparks = [];
                 this.rareCoins = [];
+                this.winterSnowflakePickup = null;
                 this.powerups = [];
                 this.empWaves = [];
                 this.bullets = [];
@@ -194,7 +200,6 @@
                 this.nextDriveBossScore = DRIVE_BOSS_SCORE_STEP;
                 this.driveBossTier = 0;
                 this.nextScoreBossTime = 0;
-                this.next4242Milestone = 4242;
 
                 this.spawnTimer = 0.5;
                 this.collectibleTimer = 0.45;
@@ -239,7 +244,7 @@
 
             recordExpeditionProgress(type, value = 1, singleRun = false) {
                 this.pass.recordActiveContractProgress(type, value, singleRun);
-                this.pass.recordProgress(type, value, singleRun);
+                this.pass.recordProgress(type, value, this.gameMode);
             },
 
             chooseExpeditionMission() {
@@ -404,6 +409,7 @@
                 for (const objects of [this.obstacles, this.rocks, this.enemyUfos, this.enemyBullets,
                     this.bullets, this.clearanceBossBullets, this.dropCapsules, this.blueSparks,
                     this.rareCoins, this.powerups]) objects.length = 0;
+                this.winterSnowflakePickup = null;
                 this.spawnTimer = 1;
                 this.rockSpawnTimer = 1;
                 this.ufoSpawnTimer = 10;
@@ -574,8 +580,10 @@
                 );
                 this.pass.state.bestSurviveSec = Math.max(this.pass.state.bestSurviveSec || 0, Math.floor(this.runTime));
 
-                const scoreXpResult = this.pass.awardScoreXp(finalScore);
-                const totalRunXp = this.runXp + scoreXpResult.granted;
+                this.pass.recordProgress('score', finalScore, this.gameMode);
+                this.pass.recordProgress('flight', Math.floor(this.runTime));
+                if (this.runTime >= 20) this.pass.recordProgress('flights_20s');
+                if (extraction) this.pass.recordProgress('blackbox_extracted_data', extraction.data, this.gameMode);
                 const runScoreSparks = Math.min(125, Math.floor(Math.max(0, finalScore) / 300));
                 const extractionSparks = extraction ? this.pass.awardSparks(extraction.baseSparks) : 0;
                 const totalRunSparks = this.runSparks + extractionSparks + this.pass.awardSparks(runScoreSparks);
@@ -621,9 +629,9 @@
                 if (this.expedition) document.getElementById('endScore').textContent = `${finalScore} · ${this.expedition.completed} сект.`;
                 const endSparksEl = document.getElementById('endSparksGained');
                 if (endSparksEl) endSparksEl.textContent = `+${totalRunSparks} [[xp:spark]]`;
-                document.getElementById('endXpGained').textContent = scoreXpResult.capReached && scoreXpResult.granted === 0
-                    ? `+${totalRunXp} XP (ЛИМИТ 5000/ДЕНЬ)`
-                    : `+${totalRunXp} XP`;
+                const winter = winterPassInfo(this.pass.state);
+                document.getElementById('endXpGained').textContent = this.getWinterPassNotifications(winter).hasQuestReady
+                    ? 'Есть готовые квесты' : winter.active && winter.capped ? 'Лимит недели' : 'Новогодний пасс';
                 const accountResult = document.getElementById('endAccountProgress');
                 accountResult.hidden = this.isAdminSession;
                 accountResult.classList.toggle('account-level-up', accountRun.leveledUp);
@@ -643,15 +651,15 @@
             },
 
             updateHud() {
-                document.getElementById('hudScore').textContent = Math.floor(this.score);
-                document.getElementById('hudSparks').textContent = this.pass.state.sparks;
+                setHudText(document.getElementById('hudScore'), Math.floor(this.score));
+                setHudText(document.getElementById('hudSparks'), this.pass.state.sparks);
 
                 const comboEl = document.getElementById('hudCombo');
                 if (this.combo > 1) {
-                    comboEl.textContent = `x${this.combo}`;
-                    comboEl.classList.add('active');
+                    setHudText(comboEl, `x${this.combo}`);
+                    comboEl.classList.toggle('active', true);
                 } else {
-                    comboEl.classList.remove('active');
+                    comboEl.classList.toggle('active', false);
                 }
 
                 const remaining = this.overdriveActive ? this.overdriveTimer : this.superEffectTimer;
@@ -660,73 +668,74 @@
                 superHud.classList.toggle('hidden', !this.canUseRunSuper());
                 superHud.classList.toggle('score-rush', this.hasTimedSuper('score_rush'));
                 const pct = remaining > 0 ? Math.round(100 * remaining / duration) : Math.round(this.overdriveCharge);
-                document.getElementById('hudOverdrivePct').textContent = remaining > 0 ? remaining.toFixed(1) + 'с' : pct + '%';
-                document.getElementById('hudOverdriveFill').style.width = pct + '%';
+                setHudText(document.getElementById('hudOverdrivePct'), remaining > 0 ? remaining.toFixed(1) + 'с' : pct + '%');
+                const fill = document.getElementById('hudOverdriveFill');
+                if (fill.style.width !== pct + '%') fill.style.width = pct + '%';
                 const odTimerSpan = document.getElementById('overdriveTimerText');
                 if (odTimerSpan && this.overdriveActive) {
-                    odTimerSpan.textContent = `${Math.max(0, this.overdriveTimer).toFixed(1)}с`;
+                    setHudText(odTimerSpan, `${Math.max(0, this.overdriveTimer).toFixed(1)}с`);
                 }
 
                 const magnetEl = document.getElementById('magnetIndicator');
                 if (this.magnetTimer > 0) {
-                    magnetEl.classList.add('active');
-                    document.getElementById('magnetTimerText').textContent = `${this.magnetTimer.toFixed(1)}с`;
+                    magnetEl.classList.toggle('active', true);
+                    setHudText(document.getElementById('magnetTimerText'), `${this.magnetTimer.toFixed(1)}с`);
                 } else {
-                    magnetEl.classList.remove('active');
+                    magnetEl.classList.toggle('active', false);
                 }
 
                 const slowmoEl = document.getElementById('slowmoIndicator');
                 if (this.slowmoTimer > 0) {
-                    slowmoEl.classList.add('active');
-                    document.getElementById('slowmoTimerText').textContent = `${this.slowmoTimer.toFixed(1)}с`;
+                    slowmoEl.classList.toggle('active', true);
+                    setHudText(document.getElementById('slowmoTimerText'), `${this.slowmoTimer.toFixed(1)}с`);
                 } else {
-                    slowmoEl.classList.remove('active');
+                    slowmoEl.classList.toggle('active', false);
                 }
 
                 const doubleEl = document.getElementById('doubleIndicator');
                 if (doubleEl) {
                     if (this.doubleScoreTimer > 0 && !this.hasTimedSuper('score_rush')) {
-                        doubleEl.classList.add('active');
+                        doubleEl.classList.toggle('active', true);
                         const doubleText = document.getElementById('doubleTimerText');
-                        if (doubleText) doubleText.textContent = `${this.doubleScoreTimer.toFixed(1)}с`;
+                        if (doubleText) setHudText(doubleText, `${this.doubleScoreTimer.toFixed(1)}с`);
                     } else {
-                        doubleEl.classList.remove('active');
+                        doubleEl.classList.toggle('active', false);
                     }
                 }
 
                 const wBuffEl = document.getElementById('weaponBuffIndicator');
                 if (this.weaponBuffTimer > 0 && this.weaponBuffType) {
-                    wBuffEl.classList.add('active');
+                    wBuffEl.classList.toggle('active', true);
                     const names = {
                         rapid: 'СКОРОСТРЕЛ',
                         spread: 'ТРОЙНОЙ ЛУЧ',
                         plasma: 'ПЛАЗМА x2'
                     };
-                    document.getElementById('weaponBuffText').textContent = `${names[this.weaponBuffType] || 'ОРУДИЯ'}: ${this.weaponBuffTimer.toFixed(1)}с`;
+                    setHudText(document.getElementById('weaponBuffText'), `${names[this.weaponBuffType] || 'ОРУДИЯ'}: ${this.weaponBuffTimer.toFixed(1)}с`);
                 } else {
-                    wBuffEl.classList.remove('active');
+                    wBuffEl.classList.toggle('active', false);
                 }
 
                 const debuffEl = document.getElementById('debuffIndicator');
                 if (this.debuffTimer > 0 && this.debuffType) {
-                    debuffEl.classList.add('active');
+                    debuffEl.classList.toggle('active', true);
                     const dNames = {
                         slow_ship: 'ТЯЖЕСТЬ',
                         jam_guns: 'ПЕРЕГРЕВ',
                         scatter: 'РАЗБРОС'
                     };
-                    document.getElementById('debuffText').textContent = `${dNames[this.debuffType] || 'СБОЙ'}: ${this.debuffTimer.toFixed(1)}с`;
+                    setHudText(document.getElementById('debuffText'), `${dNames[this.debuffType] || 'СБОЙ'}: ${this.debuffTimer.toFixed(1)}с`);
                 } else {
-                    debuffEl.classList.remove('active');
+                    debuffEl.classList.toggle('active', false);
                 }
             },
 
             updateAllUI() {
                 this.updateDevButtonsVisibility();
                 this.pass.evaluateAutoTitles();
-                const lvlInfo = this.pass.getLevelInfo();
-                const pct = Math.min(100, Math.round((lvlInfo.currentXp / lvlInfo.requiredXp) * 100));
-                const notif = this.pass.getNotifications();
+                const lvlInfo = winterPassInfo(this.pass.state);
+                const pct = lvlInfo.level / 60 * 100;
+                const notif = this.getWinterPassNotifications(lvlInfo);
 
                 const titleObj = this.getTitleObj(this.pass.state.equippedTitle);
                 const profileBar = document.getElementById('btnOpenProfileCard');
@@ -750,9 +759,7 @@
                 document.getElementById('startSparks').textContent = this.pass.state.sparks;
                 document.getElementById('hudSparks').textContent = this.pass.state.sparks;
 
-                const passLvlLabel = lvlInfo.isMaxed
-                    ? `УР. 30 · БОНУС`
-                    : `УР. ${lvlInfo.level} / ${this.pass.maxLevel}`;
+                const passLvlLabel = 'УР. ' + lvlInfo.level + ' / 60';
                 document.getElementById('startPassLvl').textContent = passLvlLabel;
                 document.getElementById('startPassBar').style.width = `${pct}%`;
                 document.getElementById('dotPassStart').classList.toggle('active', notif.any);
@@ -783,339 +790,5 @@
                 }
 
                 this.updateDailyBonusButton();
-            },
-
-            openPassModal() {
-                const notif = this.pass.getNotifications();
-                if (notif.hasQuestReady && !notif.hasRewardReady) {
-                    this.activePassTab = 'QUESTS';
-                } else {
-                    this.activePassTab = 'TRACK';
-                }
-                this.renderPassModal(true);
-                document.getElementById('passOverlay').classList.remove('hidden');
-            },
-
-            renderPassModal(autoScrollTrack = false) {
-                this.pass.checkCooldowns();
-                const lvlInfo = this.pass.getLevelInfo();
-                const pct = Math.min(100, Math.round((lvlInfo.currentXp / lvlInfo.requiredXp) * 100));
-                const notif = this.pass.getNotifications();
-
-                document.getElementById('passSparksBalance').textContent = this.pass.state.sparks;
-                document.getElementById('passModalLevelNum').textContent = lvlInfo.level;
-                document.getElementById('passModalXpText').textContent = lvlInfo.isMaxed
-                    ? `БОНУС +${this.pass.postMaxBonusSparks} [[xp:spark]]: ${lvlInfo.currentXp} / 500 XP`
-                    : `${lvlInfo.currentXp} / ${lvlInfo.requiredXp} XP`;
-                document.getElementById('passModalXpBar').style.width = `${pct}%`;
-
-                document.getElementById('dotTabTrack').classList.toggle('active', notif.hasRewardReady);
-                document.getElementById('dotTabQuests').classList.toggle('active', notif.hasQuestReady);
-
-                const trackViewport = document.getElementById('brawlTrackViewport');
-                const questsViewport = document.getElementById('brawlQuestsViewport');
-                const tabBtnTrack = document.getElementById('tabBtnTrack');
-                const tabBtnQuests = document.getElementById('tabBtnQuests');
-
-                if (this.activePassTab === 'TRACK') {
-                    tabBtnTrack.classList.add('active');
-                    tabBtnQuests.classList.remove('active');
-                    trackViewport.classList.remove('hidden');
-                    questsViewport.classList.add('hidden');
-                    this.renderBrawlTrack(trackViewport, lvlInfo.level, autoScrollTrack);
-                } else {
-                    tabBtnQuests.classList.add('active');
-                    tabBtnTrack.classList.remove('active');
-                    questsViewport.classList.remove('hidden');
-                    trackViewport.classList.add('hidden');
-                    this.renderBrawlQuests(questsViewport);
-                }
-            },
-
-            renderBrawlTrack(container, currentLevel, autoScroll) {
-                container.innerHTML = '';
-                const maxTier = this.pass.maxLevel;
-                let scrollTargetEl = null;
-
-                for (let tierLvl = 1; tierLvl <= maxTier; tierLvl++) {
-                    const isFinale = tierLvl === maxTier;
-                    const unlocked = currentLevel >= tierLvl;
-                    const claimed = this.pass.state.claimedLevels.includes(tierLvl);
-                    const claimable = unlocked && !claimed;
-                    const rewardObj = this.pass.getRewardForLevel(tierLvl);
-                    const reqXpForTier = this.pass.getXpRequiredForLevel(tierLvl);
-
-                    const col = document.createElement('div');
-                    col.className = `brawl-tier-column ${unlocked ? 'unlocked' : ''} ${isFinale ? 'finale-tier' : ''}`;
-
-                    if (!scrollTargetEl && (claimable || tierLvl === currentLevel)) {
-                        scrollTargetEl = col;
-                    }
-
-                    const card = document.createElement('div');
-                    card.className = `brawl-reward-card ${isFinale ? 'finale-card' : ''} ${claimable ? 'claimable' : ''} ${claimed ? 'claimed' : ''}`;
-
-                    const pixelSparkSvgSmall = `
-                        <svg style="width:18px; height:18px; image-rendering:pixelated; flex-shrink:0;" viewBox="0 0 8 8" shape-rendering="crispEdges">
-                            <rect x="3" y="0" width="2" height="2" fill="#ffd60a"/>
-                            <rect x="2" y="2" width="4" height="1" fill="#fff3b0"/>
-                            <rect x="0" y="3" width="8" height="2" fill="#ffd60a"/>
-                            <rect x="3" y="3" width="2" height="2" fill="#ffffff"/>
-                            <rect x="2" y="5" width="4" height="1" fill="#ff9f1c"/>
-                            <rect x="3" y="6" width="2" height="2" fill="#ffd60a"/>
-                        </svg>
-                    `;
-
-                    if (isFinale) {
-                        card.innerHTML = `
-                            <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
-                                <svg width="24" height="20" viewBox="0 0 24 20" fill="none" style="filter: drop-shadow(0 0 6px rgba(255, 214, 10, 0.85));">
-                                    <polygon points="2 16 4 5 9 10 12 3 15 10 20 5 22 16 2 16" fill="#ffd60a" stroke="#090114" stroke-width="1.6" stroke-linejoin="round"/>
-                                    <rect x="3" y="17" width="18" height="2.2" rx="1" fill="#00f5d4"/>
-                                </svg>
-                                <span class="brawl-card-tag">ФИНАЛ ПАССА</span>
-                            </div>
-                            <div style="display:flex; flex-direction:column; align-items:center; gap:5px; width:100%;">
-                                <div class="finale-title-preview">ТИТУЛ:<br>«Дитя 18 века»</div>
-                                <div style="display:flex; align-items:center; justify-content:center; gap:5px;">
-                                    ${pixelSparkSvgSmall}
-                                    <span class="brawl-reward-amount" style="font-size:0.68rem;">+${rewardObj.sparks}</span>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        card.innerHTML = `
-                            <span class="brawl-card-tag">НАГРАДА</span>
-                            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-                                <svg style="width:32px; height:32px; image-rendering:pixelated;" viewBox="0 0 8 8" shape-rendering="crispEdges">
-                                    <rect x="3" y="0" width="2" height="2" fill="#ffd60a"/>
-                                    <rect x="2" y="2" width="4" height="1" fill="#fff3b0"/>
-                                    <rect x="0" y="3" width="8" height="2" fill="#ffd60a"/>
-                                    <rect x="3" y="3" width="2" height="2" fill="#ffffff"/>
-                                    <rect x="2" y="5" width="4" height="1" fill="#ff9f1c"/>
-                                    <rect x="3" y="6" width="2" height="2" fill="#ffd60a"/>
-                                </svg>
-                                <span class="brawl-reward-amount">+${rewardObj.sparks}</span>
-                            </div>
-                        `;
-                    }
-
-                    if (claimed) {
-                        const status = document.createElement('div');
-                        status.className = 'brawl-card-action status-done';
-                        status.textContent = 'ПОЛУЧЕНО [[xp:check]]';
-                        card.appendChild(status);
-                    } else if (claimable) {
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'brawl-card-action btn-grab';
-                        btn.textContent = 'ЗАБРАТЬ!';
-                        btn.addEventListener('click', () => {
-                            const gained = this.pass.claimLevelReward(tierLvl);
-                            if (gained) {
-                                if (gained.titleName) {
-                                    this.showToast(`ОТКРЫТ ТИТУЛ «${gained.titleName}» И +${gained.sparks} ИСКР!`);
-                                } else {
-                                    this.showToast(`ПОЛУЧЕНО +${gained.sparks} ЖЁЛТЫХ ИСКР!`);
-                                }
-                                this.renderPassModal(false);
-                                this.updateAllUI();
-                            }
-                        });
-                        card.appendChild(btn);
-                    } else {
-                        const lock = document.createElement('div');
-                        lock.className = 'brawl-card-action status-lock';
-                        lock.style.display = 'flex';
-                        lock.style.alignItems = 'center';
-                        lock.style.justifyContent = 'center';
-                        lock.style.gap = '5px';
-                        lock.innerHTML = `<span>УР. ${tierLvl}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-                        card.appendChild(lock);
-                    }
-
-                    const node = document.createElement('div');
-                    node.className = 'brawl-node-medallion';
-                    if (isFinale) {
-                        node.style.borderColor = '#ffd60a';
-                        node.style.boxShadow = '0 0 16px rgba(255, 214, 10, 0.65), 0 4px 0 #070b24';
-                        node.innerHTML = `
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                <polygon points="3 18 5 7 9.5 12 12 5 14.5 12 19 7 21 18 3 18" fill="#ffd60a" stroke="#090114" stroke-width="1.6" stroke-linejoin="round"/>
-                                <rect x="4" y="19" width="16" height="2.5" rx="1" fill="#00f5d4"/>
-                            </svg>
-                        `;
-                    } else {
-                        node.textContent = tierLvl;
-                    }
-
-                    const footer = document.createElement('div');
-                    footer.className = 'brawl-tier-footer-xp';
-                    footer.textContent = isFinale ? 'УР. 30 ФИНАЛ' : `${reqXpForTier} XP`;
-
-                    col.appendChild(card);
-                    col.appendChild(node);
-                    col.appendChild(footer);
-                    container.appendChild(col);
-                }
-
-                // Бонусная карточка за каждые 500 XP после 30 уровня
-                const lvlInfoForBonus = this.pass.getLevelInfo();
-                const bonusAvail = lvlInfoForBonus.bonusAvailable;
-                const bonusSparks = this.pass.postMaxBonusSparks;
-                const bonusClaimedCount = lvlInfoForBonus.bonusClaimed;
-                const bonusCol = document.createElement('div');
-                bonusCol.className = `brawl-tier-column ${lvlInfoForBonus.isMaxed ? 'unlocked' : ''} finale-tier`;
-
-                if (!scrollTargetEl && bonusAvail > 0) {
-                    scrollTargetEl = bonusCol;
-                }
-
-                const bonusCard = document.createElement('div');
-                bonusCard.className = `brawl-reward-card bonus-overflow-card ${bonusAvail > 0 ? 'claimable' : ''}`;
-                bonusCard.innerHTML = `
-                    <span class="brawl-card-tag">${bonusAvail > 0 ? `ДОСТУПНО: x${bonusAvail}` : 'БОНУС ПАССА'}</span>
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
-                        <svg style="width:30px; height:30px; image-rendering:pixelated;" viewBox="0 0 8 8" shape-rendering="crispEdges">
-                            <rect x="3" y="0" width="2" height="2" fill="#ffd60a"/>
-                            <rect x="2" y="2" width="4" height="1" fill="#fff3b0"/>
-                            <rect x="0" y="3" width="8" height="2" fill="#ffd60a"/>
-                            <rect x="3" y="3" width="2" height="2" fill="#ffffff"/>
-                            <rect x="2" y="5" width="4" height="1" fill="#ff9f1c"/>
-                            <rect x="3" y="6" width="2" height="2" fill="#ffd60a"/>
-                        </svg>
-                        <span class="brawl-reward-amount">+${bonusSparks}</span>
-                        <span class="bonus-reward-caption">За каждые 500 XP${bonusClaimedCount > 0 ? ` · Взято: ${bonusClaimedCount}` : ''}</span>
-                    </div>
-                `;
-
-                if (bonusAvail > 0) {
-                    const grabBonusBtn = document.createElement('button');
-                    grabBonusBtn.type = 'button';
-                    grabBonusBtn.className = 'brawl-card-action btn-grab';
-                    grabBonusBtn.textContent = `ЗАБРАТЬ +${bonusSparks} [[xp:spark]]`;
-                    grabBonusBtn.addEventListener('click', () => {
-                        const res = this.pass.claimPostMaxBonus();
-                        if (res) {
-                            this.showToast(`БОНУС ПАССА: +${res.sparks} ЖЁЛТЫХ ИСКР!${res.remainingAvailable > 0 ? ` (Осталось ещё: ${res.remainingAvailable})` : ''}`);
-                            this.renderPassModal(false);
-                            this.updateAllUI();
-                        }
-                    });
-                    bonusCard.appendChild(grabBonusBtn);
-                } else {
-                    const lockBonus = document.createElement('div');
-                    lockBonus.className = 'brawl-card-action status-lock';
-                    lockBonus.textContent = lvlInfoForBonus.isMaxed
-                        ? `${lvlInfoForBonus.currentXp} / 500 XP`
-                        : 'ПОСЛЕ 30 УР.';
-                    bonusCard.appendChild(lockBonus);
-                }
-
-                const bonusNode = document.createElement('div');
-                bonusNode.className = 'brawl-node-medallion';
-                bonusNode.style.borderColor = '#00f5d4';
-                bonusNode.style.fontSize = '0.9rem';
-                bonusNode.textContent = '∞';
-
-                const bonusFooter = document.createElement('div');
-                bonusFooter.className = 'brawl-tier-footer-xp';
-                bonusFooter.textContent = `500 XP = +${bonusSparks} [[xp:spark]]`;
-
-                bonusCol.appendChild(bonusCard);
-                bonusCol.appendChild(bonusNode);
-                bonusCol.appendChild(bonusFooter);
-                container.appendChild(bonusCol);
-
-                const passOverlayEl = document.getElementById('passOverlay');
-                if (passOverlayEl) {
-                    passOverlayEl.scrollLeft = 0;
-                    passOverlayEl.scrollTop = 0;
-                }
-                if (autoScroll && scrollTargetEl) {
-                    setTimeout(() => {
-                        const targetLeft = scrollTargetEl.offsetLeft - (container.clientWidth / 2) + (scrollTargetEl.offsetWidth / 2);
-                        container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-                        if (passOverlayEl) passOverlayEl.scrollLeft = 0;
-                    }, 40);
-                }
-            },
-
-            renderBrawlQuests(container) {
-                container.innerHTML = '';
-                const now = Date.now();
-                const modes = {
-                    DRIVE: { label: 'ДРАЙВ', icon: 'bolt', theme: 'drive' },
-                    CLEARANCE: { label: 'ЗАЧИСТКА', icon: 'comet', theme: 'clearance' },
-                    EXPEDITION: { label: 'ЭКСПЕДИЦИЯ', icon: 'target', theme: 'expedition' }
-                };
-
-                const quests = this.pass.state.quests;
-                quests.forEach((q, idx) => {
-                    const { label, icon, theme } = modes[q.mode];
-                    if (idx === 0 || quests[idx - 1].mode !== q.mode) {
-                        const banner = document.createElement('div');
-                        banner.className = `quest-section-banner ${theme}`;
-                        banner.textContent = `[[xp:${icon}]] РЕЖИМ «${label}» (${PASS_QUEST_SLOTS_PER_MODE} КВЕСТА)`;
-                        container.appendChild(banner);
-                    }
-
-                    const isCooldown = q.cooldownUntil && q.cooldownUntil > now;
-                    const isReady = !isCooldown && q.progress >= q.target;
-
-                    const card = document.createElement('div');
-                    card.className = `brawl-quest-card ${theme}-quest ${isReady ? 'ready' : ''} ${isCooldown ? 'cooldown' : ''}`;
-
-                    if (isCooldown) {
-                        const remText = this.formatRemainingTime(q.cooldownUntil - now);
-                        card.innerHTML = `
-                            <div class="brawl-quest-header">
-                                <span class="brawl-quest-title" style="color:#94a3b8;">⏳ Слот квеста перезаряжается</span>
-                                <span class="brawl-quest-xp-pill" style="background:#334155; color:#cbd5e1;">ОЖИДАНИЕ</span>
-                            </div>
-                            <div class="brawl-cooldown-panel">
-                                <span class="brawl-cooldown-label">НОВЫЙ КВЕСТ ЧЕРЕЗ:</span>
-                                <span class="brawl-cooldown-timer" data-cooldown-until="${q.cooldownUntil}">${remText}</span>
-                            </div>
-                        `;
-                    } else {
-                        const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
-                        card.innerHTML = `
-                            <div><span class="quest-mode-pill ${theme}">[[xp:${icon}]] ${label}</span></div>
-                            <div class="brawl-quest-header">
-                                <span class="brawl-quest-title">[[xp:${icon}]] ${this.escapeHtml(q.title)}</span>
-                                <span class="brawl-quest-xp-pill">+${q.xp} XP</span>
-                            </div>
-                            <div class="brawl-quest-bar-row">
-                                <div class="brawl-quest-track">
-                                    <div class="brawl-quest-fill" style="width:${pct}%"></div>
-                                </div>
-                                <span class="brawl-quest-counter">${q.progress}/${q.target}</span>
-                            </div>
-                        `;
-
-                        if (isReady) {
-                            const claimBtn = document.createElement('button');
-                            claimBtn.type = 'button';
-                            claimBtn.className = 'brawl-claim-xp-btn';
-                            claimBtn.textContent = `ЗАБРАТЬ +${q.xp} XP`;
-                            claimBtn.addEventListener('click', () => {
-                                const res = this.pass.claimQuest(q.id);
-                                if (res) {
-                                    this.showToast(
-                                        res.leveledUp
-                                            ? `НОВЫЙ УРОВЕНЬ! +${res.gainedXp} XP (След. квест через 10:00)`
-                                            : `Получено +${res.gainedXp} XP! Новый квест через 10:00`
-                                    );
-                                    this.renderPassModal(false);
-                                    this.updateAllUI();
-                                }
-                            });
-                            card.appendChild(claimBtn);
-                        }
-                    }
-
-                    container.appendChild(card);
-                });
             }
         });

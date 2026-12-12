@@ -1,5 +1,11 @@
         // Кастомная система кибер-иконок XPACE (DOM + Canvas)
         const XP_ICON_PATHS = {
+            'winter-beyond': { fill: false, d: ['M2 19L7 11L11 16L16 8L22 19Z M11 2V8 M8 5H14 M17 3H20 M18.5 1.5V4.5'] },
+            'winter-dawn': { fill: false, d: ['M2 17H22 M5 21H19 M7 14A5 5 0 0 1 17 14 M12 2V5 M4 7L6 9 M20 7L18 9'] },
+            'winter-midnight': { fill: false, d: ['M12 2A10 10 0 1 0 22 14A8 8 0 0 1 12 2Z M18 3V11M14 7H22'] },
+            'winter-polaris': { fill: false, d: ['M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z M12 9V15M9 12H15'] },
+            'winter-keeper': { fill: false, d: ['M12 2L21 6L19 16L12 22L5 16L3 6Z M12 6V16M8 9L16 13M8 13L16 9'] },
+            'winter-wish': { fill: false, d: ['M20 12A9 9 0 1 1 12 4 M11 7V13L7 9 M18 2V9M14.5 5.5H21.5'] },
             snowflake: { fill: false, d: ['M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7', 'M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M4 14l4 1-1 4M20 10l-4-1 1-4'] },
             magnet: { fill: false, d: ['M4 4h5v9a3 3 0 0 0 6 0V4h5v9a8 8 0 0 1-16 0V4z', 'M4 8h5m6 0h5'] },
             hourglass: { fill: false, d: ['M5 3h14M5 21h14M7 3v4l5 5-5 5v4m10-18v4l-5 5 5 5v4', 'M9 18l3-3 3 3'] },

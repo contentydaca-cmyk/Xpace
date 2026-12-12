@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 475">
+  <defs>
+    <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#98aecf"/><stop offset=".43" stop-color="#59678c"/><stop offset="1" stop-color="#2b385e"/></linearGradient>
+    <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#8f9bbe"/><stop offset="1" stop-color="#344065"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#b6a4fd" stop-opacity=".64"/><stop offset="1" stop-color="#9f83f0" stop-opacity="0"/></radialGradient>
+    <style>
+      .rocket { opacity:0; }
+      @media (prefers-reduced-motion: no-preference) {
+        .firework { animation: observatory-bloom 9s var(--beat) cubic-bezier(.19,.67,.32,1) infinite both; }
+        .rocket { animation: observatory-launch 9s var(--beat) linear infinite both; }
+      }
+      @keyframes observatory-bloom {
+        0%, 12%, 52%, 100% { opacity:0; }
+        12% { transform:scale(.12); }
+        17% { opacity:.96; transform:scale(.58); }
+        29% { opacity:.72; }
+        52%, 100% { transform:translateY(12px) scale(1.18); }
+      }
+      @keyframes observatory-launch {
+        0% { opacity:0; transform:translate(-22px,98px); }
+        4% { opacity:.8; }
+        12%, 100% { opacity:0; transform:translate(0,0); }
+      }
+    </style>
+    <g id="rocket" fill="currentColor">
+      <path d="M-4 20Q-3 8 0 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <circle r="2.3" fill="#fff3de"/>
+    </g>
+    <path id="ray" d="M-1-24c1-8 4-17 8-24m6-10 4-5"/>
+    <radialGradient id="mist"><stop stop-color="#aaacdb" stop-opacity=".36"/><stop offset="1" stop-color="#969cc9" stop-opacity="0"/></radialGradient>
+    <g id="burst" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <use href="#ray"/><use href="#ray" transform="rotate(31) scale(.8)"/><use href="#ray" transform="rotate(70) scale(1.05)"/><use href="#ray" transform="rotate(111) scale(.95)"/><use href="#ray" transform="rotate(149) scale(.75)"/>
+      <use href="#ray" transform="rotate(181) scale(1.02)"/><use href="#ray" transform="rotate(222) scale(.88)"/><use href="#ray" transform="rotate(252) scale(1.1)"/><use href="#ray" transform="rotate(292) scale(.86)"/><use href="#ray" transform="rotate(324) scale(1.09)"/>
+      <circle r="4" fill="currentColor" stroke="none"/>
+    </g>
+  </defs>
+  <g transform="translate(435 134) scale(1.12)" style="--beat:-.2s;color:#e5baf5">
+    <g class="rocket"><use href="#rocket"/></g>
+    <g class="firework" opacity=".6"><circle r="104" fill="url(#halo)" opacity=".51"/><use href="#burst"/></g>
+  </g>
+  <g transform="translate(588 92) rotate(23) scale(.61)" style="--beat:-2.5s;color:#b4f1ee">
+    <g class="rocket"><use href="#rocket"/></g>
+    <g class="firework" opacity=".44"><use href="#burst"/></g>
+  </g>
+  <g transform="translate(754 158) rotate(13) scale(.96)" style="--beat:-4.6s;color:#ffd299">
+    <g class="rocket"><use href="#rocket"/></g>
+    <g class="firework" opacity=".56"><circle r="105" fill="url(#halo)" opacity=".37"/><use href="#burst"/></g>
+  </g>
+  <g transform="translate(864 101) rotate(8) scale(.56)" style="--beat:-6.9s;color:#bdbbff">
+    <g class="rocket"><use href="#rocket"/></g>
+    <g class="firework" opacity=".4"><use href="#burst"/></g>
+  </g>
+  <g fill="#e1d7fe" opacity=".73">
+    <circle cx="341" cy="178" r="2"/><circle cx="473" cy="229" r="2"/><circle cx="545" cy="142" r="1.4"/><circle cx="601" cy="179" r="1.3"/><circle cx="723" cy="92" r="1.6"/><circle cx="719" cy="215" r="2"/><circle cx="802" cy="225" r="1.3"/><circle cx="871" cy="179" r="1.5"/>
+  </g>
+  <path d="M0 362c51-21 73-64 107-67 41-4 86 37 124 30 35-6 55-56 80-56 43-1 67 61 108 57 42-4 67-35 106-39 52-5 90 49 129 47 39-2 71-55 112-52 57 4 100 48 146 37 41-10 61-61 88-62 43-3 80 68 117 67 28-1 53-19 83-16v167H0Z" fill="#2c385f"/>
+  <path d="M227 325c46-9 59-57 84-56 37-1 55 42 79 53-27-3-54-32-82-32-14 1-28 20-40 24-10 3-23 7-41 11Zm687-7c44-14 61-60 87-61 40-3 73 58 112 67-46-1-76-40-109-41-19-1-28 21-43 23-19 2-29 8-47 12Z" fill="#8f9ec4" opacity=".38"/>
+  <ellipse cx="433" cy="359" rx="403" ry="33" fill="url(#mist)"/>
+  <ellipse cx="908" cy="357" rx="341" ry="30" fill="url(#mist)"/>
+  <path d="M0 409c140-52 278-65 419-37 116 23 203-29 345-30 177-2 261 57 436 43v90H0Z" fill="url(#snow)"/>
+  <path d="M0 437c151-34 296-37 433-20 127 15 217-39 340-26 173 18 261 42 427 27v57H0Z" fill="#273757"/>
+  <path d="M29 435c91-14 192-30 297-21m464-23c137 15 252 54 386 27" fill="none" stroke="#8594b7" stroke-width="1.5" opacity=".46"/>
+  <ellipse cx="636" cy="393" rx="197" ry="16" fill="#141e36" opacity=".73"/>
+  <path d="M554 332h152v59H554Z" fill="url(#metal)" stroke="#283759" stroke-width="3"/>
+  <path d="M704 336l26-11 88 11v50l-114 6Z" fill="#394766" stroke="#273459" stroke-width="2"/>
+  <path d="M554 332a76 76 0 0 1 152 0Z" fill="url(#metal)" stroke="#33416a" stroke-width="2" stroke-opacity=".66"/>
+  <path d="M571 317c15-37 43-53 77-46 15 4 25 11 31 16-31-13-68 1-85 30Z" fill="#c0c8de" opacity=".56"/>
+  <path d="M625 255q-18 30-17 77h23q-1-53 11-77Z" fill="#263353" stroke="#7787ad" stroke-width="2"/>
+  <path d="m617 298 11-29 8 2-4 31Z" fill="#a2cde1"/>
+  <path d="M551 332h157m-153 7h148m-139 45h115" stroke="#7993b5" stroke-width="2.5"/>
+  <path d="M560 349h137v30H560Z" fill="#253654" opacity=".65"/>
+  <path d="M576 355h12v10h-12Zm26 0h12v10h-12Zm51 0h12v10h-12Zm27 0h12v10h-12Zm46-5h12v13h-12Zm29 2h13v13h-13Zm28 3h12v11h-12Z" fill="#ffcf9c"/>
+  <path d="M481 401c19-6 42-14 64-13 9 0 14 4 19 6-25 2-51 12-83 7Zm244-8c41-11 91-15 133-7-42 1-74 16-133 7Z" fill="#9eaed0" opacity=".35"/>
+  <ellipse cx="633" cy="401" rx="283" ry="36" fill="url(#mist)" opacity=".60"/>
+</svg>

@@ -88,11 +88,7 @@
 
                 const bonusScore = this.awardRunScore(Math.round(5000 * 0.85));
                 const bonusSparks = this.pass.awardSparks(128);
-                const bonusXp = Math.round(200 * 0.85);
-
                 this.runSparks += bonusSparks;
-                this.runXp += bonusXp;
-                this.pass.addXp(bonusXp);
                 this.pass.recordActiveContractProgress('bossesDefeated', 1, false);
                 this.pass.triggerSave();
 
@@ -102,7 +98,7 @@
                 this.spawnTimer = 1.6;
 
                 this.addFloatingText(boss.x, boss.y, `[[xp:trophy]] БОСС ПОВЕРЖЕН! +${bonusScore} ОЧКОВ!`, '#ffd60a');
-                this.showToast(`[[xp:trophy]] БОСС ПОВЕРЖЕН! +${bonusScore} очков, +${bonusSparks} [[xp:spark]] и +${bonusXp} XP!`);
+                this.showToast(`[[xp:trophy]] БОСС ПОВЕРЖЕН! +${bonusScore} очков и +${bonusSparks} [[xp:spark]]!`);
             },
 
             updateDriveBoss(dt, obsTimeScale) {
@@ -423,7 +419,6 @@
 
                 const bonusScore = this.awardRunScore(2800 * scoreMult, true, true);
                 const bonusSparks = this.pass.awardSparks(110);
-                const bonusXp = 150;
 
                 if (!this.expedition) {
                     const scoreStep = this.score >= LATE_GAME_BOSS_SCORE ? CLEARANCE_BOSS_LATE_SCORE_STEP : CLEARANCE_BOSS_SCORE_STEP;
@@ -431,8 +426,6 @@
                     this.nextScoreBossTime = this.runTime + BOSS_RESPAWN_DELAY;
                 }
                 this.runSparks += bonusSparks;
-                this.runXp += bonusXp;
-                this.pass.addXp(bonusXp);
                 this.pass.recordActiveContractProgress('bossesDefeated', 1, false);
                 if (this.expedition) {
                     this.expedition.bosses++;
@@ -445,7 +438,7 @@
                 this.spawnRockDrop(boss.x, boss.y + 10, 'buff');
 
                 this.addFloatingText(boss.x, boss.y, `[[xp:trophy]] БОСС УНИЧТОЖЕН! +${bonusScore} ОЧКОВ!`, '#ffd60a');
-                this.showToast(`[[xp:trophy]] БОСС ЗАЧИСТКИ ПОВЕРЖЕН! +${bonusScore} очков, +${bonusSparks} [[xp:spark]] и +${bonusXp} XP!`);
+                this.showToast(`[[xp:trophy]] БОСС ЗАЧИСТКИ ПОВЕРЖЕН! +${bonusScore} очков и +${bonusSparks} [[xp:spark]]!`);
             },
 
             updateClearanceBoss(dt, obsTimeScale) {

@@ -78,7 +78,7 @@ defineNeonDriftGameMethods({
     blackboxPayout() {
         const run = this.blackbox;
         const data = Math.round(run.packets * 100 * BLACKBOX_LEGS[run.leg].multiplier);
-        return { data, baseSparks: Math.min(160, Math.floor(data / 35)) };
+        return { data, baseSparks: Math.floor(data / 35) };
     },
 
     renderBlackboxHud() {
@@ -126,6 +126,7 @@ defineNeonDriftGameMethods({
         this.blackbox.leg++;
         // A new sector cannot inherit pickups (especially red packets) from the previous route.
         this.blueSparks = this.blueSparks.filter(pickup => !pickup.dataPacket);
+        this.winterSnowflakePickup = null;
         // Clear the field before the first active frame, independently of the visual effect.
         this.obstacles.length = 0;
         this.spawnTimer = 1.25;

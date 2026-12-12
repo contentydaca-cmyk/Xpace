@@ -438,32 +438,94 @@
                 this.presenceTimer = setInterval(tick, ONLINE_CONFIG.presenceIntervalMs);
             }
 
-            async publishAccountSync(loginName, passHash, profileData) {
+            // The public leaderboard and account backup use separate channels.
+            // Derive a dedicated key from the password, independent of legacy hashes.
+            async accountBackup(login, password) {
                 try {
-                    const body = JSON.stringify({
-                        v: 1,
-                        kind: 'account_sync',
-                        login: loginName,
-                        passHash: passHash,
-                        data: profileData,
-                        ts: Date.now()
+                    const encoder = new TextEncoder();
+                    const source = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+                    const salt = encoder.encode('xpace/profile/v2/' + login);
+                    const bytes = await crypto.subtle.deriveBits({
+                        name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt
+                    }, source, 256);
+                    const topic = new Uint8Array(await crypto.subtle.digest('SHA-256', salt));
+                    return {
+                        topic: 'xpace_v2_' + Array.from(topic, byte => byte.toString(16).padStart(2, '0')).join(''),
+                        key: btoa(String.fromCharCode(...new Uint8Array(bytes)))
+                    };
+                } catch {
+                    return null;
+                }
+            }
+
+            backupKey(backup, usage) {
+                const bytes = Uint8Array.from(atob(backup.key), c => c.charCodeAt(0));
+                return crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, [usage]);
+            }
+
+            async publishAccountSync(backup, profileData) {
+                if (!backup?.key || !/^xpace_v2_[a-f0-9]{64}$/.test(backup.topic)) return false;
+                try {
+                    const key = await this.backupKey(backup, 'encrypt');
+                    const iv = crypto.getRandomValues(new Uint8Array(12));
+                    let data = new TextEncoder().encode(JSON.stringify(profileData));
+                    if (typeof CompressionStream === 'function') {
+                        const compressed = new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'));
+                        data = await new Response(compressed).arrayBuffer();
+                    }
+                    const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+                    const packet = new Uint8Array(12 + ciphertext.byteLength);
+                    packet.set(iv);
+                    packet.set(new Uint8Array(ciphertext), 12);
+                    let binary = '';
+                    for (let i = 0; i < packet.length; i += 8192) {
+                        binary += String.fromCharCode(...packet.subarray(i, i + 8192));
+                    }
+                    const body = btoa(binary);
+                    // Larger relay messages become temporary attachments, not readable snapshots.
+                    if (body.length > 4096) return false;
+                    const response = await this.request(ONLINE_CONFIG.relay + '/' + backup.topic, {
+                        method: 'POST', headers: { 'Content-Type': 'text/plain' }, body
                     });
-                    const res = await this.request(`${ONLINE_CONFIG.relay}/${ONLINE_CONFIG.accountsTopic}`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'text/plain',
-                            'Title': 'XPACE_ACC',
-                            'Cache': 'yes'
-                        },
-                        body
-                    });
-                    return res.ok;
-                } catch (e) {
+                    return response.ok;
+                } catch {
                     return false;
                 }
             }
 
-            async fetchOnlineAccount(loginName) {
+            async fetchOnlineAccount(loginName, backup, checkOnly = false, allowLegacy = true) {
+                if (backup?.key && /^xpace_v2_[a-f0-9]{64}$/.test(backup.topic)) {
+                    try {
+                        const res = await this.request(ONLINE_CONFIG.relay + '/' + backup.topic + '/json?poll=1&since=all');
+                        if (res.ok) {
+                            const key = await this.backupKey(backup, 'decrypt');
+                            let latest = null;
+                            let exists = false;
+                            for (const line of (await res.text()).split('\n')) {
+                                if (!line) continue;
+                                try {
+                                    const message = JSON.parse(line);
+                                    if (message.event !== 'message') continue;
+                                    exists = true;
+                                    if (checkOnly) return { exists: true };
+                                    const bytes = Uint8Array.from(atob(message.message), c => c.charCodeAt(0));
+                                    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+                                    const bytesOut = new Uint8Array(plain);
+                                    const text = bytesOut[0] === 31 && bytesOut[1] === 139
+                                        ? await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+                                        : new TextDecoder().decode(bytesOut);
+                                    const data = JSON.parse(text);
+                                    if (!latest || data.updatedAt >= latest.data.updatedAt) latest = { authenticated: true, data };
+                                } catch { /* Skip incomplete or unauthenticated messages. */ }
+                            }
+                            if (exists) return latest;
+                        }
+                    } catch { /* Local and Firebase saves remain available. */ }
+                }
+                return allowLegacy ? this.fetchLegacyAccount(loginName) : null;
+            }
+
+            async fetchLegacyAccount(loginName) {
                 try {
                     const url = `${ONLINE_CONFIG.relay}/${ONLINE_CONFIG.accountsTopic}/json?poll=1&since=all`;
                     const res = await this.request(url);

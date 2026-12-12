@@ -364,7 +364,7 @@ function garageSlotRow(state, slot, selected) {
 }
 
 function garageCraftEntry(state, selected) {
-    const freeCrafts = availableAccountCraftLevels(state).length;
+    const freeCrafts = availableAccountCraftLevels(state).length + winterCraftLevels(state).length + Number(Boolean(winterShopCraftAvailable(state)));
     const firstCraft = !state.craftedModules?.length;
     const freeCraftLabel = freeCrafts ? `Бесплатных крафтов: ${freeCrafts + Number(firstCraft)}`
         : (firstCraft ? 'Первый крафт бесплатно' : '');

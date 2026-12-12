@@ -1,5 +1,4 @@
         const SHOP_NOVEMBER_42_END = Date.parse('2026-12-01T00:00:00+03:00');
-        const SHOP_NOVEMBER_BUNDLE_ROTATION = Date.parse('2026-11-27T00:00:00+03:00');
 
         const ETERNAL_PILOT_STREAK = 100;
 
@@ -37,6 +36,40 @@
                 desc: 'Эксклюзивная награда за прохождение конца НЕОН ПАССА (30 уровень).'
             },
             {
+                id: 'winter_wish', name: 'За минуту до чуда', cssClass: 'title-rare', icon: '[[xp:winter-wish]]',
+                desc: 'Награда 48-го уровня новогоднего пасса.'
+            },
+            {
+                id: 'winter_polaris', name: 'Полярный навигатор', cssClass: 'title-rare', icon: '[[xp:winter-polaris]]',
+                desc: 'Титул из сезонного магазина.'
+            },
+            {
+                id: 'winter_beyond', name: 'За гранью зимы', cssClass: 'title-rare', icon: '[[xp:winter-beyond]]',
+                desc: 'Титул из сезонного магазина.'
+            },
+            {
+                id: 'winter_dawn_keeper', name: 'Хранитель первого рассвета', cssClass: 'title-rare', icon: '[[xp:winter-dawn]]',
+                desc: 'Титул из сезонного магазина.'
+            },
+            {
+                id: 'winter_midnight', name: 'После полуночи', cssClass: 'title-rare', icon: '[[xp:winter-midnight]]',
+                desc: 'Титул из сезонного магазина.'
+            },
+            {
+                id: 'winter_night_guest',
+                name: 'Гость полярной ночи',
+                cssClass: 'title-rare',
+                icon: '[[xp:snowflake]]',
+                desc: 'Титул из сезонного магазина.'
+            },
+            {
+                id: 'winter_keeper',
+                name: 'Хранитель метели',
+                cssClass: 'title-rare',
+                icon: '[[xp:winter-keeper]]',
+                desc: 'Награда за 35-й уровень новогоднего пасса.'
+            },
+            {
                 id: 'eternal_pilot',
                 name: 'Вечный Пилот',
                 cssClass: 'title-daily10',
@@ -48,7 +81,7 @@
                 name: '42 БРАТУХА',
                 cssClass: 'title-42',
                 icon: '[[xp:fire]]',
-                desc: '???'
+                desc: 'Больше недоступен для получения.'
             },
             {
                 id: 'kitsune_blessed',
@@ -256,6 +289,11 @@
         ];
 
         // Каталог оформлений карточки профиля за Жёлтые Искры (со своим цветом огня в профиле!)
+        const WINTER_PROFILE_THEME = {
+            id: 'winter_profile_color', name: 'ПРАЗДНИЧНЫЙ ИНЕЙ', seasonOnly: true, motion: 'frost-branches', cssClass: 'theme-winter_profile_color', accent: '#8eeaff',
+            fire: { outer1: '#8eeaff', outer2: '#d7264f', inner1: '#fff7d6', inner2: '#ffd166', border: '#8eeaff', shadow: '#b5174f', bg: 'rgba(38, 174, 218, 0.24)', text: '#fff7e0' },
+            desc: 'Цвет профиля первой недели: ледяной свет, рубиновый акцент и золотые огни.'
+        };
         const PROFILE_THEMES = [
             {
                 id: 'default',
@@ -266,6 +304,22 @@
                 accent: '#00f5d4',
                 fire: { outer1: '#00f5d4', outer2: '#7209b7', inner1: '#ffffff', inner2: '#c084fc', border: '#00f5d4', shadow: '#7209b7', bg: 'rgba(0, 245, 212, 0.18)', text: '#a5f3fc' },
                 desc: 'Базовая неоново-бирюзовая рамка пилота.'
+            },
+            WINTER_PROFILE_THEME,
+            {
+                id: 'winter_mint', name: 'СНЕЖНАЯ МЯТА', seasonOnly: true, motion: 'mint-current', cssClass: 'theme-winter_mint', accent: '#84ffdc',
+                fire: { outer1: '#84ffdc', outer2: '#42b7ff', inner1: '#ffffff', inner2: '#b8fff6', border: '#84ffdc', shadow: '#1686ae', bg: '#0c605e66', text: '#dbfff6' },
+                desc: 'Мятное сияние над синими льдами. Награда 23-го уровня пасса.'
+            },
+            {
+                id: 'winter_berry', name: 'БРУСНИЧНЫЙ ЛЁД', seasonOnly: true, motion: 'berry-glass', cssClass: 'theme-winter_berry', accent: '#ff9eb6',
+                fire: { outer1: '#ff8195', outer2: '#ffbe94', inner1: '#fff5ee', inner2: '#ffcedc', border: '#ff9eb6', shadow: '#f34a81', bg: '#92274655', text: '#fff1db' },
+                desc: 'Малиновые блики на тёмном льду и контур из розового золота.'
+            },
+            {
+                id: 'winter_solstice', name: 'СОЛНЦЕСТОЯНИЕ', seasonOnly: true, motion: 'solstice-eclipse', cssClass: 'theme-winter_solstice', accent: '#ffcf80',
+                fire: { outer1: '#ffcf80', outer2: '#c780ff', inner1: '#fffff4', inner2: '#ffd1af', border: '#ffcf80', shadow: '#d367df', bg: '#71328455', text: '#fff2db' },
+                desc: 'Янтарное солнце на фиолетовом горизонте.'
             },
             {
                 id: 'capsule_ion', name: 'ИОННЫЙ ШЁЛК', capsuleOnly: true, motion: 'ion-silk',
@@ -500,7 +554,7 @@
             {
                 id: 'amber_prism',
                 name: 'ЯНТАРНАЯ ПРИЗМА',
-                cost: 0, bundleOnly: true, motion: 'orbit', cssClass: 'theme-amber_prism', accent: '#ffca78',
+                cost: 0, bundleOnly: true, motion: 'prism-refraction', cssClass: 'theme-amber_prism', accent: '#ffca78',
                 fire: { outer1: '#ffca78', outer2: '#f45c92', inner1: '#fff6df', inner2: '#ffdfa0', border: '#ffca78', shadow: '#9d3655', bg: 'rgba(255, 170, 88, 0.24)', text: '#fff1d4' },
                 desc: 'Эксклюзив бандла «РАССВЕТНЫЙ ПРИЗМАТИК».'
             },
@@ -582,6 +636,26 @@
                 rim: 'M1 24V12L4 9V4H9L13 1H24', detail: 'M6 14V10L10 6 M14 4H20 M3 19 7 16 M7 11 11 7 13 9 9 13Z' },
             { id: 'blackbox_recorder', name: 'САМОПИСЕЦ', blackboxData: 6000, accent: '#ffe3a3', metal: '#d58c59', shade: '#603753',
                 desc: 'Корпус бортового самописца. Вывези 6000 данных за один вылет в «Чёрном ящике».', art: 'blackboxRecorder' },
+            { id: 'winter_lace', name: 'ХРУСТАЛЬНЫЙ УЗОР', seasonOnly: true, accent: '#e7fdff', metal: '#90caff', shade: '#433482',
+                desc: 'Ажурные ледяные грани. Награда 12-го уровня пасса.',
+                plate: 'M1 22V6L6 1H22L15 5L12 4L9 9L4 12L5 15Z M8 8L15 11L11 15Z',
+                rim: 'M1 22L3 7L7 3L22 1 M4 12L9 9L12 4 M9 9L11 15L15 11Z',
+                detail: 'M2 2L17 17 M11 7V11H7 M13 16V13H16 M7 13L4 17 M13 7L17 4' },
+            { id: 'winter_holly', name: 'ОСТРОЛИСТ', seasonOnly: true, accent: '#ffdf91', metal: '#4de1ac', shade: '#05493c',
+                desc: 'Еловая эмаль, алые ягоды и золотая окантовка.',
+                plate: 'M5 6Q10 1 14 2L15 4L23 2L19 7L20 9Q13 11 5 6 M6 5Q1 10 2 14L4 15L2 23L7 19L9 20Q11 13 6 5Z',
+                rim: 'M2 22L6 6L22 2 M2 13L6 6L13 2',
+                detail: 'M4 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M8 8h.1 M4 10h.1' },
+            { id: 'winter_dial', name: 'ЦИФЕРБЛАТ', seasonOnly: true, accent: '#ffedb9', metal: '#c48940', shade: '#192357',
+                desc: 'Латунные четверти циферблата со звёздами на синей эмали.',
+                plate: 'M1 23A22 22 0 0 1 23 1V5A18 18 0 0 0 5 23Z M10 10L16 13L18 18L13 16Z',
+                rim: 'M1 23A22 22 0 0 1 23 1 M6 23A17 17 0 0 1 23 6 M11 11L18 18',
+                detail: 'M3 19L6 20 M5 14L8 16 M8 8L11 11 M14 5L16 8 M19 3L20 6' },
+            { id: 'winter_ice_window', name: 'ЛЕДЯНОЕ ОКНО', seasonOnly: true, accent: '#f5fffa', metal: '#9bdecf', shade: '#305778',
+                desc: 'Матовая серебряная оправа с морозными ветвями, ледяными гранями и тёплым отблеском в углах.',
+                plate: 'M1 24V12Q1 5 8 2Q14 0 24 1L20 4L15 5L12 9L9 9L8 14L5 17L3 23Z M7 16L9 10L12 12L11 17L8 20Z M13 8L17 4L21 5L17 8Z',
+                rim: 'M1 23V12Q1 5 8 2Q14 0 24 1 M3 19L5 12L5 8L9 5L15 3 M7 15L10 11L13 10',
+                detail: 'M4 20Q6 14 11 9L19 4 M7 15L7 11L5 9 M9 13L13 13L15 11 M11 9V6L13 4 M14 7L17 8L20 7 M8 17L11 17L13 15' },
             { id: 'stellar_atlas', name: 'ЗВЁЗДНЫЙ АТЛАС', accountOnly: true, accent: '#e9eaff', metal: '#797bec', shade: '#432865',
                 desc: 'Карта созвездий с пульсирующими звёздами. Награда за 90-й уровень аккаунта.', art: 'stellarAtlas' },
             { id: 'account_apex', name: 'ЗЕНИТ XPACE', accountOnly: true, accent: '#fff2b0', metal: '#c88b48', shade: '#642d70',
@@ -602,7 +676,7 @@
             const recordFrames = PROFILE_FRAMES.filter(frame => frame.blackboxData && frame.blackboxData <= blackboxRecord);
             const unlockedProfileFrames = [...new Set(unlocked.filter(id => {
                 const frame = PROFILE_FRAME_BY_ID.get(id);
-                return frame?.cost > 0 || frame?.capsuleOnly || frame?.accountOnly || frame?.blackboxData;
+                return frame?.cost > 0 || frame?.capsuleOnly || frame?.accountOnly || frame?.blackboxData || frame?.seasonOnly;
             }).concat(recordFrames.map(frame => frame.id)))];
             const equipped = newer.equippedProfileFrame ?? older.equippedProfileFrame;
             return {
@@ -611,91 +685,31 @@
             };
         }
 
-        // Бандлы раздела АКЦИИ: скин, след, оформление профиля и иногда титул.
-        // exclusive=false — предметы продаются и по отдельности; exclusive=true — только в бандле.
+        // Текущая витрина обычного магазина; предметы прошлых акций остаются в коллекциях.
         const PROMO_BUNDLES = [
             {
-                id: 'bundle_vinyl_mix', shopStartsAt: Date.parse('2026-12-06T00:00:00+03:00'),
-                name: 'НЕОНОВЫЙ МИКС',
-                tagline: 'Винил, нефрит и квантовая аура',
-                desc: 'Три предмета из каталога со скидкой.',
-                price: 1800, oldPrice: 2575, exclusive: false, accent: '#70efca', accent2: '#c084fc',
-                shipId: 'vinyl_33', trailId: 'jade_circuit', themeId: 'quantum_void'
+                id: 'bundle_aurora_wave',
+                name: 'ПОЛЯРНАЯ ВОЛНА',
+                tagline: 'Северное сияние в кобальтовом небе',
+                desc: 'AURORA WRAITH, серебристый шлейф и анимированная ночь в профиле.',
+                price: 2600, oldPrice: 3525, exclusive: false, accent: '#85ffdc', accent2: '#8d9cff',
+                shipId: 'aurora', trailId: 'mercury_vortex', themeId: 'cobalt_night'
             },
             {
-                id: 'bundle_dawn_prism', shopStartsAt: Date.parse('2026-12-06T00:00:00+03:00'),
-                name: 'РАССВЕТНЫЙ ПРИЗМАТИК',
-                tagline: 'Свет, заточённый в кристалле',
-                desc: 'Эксклюзивный скин, кристаллический след и анимированный профиль. Только в акциях.',
-                price: 3250, exclusive: true, accent: '#ffca78', accent2: '#f45c92',
-                shipId: 'dawn_prism', trailId: 'dawn_prism_shards', trailIsSkin: true, themeId: 'amber_prism', themeLabel: 'ЭФФЕКТ ПРОФИЛЯ'
+                id: 'bundle_frost_current',
+                name: 'МОРОЗНЫЙ ТОК',
+                tagline: 'Кобальтовые разряды по мятному льду',
+                desc: 'EMERALD SPECTRE, след с синими молниями и ледяной эффект профиля.',
+                price: 1350, oldPrice: 1838, exclusive: false, accent: '#9ff6eb', accent2: '#589dff',
+                shipId: 'spectre', trailId: 'cobalt_arc', themeId: 'mint_ice'
             },
             {
-                id: 'bundle_synth_start',
-                shopEndsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
-                name: 'СИНТВЕЙВ СТАРТ',
-                tagline: 'Классика неоновой трассы одним пакетом',
-                desc: 'Все предметы этого бандла продаются и по отдельности — но вместе заметно дешевле. Титул «Ловец Искр» также открывается за 250 Искр на балансе.',
-                price: 450,
-                oldPrice: 601,
-                exclusive: false,
-                accent: '#ff0a78',
-                accent2: '#00f5d4',
-                shipId: 'phantom',
-                trailId: 'vhs_sunset',
-                trailIsSkin: false,
-                themeId: 'sunset89',
-                titleId: 'spark_hunter'
-            },
-            {
-                id: 'bundle_kitsune',
-                shopEndsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
-                name: 'НЕОН-КИЦУНЭ',
-                tagline: 'Дух-лиса неоновых храмов спустился на трассу',
-                desc: 'Все 4 предмета — эксклюзивы бандла: скин, след, титул и цвет профиля нельзя получить никаким другим способом. Только покупка бандла.',
-                price: 3250,
-                oldPrice: null,
-                exclusive: true,
-                accent: '#f472b6',
-                accent2: '#67e8f9',
-                shipId: 'kitsune',
-                trailId: 'kitsune_foxfire',
-                trailIsSkin: true,
-                themeId: 'kitsune_shrine',
-                titleId: 'kitsune_blessed'
-            },
-            {
-                id: 'bundle_arcade_mix',
-                shopEndsAt: Date.parse('2026-12-06T00:00:00+03:00'),
-                shopStartsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
-                name: 'АРКАДНЫЙ МИКС',
-                tagline: 'Фантом, пиксели и медь',
-                desc: 'Три вещи из текущего каталога. Полный комплект дешевле отдельных покупок.',
-                price: 1750,
-                oldPrice: 2325,
-                exclusive: false,
-                accent: '#67e8f9',
-                accent2: '#f3ac84',
-                shipId: 'ghost',
-                trailId: 'pixel_tail',
-                themeId: 'copper_circuit'
-            },
-            {
-                id: 'bundle_lunar_intercept',
-                shopEndsAt: Date.parse('2026-12-06T00:00:00+03:00'),
-                shopStartsAt: SHOP_NOVEMBER_BUNDLE_ROTATION,
-                name: 'ЛУННЫЙ ПЕРЕХВАТ',
-                tagline: 'Перехватчик из тени затмения',
-                desc: 'Скин «Селена-9», след из светящихся полумесяцев и анимированная корона затмения в профиле. Все три доступны только в этом бандле.',
-                price: 3250,
-                exclusive: true,
-                accent: '#bca9ff',
-                accent2: '#99efff',
-                shipId: 'selene_9',
-                trailId: 'lunar_arcs',
-                trailIsSkin: true,
-                themeId: 'lunar_corona',
-                themeLabel: 'ЭФФЕКТ ПРОФИЛЯ'
+                id: 'bundle_copper_orbit',
+                name: 'МЕДНАЯ ОРБИТА',
+                tagline: 'Раскалённые кольца над Титаном',
+                desc: 'COPPER JACKAL, искрящий медный след и пылевые вихри в профиле.',
+                price: 1900, oldPrice: 2550, exclusive: false, accent: '#ffc88c', accent2: '#c68aee',
+                shipId: 'copper_jackal', trailId: 'copper_reactor', themeId: 'titan_dust'
             }
         ];
 

@@ -160,12 +160,200 @@ const TRAIL_ART = new Map(Object.entries({
             trailGlyph('M-8-7H8V6L5 9H-8Z', 'M-6-2-4-4V3 M-6 3H-2 M1-4H5V3H1Z M-6 6H2', '#a3e546')],
         stride: 13, size: 0.81, drift: trailStairs(7, 13)
     },
+    // Legacy winter keys retain ownership while their art now matches the New Year collection.
+    winter_feathers: {
+        ink: ['#323669', '#a8dfff', '#f4ffff'], span: 83,
+        lanes: [trailLane('#7dafff', 3.2, trailArc(9, 6)), trailLane('#b8f1ff', 3.2, trailArc(-9, -6)), trailLane('#ffffee', 1.4, trailWave(4, 6))],
+        flecks: { step: 4, spread: 19, shape: trailGlint, color: '#b3e8ff' },
+        marks: [trailGlyph('M-6 10Q-10-4 5-12Q10-6 6 0L3 1H6Q4 7-6 10Z', 'M-8 12Q0 3 4-8 M-4 6L-5 0 M-1 2L4 0', '#ceefff')],
+        stride: 12, size: .76, growth: .15, drift: trailWave(17, 5), spin: .55, alternate: true
+    },
+    winter_gears: {
+        ink: ['#472455', '#ffcc73', '#fffadc'], span: 78,
+        lanes: [trailLane('#9577ea', 6, trailWave(6, 8)), trailLane('#ffd87a', 2, trailWave(6, 8, Math.PI)), trailLane('#fff5cc', 1, trailCenter, 8)],
+        flecks: { step: 4, spread: 16, shape: trailEmber, color: '#ffcb79' },
+        marks: [trailGlyph('M-2-11H2L3-8L6-7L9-8L11-4L8-2V2L11 4L9 8L6 7L3 8L2 11H-2L-3 8L-6 7L-9 8L-11 4L-8 2V-2L-11-4L-9-8L-6-7L-3-8Z M-5 0A5 5 0 1 0 5 0A5 5 0 1 0-5 0Z', 'M0-5V0L4 2', '#ffd873')],
+        stride: 14, size: .72, growth: -.24, drift: trailWave(9, 9), spin: 2.4, alternate: true
+    },
+    ink_grin_splatter: {
+        ink: ['#241522', '#df9f58', '#fff0bf'], span: 82,
+        lanes: [trailLane('#754859', 6.8, trailCenter), trailLane('#cf884c', 2.1, trailWave(8, 6)),
+            trailLane('#ffce82', 1.15, trailWave(8, 6, Math.PI), 9)],
+        flecks: { step: 6, spread: 19, shape: trailGlint, color: '#ffd391' },
+        marks: [trailGlyph('M0-11Q2-7 6-5Q12-3 10 1L6 2Q10 8 4 7L2 6Q0 12-3 8L-4 5Q-11 8-9 2L-6-1Q-10-6-5-6L-2-5Z M10-8A1.3 1.3 0 1 0 12.6-8A1.3 1.3 0 1 0 10-8Z',
+            'M-6 0Q-5-4-1-3 M0 4Q3 4 5 1'),
+            trailGlyph('M1-10C3-5 9-2 8 4C7 12-8 11-8 4C-8-2-2-4 1-10Z M-10-4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z',
+                'M-4 1Q-5 4-2 6', '#bf7b6e')],
+        stride: 13, size: .83, growth: .34, drift: trailWave(10, 5), spin: .65, alternate: true, solid: true
+    },
+    winter_lanterns: {
+        icon: `<svg width="26" height="26" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M2 5Q24 17 46 3M15 10V16M35 8V12" stroke="#ffda86" stroke-width="2.5"/>
+<g fill="#e23055" stroke="#ff9660" stroke-width="1.5"><rect x="26" y="12" width="18" height="16" rx="8"/><rect x="3" y="17" width="24" height="19" rx="9"/></g>
+<g fill="#ff804d" stroke="#ffcd75" stroke-width="1.6"><ellipse cx="35" cy="20" rx="4" ry="8"/><ellipse cx="15" cy="26.5" rx="5.6" ry="9.5"/></g>
+<path d="M15 20L19 27L15 33L11 27Z M35 15L38 20L35 25L32 20Z" fill="#fff5a9"/>
+<path d="M10 16H20M10 37H20M31 11H39M31 29H39" stroke="#ffe38d" stroke-width="3"/>
+<path d="M15 39L12 45H18Z M35 31L32 38H38Z" stroke="#ff7363" fill="#ffba52"/>
+</svg>`,
+        ink: ['#601838', '#ff627b', '#ffe6a4'], span: 89,
+        lanes: [trailLane('#ff4168', 4.6, trailWave(10, 5)), trailLane('#ffab4a', 2.1, trailWave(11, 5, 1.4))],
+        flecks: { step: 3, spread: 16, shape: trailGlint, color: '#ffce80' },
+        marks: [trailGlyph('M-4-10H4V-8Q12-2 4 5H-4Q-12-2-4-8Z M-3 6H3L1 8L3 12H-3L-1 8Z', 'M-4-8H4 M-4 4H4 M-2-7Q-5-2-2 3 M2-7Q5-2 2 3', '#ff5967')],
+        stride: 14, size: .83, growth: -.15, drift: trailWave(10, 5), spin: .2
+    },
+    winter_polar_sparks: {
+        icon: `<svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 36C13 46 18 12 28 12Q35 12 39 19M4 26C13 16 18 42 28 29Q32 22 39 19" stroke="#302657" stroke-width="8"/>
+<path d="M4 36C13 46 18 12 28 12Q35 12 39 19" stroke="#71ffcf" stroke-width="3.5"/>
+<path d="M4 26C13 16 18 42 28 29Q32 22 39 19" stroke="#b49aff" stroke-width="3.5"/>
+<path d="M39 11L41 17L47 19L41 21L39 27L37 21L31 19L37 17Z M17 3V11M13 7H21 M34 34V42M30 38H38" stroke="#fff2cb" stroke-width="2"/>
+</svg>`,
+        ink: ['#201859', '#8b8ff9', '#e9fff5'], span: 92,
+        lanes: [trailLane('#71ffcf', 3.5, trailWave(13, 13)), trailLane('#b49aff', 3.5, trailWave(13, 13, Math.PI)),
+            trailLane('#fff2cb', 1, trailCenter, 9)],
+        marks: [trailGlyph('M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z', 'M0-4V4 M-3 0H3', '#fff2cb')],
+        flecks: { step: 3, spread: 20, shape: trailGlint, color: '#d3ffe8' },
+        stride: 15, size: .64, growth: -.32, drift: trailWave(13, 13), spin: .38, alternate: true
+    },
+    winter_crystal_echo: {
+        ink: ['#244475', '#a6eeff', '#fff2ff'], span: 86,
+        lanes: [trailLane('#7c73f0', 3.2, trailFan(-3, -13)), trailLane('#7cdffd', 3.2, trailFan(3, 13)),
+            trailLane('#fff2ff', 1.4, trailCenter, 10)],
+        marks: [trailGlyph('M0-10 9-5 9 5 0 10-9 5-9-5Z M0-7-6-3.5V3.5L0 7 6 3.5V-3.5Z',
+            'M-8-4 0-9 8-4 M-8 4 0 9 8 4 M-13 0H-11 M11 0H13', '#a6eeff')],
+        flecks: { step: 4, spread: 23, shape: trailGlint, color: '#e5c4ff' },
+        stride: 15, size: .7, growth: .8, spin: .64, alternate: true
+    },
+    winter_comets: {
+        icon: `<svg width="26" height="26" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M3 32Q8 10 34 6Q16 12 13 32Z" fill="#279ba6"/>
+<path d="M6 31Q11 10 37 6Q19 11 11 32Z" fill="#75ffdf"/>
+<path d="M16 28Q23 14 42 13M4 20Q9 11 19 7" stroke="#92ffdd" stroke-width="1.7"/>
+<path d="M17 39Q27 35 33 21L44 24Q39 40 14 44Z" fill="#7952cb"/>
+<path d="M12 43Q32 37 37 23L42 25Q36 41 12 43Z" fill="#cdabff"/>
+<circle cx="9" cy="33" r="6" fill="#54eec9" stroke="#daffff" stroke-width="2"/>
+<circle cx="39" cy="22" r="5.5" fill="#bb90ff" stroke="#f4eeff" stroke-width="2"/>
+<circle cx="8" cy="34" r="2.7" fill="white"/><circle cx="40" cy="21" r="2.4" fill="white"/>
+<path d="M25 19L27 25L32 27L27 29L25 35L23 29L18 27L23 25Z" fill="#fff5bd"/>
+</svg>`,
+        ink: ['#174368', '#6effd8', '#e7fff9'], span: 94,
+        lanes: [trailLane('#64ebd2', 4, trailArc(-12, -9)), trailLane('#a596ff', 4, trailArc(12, 9)), trailLane('#faffff', 1.4, trailWave(5, 11), 9)],
+        flecks: { step: 3, spread: 23, shape: trailGlint, color: '#9bffef' },
+        marks: [trailGlyph('M-11 11Q-6 1 1-7A6 6 0 1 1 9 2Q-4 5-11 11Z', 'M-5 6L3-1 M6-8V0 M2-4H10', '#72ffdb'),
+            trailGlyph('M0-11L3-3L10 0L3 2L0 11L-3 3L-10 0L-3-3Z', 'M0-6V6M-5 0H5', '#c2afff')],
+        stride: 11, size: .72, growth: -.14, drift: trailArc(12, 9), spin: .25, alternate: true
+    },
+    winter_night_lights: {
+        icon: `<svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+  <path d="M4 39C15 39 17 20 33 15 22 23 20 42 4 39Z" fill="#f9aa51"/>
+  <path d="M7 31c6-9 14-14 23-16M14 43c11-2 17-9 18-16" stroke="#ffcc78" stroke-width="2" stroke-linecap="round"/>
+  <path d="m34 4 3 7 8 .8-6 5 1.8 7.6-6.8-4-6.8 4 1.8-7.6-6-5 8-.8Z" fill="#fff0a7" stroke="#ffe08a" stroke-linejoin="round"/>
+  <path d="M10 11v6m-3-3h6m23 21v6m-3-3h6" stroke="#fff4d1" stroke-width="2" stroke-linecap="round"/>
+</svg>`,
+        ink: ['#644022', '#ffc85a', '#fff5bd'], span: 88,
+        lanes: [trailLane('#e9a93f', 4.6, trailWave(9, 7)), trailLane('#ffe184', 3.2, trailWave(9, 7, Math.PI)),
+            trailLane(['#fff4b5', '#ffc34e', '#ef8355'], 1.25, trailWave(3, 9), 11)],
+        flecks: { step: 3, spread: 22, shape: trailGlint, color: '#ffe59a' },
+        marks: [trailGlyph('M0-11 2.7-3.5 10-3 4.5 1.5 6.5 9 0 5-6.5 9-4.5 1.5-10-3-2.7-3.5Z', 'M0-7V5 M-5-2H5', '#ffd562'),
+            trailGlyph('M0-10 2-2 9 0 2 2 0 10-2 2-9 0-2-2Z M7 6 9 9 7 12 5 9Z', 'M0-6V6 M-5 0H5', '#fff0a6')],
+        stride: 13, size: .79, growth: -.12, drift: trailWave(14, 7), spin: .75, alternate: true
+    },
+    winter_crystals: {
+        icon: `<svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 24C11 9 38 7 44 17M5 34c5 5 24 7 37-6M14 44q11 0 18-5" stroke="#62d9ff" stroke-width="2.8"/>
+  <path d="M24 11v26M13 17l22 14M13 31l22-14M20 14l4 4 4-4M20 34l4-4 4 4" stroke="#e8fcff" stroke-width="2.2"/>
+  <path d="m24 19 4 5-4 5-4-5Z" fill="#a8eeff"/>
+  <circle cx="7" cy="11" r="1.8" fill="#d7faff"/><circle cx="41" cy="38" r="1.8" fill="#d7faff"/>
+</svg>`,
+        ink: ['#25466f', '#91e8ff', '#f4ffff'], span: 82,
+        lanes: [trailLane('#82c8e7', 7.5, trailWave(9, 5)), trailLane('#d9faff', 4.2, trailWave(12, 6, Math.PI)),
+            trailLane('#ffffff', 1.2, trailWave(4, 8), 9)],
+        flecks: { step: 3, spread: 25, shape: trailGlint, color: '#d9f8ff' },
+        marks: [trailGlyph('M0-11 2-6 7-8 6-3 11 0 6 2 8 7 3 6 0 11-2 6-7 8-6 3-11 0-6-2-8-7-3-6Z', 'M0-8V8 M-7-4 7 4 M-7 4 7-4 M0-3 3 0 0 3-3 0Z', '#c9f7ff'),
+            trailGlyph('M0-12 6-4 4 6 0 11-5 5-6-4Z M8 3 12 7 8 11 5 7Z', 'M0-9V8 M-5-4 0-1 5-4 M-4 5 0 2 4 5', '#8fdcf4')],
+        stride: 12, size: .8, growth: .18, drift: trailWave(16, 7), spin: 1.15, alternate: true
+    },
+    winter_ribbon: {
+        icon: `<svg width="26" height="26" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M3 5Q21 27 45 4M3 21Q24 45 45 20" stroke="#175760" stroke-width="4"/>
+<path d="M3 5Q21 27 45 4M3 21Q24 45 45 20" stroke="#9bf2cc" stroke-width="1.8"/>
+<path d="M9 10V15M23 16V20M38 10V14M13 30V34M32 30V34" stroke="#ffda90" stroke-width="4"/>
+<g stroke-width="1.7">
+<ellipse cx="9" cy="18" rx="4" ry="5.5" fill="#ff4467" stroke="#ffbdac"/>
+<ellipse cx="23" cy="23" rx="4" ry="5.5" fill="#ffac32" stroke="#fff299"/>
+<ellipse cx="38" cy="17" rx="4" ry="5.5" fill="#22cffc" stroke="#befbff"/>
+<ellipse cx="13" cy="38" rx="4" ry="5.5" fill="#1be498" stroke="#c2ffdf"/>
+<ellipse cx="32" cy="38" rx="4" ry="5.5" fill="#dd66ff" stroke="#ffc2ef"/></g>
+<path d="M8 16V18M22 21V23M37 15V17M12 36V38M31 36V38M24 3V10M20.5 6.5H27.5" stroke="#fffadf" stroke-width="2"/>
+</svg>`,
+        ink: ['#263c52', '#65edc1', '#fff0a6'], span: 91,
+        lanes: [trailLane(['#ff6177', '#ffd866', '#6fe8ff'], 4.4, trailWave(11, 8)),
+            trailLane(['#72efad', '#f27fd3', '#ffd866'], 4.4, trailWave(11, 8, Math.PI)),
+            trailLane('#fff2b0', 1.1, trailWave(5, 8), 13)],
+        flecks: { step: 4, spread: 24, shape: trailGlint, color: '#fff0a5' },
+        marks: [trailGlyph('M-3-11H3L4-7Q11-1 7 7Q3 13-3 9Q-10 5-7-2L-4-7Z', 'M-3-8H3 M-4-3Q0-6 4-3 M-2 5Q1 8 4 4', '#ff7082'),
+            trailGlyph('M-3-11H3L4-7Q11-1 7 7Q3 13-3 9Q-10 5-7-2L-4-7Z M8-9 10-6 8-3 6-6Z', 'M-3-8H3 M-4-3Q0-6 4-3 M8-7V-5', '#72edce')],
+        stride: 13, size: .76, growth: -.08, drift: trailWave(15, 8), spin: .48, alternate: true
+    },
     cryo_frost: {
-        ink: ['#2f4fb4', '#77e8ff', '#f0fbff'], span: 64,
-        lanes: [trailLane('#3c79cc', 7, trailWave(5, 3)), trailLane('#a0f3ff', 1.9, trailFan(-4, -13), 9)],
-        flecks: { step: 4, spread: 23, shape: trailGlint, color: '#adf7ff' },
-        marks: [trailGlyph('M0-11 2-6 7-8 6-3 11 0 6 2 8 7 3 6 0 11-2 6-7 8-6 3-11 0-6-2-8-7-3-6Z', 'M0-8V8 M-7-4 7 4 M-7 4 7-4 M0-3 3 0 0 3-3 0Z')],
-        stride: 19, size: 0.92, drift: trailWave(14, 8), spin: 1.4
+        icon: `<svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true">
+  <path d="M23 44q4-7 3-15m8 12q3-2 4-6" stroke="#ffc869" stroke-width="2"/>
+  <path d="M24 16q0-7-4-12m8 13q6-6 10-5m-9 9q8 0 13 5m-17-1q-1 6-6 10m1-13q-7 2-12 0m12-5q-4-7-11-7" stroke="#ff81b5" stroke-width="2.9"/>
+  <path d="M30 12l3-6M35 21l8-2M31 27l3 6M15 26l-8 6M16 14l-3-5" stroke="#79edff" stroke-width="2.1"/>
+  <path d="M24 14q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z" fill="#fff1b4"/>
+  <circle cx="39" cy="6" r="1.8" fill="#ffe4a1"/><circle cx="6" cy="16" r="1.5" fill="#ffe4a1"/><circle cx="13" cy="37" r="1.5" fill="#ff9abd"/>
+</svg>`,
+        ink: ['#3f275c', '#ff6eaa', '#fff3b0'], span: 96,
+        lanes: [trailLane('#d99b45', 2.5, trailWave(7, 9)), trailLane(['#ff6f9e', '#74ddff', '#ffd76a'], 1.4, trailWave(13, 8, Math.PI), 9)],
+        flecks: { step: 2, spread: 29, shape: trailGlint, color: '#ffd987' },
+        marks: [trailGlyph('M0-11 2-4 8-8 5-2 12 0 5 2 8 8 2 4 0 12-2 4-8 8-5 2-12 0-5-2-8-8-2-4Z', 'M0-15V-11 M0 12V16 M-16 0H-12 M12 0H16 M-11-11-7-7 M7 7 11 11 M11-11 7-7 M-7 7-11 11', '#ff6f9e'),
+            trailGlyph('M0-10 3-3 10-5 5 1 10 6 3 4 0 11-3 4-10 6-5 1-10-5-3-3Z', 'M0-14V-10 M0 11V15 M-14 0H-10 M10 0H14 M-10-10-6-6 M6 6 10 10 M10-10 6-6 M-6 6-10 10', '#70e1ff')],
+        stride: 18, size: .9, growth: .72, drift: trailWave(20, 6), spin: .2, alternate: true
+    },
+    frost_manta_blizzard: {
+        ink: ['#1d4678', '#79ddff', '#efffff'], span: 86,
+        lanes: [trailLane('#60b9e7', 6.2, trailWave(8, 6)), trailLane('#b5f5ff', 2.8, trailWave(11, 7, Math.PI)),
+            trailLane('#e9ffff', 1.1, trailFan(-3, -12), 10)],
+        flecks: { step: 3, spread: 24, shape: trailGlint, color: '#c8f7ff' },
+        marks: [trailGlyph('M0-12 5-5 4 4 0 12-4 4-5-5Z M8-2 12 2 9 7 6 3Z', 'M0-9V9 M-4-5 0-1 4-5 M-3 4 0 1 3 4 M9 0 9 5'),
+            trailGlyph('M0-11 2-6 7-8 6-3 11 0 6 2 8 7 3 6 0 11-2 6-7 8-6 3-11 0-6-2-8-7-3-6Z', 'M0-8V8 M-7-4 7 4 M-7 4 7-4', '#a5efff')],
+        stride: 12, size: .78, growth: .22, drift: trailWave(15, 7), spin: 1.2, alternate: true
+    },
+    candy_cane_spiral: {
+        ink: ['#6d233c', '#ff5e70', '#fff8e9'], span: 87,
+        lanes: [trailLane('#e43e56', 5.4, trailWave(10, 8)), trailLane('#fff3df', 4.4, trailWave(10, 8, Math.PI)),
+            trailLane('#ffb8ae', 1.2, trailWave(4, 10), 11)],
+        flecks: { step: 5, spread: 21, shape: trailGlint, color: '#fff0c4' },
+        marks: [trailGlyph('M-4 11V-3Q-4-12 4-12Q12-12 12-4H6Q6-6 3-6Q2-6 2-3V11Z', 'M-4 6H2 M-4 0H2 M-3-7 1-4 M2-11 5-6 M8-10 7-5', '#ff6878'),
+            trailGlyph('M0-10 2-3 9 0 2 2 0 10-2 2-9 0-2-3Z M-9 7-6 9-9 12-12 9Z', 'M0-6V6 M-5 0H5', '#fff3d7')],
+        stride: 14, size: .78, growth: -.08, drift: trailWave(14, 8), spin: .58, alternate: true
+    },
+    festive_confetti: {
+        ink: ['#174c45', '#69e49a', '#fff0a3'], span: 92,
+        lanes: [trailLane(['#69e49a', '#ffcf5c', '#f273bc'], 4.6, trailWave(10, 7)),
+            trailLane(['#6edff5', '#ff6778', '#ffe276'], 3.5, trailWave(12, 7, Math.PI))],
+        flecks: { step: 3, spread: 26, shape: trailGlint, color: '#ffe393' },
+        marks: [trailGlyph('M0-12 3-4 10-4 5 1 7 9 0 5-7 9-5 1-10-4-3-4Z M8 7H11V12H8Z', 'M0-8V5 M-5-2H5', '#ffd868'),
+            trailGlyph('M-3-11H3L4-7Q10-2 7 6Q3 12-3 9Q-10 5-7-2L-4-7Z M-12 5-9 4-8 9-11 10Z', 'M-3-8H3 M-4-2Q0-5 4-2 M-10 6-9 8', '#75e6b0')],
+        stride: 11, size: .73, growth: .08, drift: trailWave(17, 9), spin: 1.35, alternate: true
+    },
+    santa_snowfall: {
+        ink: ['#31506c', '#d5f6ff', '#fff9e8'], span: 82,
+        lanes: [trailLane('#c6edf5', 5.4, trailWave(7, 5)), trailLane('#ffffff', 2.7, trailWave(10, 6, Math.PI)),
+            trailLane('#ffcf8a', 1.05, trailWave(3, 8), 13)],
+        flecks: { step: 3, spread: 22, shape: trailGlint, color: '#fff1c2' },
+        marks: [trailGlyph('M0-11 2-6 7-8 6-3 11 0 6 2 8 7 3 6 0 11-2 6-7 8-6 3-11 0-6-2-8-7-3-6Z', 'M0-8V8 M-7-4 7 4 M-7 4 7-4', '#e6fbff'),
+            trailGlyph('M0-10 2-2 9 0 2 2 0 10-2 2-9 0-2-2Z', 'M0-6V6 M-5 0H5', '#ffcf87')],
+        stride: 14, size: .75, growth: -.16, drift: trailWave(14, 6), spin: .9, alternate: true
+    },
+    gift_ribbons: {
+        ink: ['#674021', '#f2bd4d', '#fff1a8'], span: 94,
+        lanes: [trailLane('#e6aa3d', 4.5, trailWave(11, 8)), trailLane('#ffe184', 3.1, trailWave(11, 8, Math.PI)),
+            trailLane(['#ff6b79', '#77dfa0', '#ffe177'], 1.25, trailWave(18, 10), 8)],
+        flecks: { step: 4, spread: 25, shape: trailGlint, color: '#ffe59a' },
+        marks: [trailGlyph('M0 0C-4-10-12-12-12-5-12 1-5 4 0 0C4-10 12-12 12-5 12 1 5 4 0 0Z M-2 2-8 12-2 10 0 13 2 4 8 12 5 2Z', 'M-9-6Q-5-7-1 0 M9-6Q5-7 1 0 M-2 0H2V4H-2Z', '#f7c75d'),
+            trailGlyph('M0-10 2-3 9 0 2 2 0 10-2 2-9 0-2-3Z M-11 5-8 4-7 9-10 10Z M8-9 11-8 10-4 7-5Z', 'M0-6V6 M-5 0H5', '#fff0a0')],
+        stride: 14, size: .76, growth: .06, drift: trailWave(16, 8), spin: .7, alternate: true
     },
     requiem_skulls: {
         icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M6 15C-2-2 28-2 20 15L18 17V23H8V17Z" fill="#aa2440" stroke="#ff798d"/><path d="M10 19V23M13 19V23M16 19V23" stroke="#2b0916"/><ellipse cx="9" cy="11" rx="3" ry="3.5" fill="#260914"/><ellipse cx="17" cy="11" rx="3" ry="3.5" fill="#260914"/><path d="M13 14L11 17H15Z" fill="#260914"/></svg>`

@@ -1,0 +1,215 @@
+/* Polar night is scoped to the main menu; profile cosmetics retain their own styles. */
+#startOverlay {
+    --winter-ink: #080f21;
+    --winter-panel: #14243d;
+    --winter-ice: #dbf8ff;
+    --winter-mint: #8deed9;
+    --winter-gold: #ffe0a7;
+    --winter-ruby: #592a48;
+    --winter-line: #4a718b;
+    background: var(--winter-ink) !important;
+    isolation: isolate;
+    justify-content: flex-start;
+}
+
+#startOverlay > .winter-menu-scene {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #0b1730 url('../assets/winter-pass/menu-polar-night.svg?v=aurora-curtains') center / cover no-repeat;
+    animation: none;
+}
+
+.winter-menu-aurora {
+    position: absolute;
+    inset: -12% -10% 35%;
+    background: radial-gradient(ellipse at 27% 30%, #92ffe35e, transparent 39%),
+                radial-gradient(ellipse at 77% 52%, #a29cff66, transparent 41%);
+    animation: winterMenuAurora 12s ease-in-out infinite alternate;
+}
+
+.winter-menu-ship {
+    position: absolute;
+    inset-inline: 0;
+    animation: winterMenuFlyby 28s linear -7s infinite;
+}
+
+.winter-menu-ship::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: var(--ship-width);
+    aspect-ratio: var(--ship-ratio);
+    background: var(--ship-art) center / contain no-repeat;
+    transform: translateX(-50%);
+}
+
+.winter-menu-ship--gift {
+    --ship-width: clamp(96px, 11vw, 152px);
+    --ship-ratio: 192 / 72;
+    --ship-art: url('../assets/winter-pass/menu-gift-ship.svg');
+    top: 9%;
+    opacity: .9;
+    transform: translateX(-29%);
+}
+
+.winter-menu-ship--candy {
+    --ship-width: clamp(72px, 7.5vw, 104px);
+    --ship-ratio: 160 / 62;
+    --ship-art: url('../assets/winter-pass/menu-candy-ship.svg');
+    top: 25%;
+    opacity: .72;
+    transform: translateX(29%);
+    animation: winterMenuFlyby 37s linear -9s infinite reverse;
+}
+
+@keyframes winterMenuFlyby {
+    0%   { transform: translate(calc(-50% - 80px), 3px); }
+    25%  { transform: translate(-30%, -3px); }
+    55%  { transform: translate(5%, 2px); }
+    80%  { transform: translate(34%, -4px); }
+    100% { transform: translate(calc(50% + 80px), 0); }
+}
+
+
+.winter-menu-snow {
+    position: absolute;
+    inset: -240px -96px 0;
+    background: url('../assets/winter-pass/menu-snow.svg') repeat;
+    opacity: .68;
+    animation: winterMenuSnow 16s linear infinite;
+}
+
+.winter-menu-snow--far {
+    inset: -160px -96px 0;
+    background-size: 160px 160px;
+    background-position: 53px 81px;
+    opacity: .34;
+    animation: winterMenuSnowFar 23s linear infinite;
+}
+
+@keyframes winterMenuAurora {
+    from { opacity: .32; transform: translateX(-4%) rotate(-4deg); }
+    to { opacity: .68; transform: translateX(4%) rotate(2deg); }
+}
+@keyframes winterMenuSnow { to { transform: translateY(240px); } }
+@keyframes winterMenuSnowFar { to { transform: translateY(160px); } }
+
+#startOverlay > .retro-card {
+    flex: none;
+    background: linear-gradient(158deg, #162b46f5, #0b152cf5 57%, #16172df5);
+    background-color: transparent !important;
+    border: 1px solid var(--winter-line);
+    box-shadow: 0 22px 64px #020610d9, inset 0 1px #bdeeff52, 0 0 28px #72bdcf24;
+}
+
+#startOverlay .retro-corner { border-color: var(--winter-gold); opacity: .72; }
+
+#startOverlay .retro-arcade-strip {
+    gap: 8px;
+    min-height: 27px;
+    border-color: #7dbbd44d;
+    background: #0b182b;
+    color: var(--winter-gold);
+    letter-spacing: .07em;
+}
+
+.winter-menu-label { display: flex; align-items: center; gap: 6px; text-align: left; }
+.winter-menu-label img { width: 15px; height: 15px; }
+
+#startOverlay .hm-logo-wrap {
+    position: relative;
+    transform: none;
+    padding: 2px 0 4px;
+    margin-bottom: 10px;
+    background: radial-gradient(ellipse at 50% 25%, #9af0ee29, transparent 63%);
+}
+
+#startOverlay .hm-logo-wrap::before,
+#startOverlay .hm-logo-wrap::after {
+    content: '';
+    position: absolute;
+    top: 30%;
+    width: clamp(23px, 7vw, 36px);
+    aspect-ratio: 1;
+    background: url('../assets/winter-pass/snowflake.svg') center / contain no-repeat;
+    opacity: .54;
+    pointer-events: none;
+}
+#startOverlay .hm-logo-wrap::before { left: 5%; transform: rotate(-14deg); }
+#startOverlay .hm-logo-wrap::after { right: 5%; transform: rotate(16deg); }
+
+#startOverlay .hm-logo-wrap .hm-title-top {
+    color: var(--winter-ice);
+    -webkit-text-stroke: 1px #9cdbe8;
+    filter: none;
+    text-shadow: 0 2px #548aa8, 0 4px #225271, 0 10px 24px #58ceda66;
+    animation: none;
+}
+
+#startOverlay .hm-title-sub {
+    padding: 2px 9px;
+    color: var(--winter-gold);
+    background: var(--winter-ink);
+    border: 1px solid #f8d79966;
+    box-shadow: none;
+    animation: none;
+}
+
+#startOverlay #btnPlay {
+    background: linear-gradient(155deg, #f1fcff, #a5e9ee 53%, #7edac9) !important;
+    border-color: var(--winter-ice) !important;
+    color: #091c2d !important;
+    text-shadow: none !important;
+    box-shadow: -4px 4px #44869a, 0 8px 24px #5bdac747 !important;
+}
+#startOverlay #btnPlay::before,
+#startOverlay #btnPlay::after { display: none; }
+#startOverlay #btnPlay:active { box-shadow: -1px 1px #44869a !important; }
+
+#startOverlay .retro-sub-btn,
+#startOverlay :is(.btn-contracts-menu, .btn-settings-icon, .stat-box) {
+    background: linear-gradient(165deg, #213957, var(--winter-panel)) !important;
+    border-color: var(--winter-line) !important;
+    color: var(--winter-ice);
+    box-shadow: inset 0 1px #c6ebff1f, 0 3px 7px #02081766 !important;
+}
+
+#startOverlay #btnOpenPassStart {
+    margin-bottom: 10px;
+    background: linear-gradient(110deg, #214962, #353955 64%, var(--winter-ruby)) !important;
+    border-color: #ddbb89 !important;
+    box-shadow: 0 4px 12px #0a0d21a6 !important;
+}
+#startOverlay .brawl-entry-title,
+#startOverlay .brawl-entry-lvl { color: var(--winter-gold) !important; text-shadow: none !important; }
+#startOverlay .brawl-entry-top { gap: 8px; text-align: left; }
+#startOverlay .brawl-entry-lvl { flex-shrink: 0; background: #131b30 !important; border: 1px solid #f7d6a36e !important; }
+#startOverlay .brawl-entry-title img { width: 18px; height: 18px; flex-shrink: 0; }
+#startOverlay .brawl-mini-bar-wrap { background: #0b1426; }
+#startOverlay .brawl-mini-bar-fill { background: linear-gradient(90deg, var(--winter-mint), var(--winter-gold)); }
+
+#startOverlay :is(button, [tabindex]):focus-visible {
+    outline: 2px solid var(--winter-gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+    /* Leave a strip of sky visible above the almost full-width menu card. */
+    #startOverlay > .retro-card { margin-top: 52px; }
+    .winter-menu-ship--gift { --ship-width: 94px; top: 4px; }
+    .winter-menu-ship--candy { --ship-width: 68px; top: 30px; }
+}
+
+
+@media (max-width: 360px) {
+    #startOverlay .hm-logo-wrap::before { left: 2%; }
+    #startOverlay .hm-logo-wrap::after { right: 2%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #startOverlay :is(.winter-menu-aurora, .winter-menu-snow, .winter-menu-ship) { animation: none; }
+    #startOverlay .winter-menu-aurora { opacity: .45; }
+}

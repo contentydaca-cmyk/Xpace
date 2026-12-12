@@ -139,7 +139,9 @@
                 this.shakeMag = 0;
                 this.shakeTime = 0;
                 this.runShieldUsed = false;
-                this.devUnlocked = this.isDevModeUnlocked();
+                // Retire the persistent unlock from older builds.
+                try { localStorage.removeItem('xpace_dev_unlocked_v1'); } catch {}
+                this.devLoginPending = false;
                 this.isAdminSession = false;
                 this._savedUserSession = null;
                 this.devGodMode = false;
@@ -156,9 +158,6 @@
                 this.nextDriveBossScore = DRIVE_BOSS_SCORE_STEP;
                 this.driveBossTier = 0;
                 this.nextScoreBossTime = 0;
-
-                // Секретный шанс 0.42% каждые 4242 очков на выпадение титула «42 БРАТУХА»
-                this.next4242Milestone = 4242;
 
                 this.overdriveCharge = 0;
                 this.overdriveActive = false;
@@ -194,7 +193,6 @@
                 this.runRareCoins = 0;
                 this.runSparks = 0;
                 this.runNearMisses = 0;
-                this.runXp = 0;
                 this.runTime = 0;
                 this.difficulty = 1;
 

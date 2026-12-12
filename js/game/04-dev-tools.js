@@ -2,41 +2,74 @@
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
         defineNeonDriftGameMethods({
 
-            isDevModeUnlocked() {
-                try {
-                    return localStorage.getItem('xpace_dev_unlocked_v1') === '1';
-                } catch (e) {
-                    return Boolean(this._devUnlockedMem);
+            getDevOwnerUid() {
+                const user = this.cloud.auth?.currentUser;
+                if (this.cloud.activeLocalLogin === 'andillegend' &&
+                    user && !user.isAnonymous && user.email === 'andillegend@xpace.local') {
+                    return user.uid || null;
                 }
+                return null;
             },
 
-            setDevModeUnlocked(val) {
-                this._devUnlockedMem = Boolean(val);
-                this.devUnlocked = Boolean(val);
-                try {
-                    if (val) localStorage.setItem('xpace_dev_unlocked_v1', '1');
-                    else localStorage.removeItem('xpace_dev_unlocked_v1');
-                } catch (e) {}
+            syncDevAccountAccess() {
+                if (this.devOwnerSessionUid && this.devOwnerSessionUid !== this.getDevOwnerUid()) {
+                    this.exitAdminAccount({ accountChanged: true });
+                    return;
+                }
                 this.updateDevButtonsVisibility();
             },
 
             updateDevButtonsVisibility() {
+                const visible = this.isAdminSession || Boolean(this.getDevOwnerUid());
                 const chip = document.getElementById('btnDevMenuChip');
                 const pauseBtn = document.getElementById('btnDevPause');
-                if (chip) chip.classList.toggle('hidden', !this.devUnlocked);
-                if (pauseBtn) pauseBtn.classList.toggle('hidden', !this.devUnlocked);
+                if (chip) chip.classList.toggle('hidden', !visible);
+                if (pauseBtn) pauseBtn.classList.toggle('hidden', !visible);
             },
 
             openDevModal() {
-                if (!this.isAdminSession) {
-                    this.enterAdminAccount();
-                }
+                this.syncDevAccountAccess();
+                const ownerUid = this.getDevOwnerUid();
+                if (!this.isAdminSession && ownerUid) this.enterAdminAccount(ownerUid);
+                if (!this.isAdminSession && !this.devLoginPending) return;
                 this.renderDevModal();
                 document.getElementById('devOverlay').classList.remove('hidden');
+                if (!this.isAdminSession) document.getElementById('devPinInput').focus();
             },
 
-            enterAdminAccount() {
+            async tryUnlockDevConsole() {
+                const overlay = document.getElementById('devOverlay');
+                if (this.isAdminSession || !this.devLoginPending || this.devChecking || overlay.classList.contains('hidden')) return;
+                const input = document.getElementById('devPinInput');
+                const submit = document.getElementById('btnUnlockDev');
+                const password = input.value.trim();
+                input.value = '';
+                const request = this.devLoginPending;
+                this.devChecking = submit.disabled = true;
+                try {
+                    const subtle = globalThis.crypto.subtle;
+                    const key = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+                    const salt = Uint8Array.from(atob('IEUR5UC8YIlw/vV+6bDz/w=='), c => c.charCodeAt(0));
+                    const bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt }, key, 256);
+                    if (request !== this.devLoginPending || overlay.classList.contains('hidden')) return;
+                    if (btoa(String.fromCharCode(...new Uint8Array(bits))) !== 'zjE9cgoTbxDM8S5YKZ+X9Dkdt0vasMynPVcXluMJXHw=') {
+                        this.showToast('Неверный пароль DEV');
+                        input.focus();
+                        return;
+                    }
+                } catch {
+                    this.showToast('Проверка пароля DEV недоступна');
+                    return;
+                } finally {
+                    this.devChecking = submit.disabled = false;
+                }
+                this.enterAdminAccount();
+            },
+
+            enterAdminAccount(ownerUid = null) {
                 if (this.isAdminSession) return;
+                this.devLoginPending = false;
+                this.devOwnerSessionUid = ownerUid;
                 if (this.state === 'PLAYING') this.pauseGame();
                 // Сохраняем полную резервную копию обычного аккаунта игрока
                 this._savedUserSession = {
@@ -48,7 +81,7 @@
                 } catch (e) {}
 
                 this.isAdminSession = true;
-                this.setDevModeUnlocked(true);
+                this.updateDevButtonsVisibility();
 
                 const adminState = {
                     nickname: 'ADMIN',
@@ -74,16 +107,21 @@
                 };
 
                 this.pass.replaceStateFromAccount(adminState);
+                this.renderDevModal();
+                this.sound.playLevelUp();
                 this.cloud.updateAuthUI('admin');
                 this.syncNicknameInput();
                 this.updateAllUI();
                 this.showToast('[[xp:tools]] АДМИН-АККАУНТ АКТИВЕН (прогресс не сохраняется · 2× клик по Xpace для выхода)');
             },
 
-            exitAdminAccount() {
+            exitAdminAccount({ accountChanged = false } = {}) {
                 if (!this.isAdminSession) return;
                 if(this.state !== 'MENU')this.returnToMenu();
                 this.isAdminSession = false;
+                this.devOwnerSessionUid = null;
+                this.updateDevButtonsVisibility();
+                this.renderDevModal();
                 this.devGodMode = false;
 
                 let backup = this._savedUserSession;
@@ -97,30 +135,25 @@
                     localStorage.removeItem('xpace_admin_backup_v1');
                 } catch (e) {}
 
-                if (backup && backup.state) {
-                    this.cloud.setStoredActiveLogin(backup.activeLogin || null);
+                const currentLogin = this.cloud.activeLocalLogin || null;
+                if (backup?.state && (!accountChanged || backup.activeLogin === currentLogin)) {
+                    if (!accountChanged) this.cloud.setStoredActiveLogin(backup.activeLogin || null);
                     this.pass.replaceStateFromAccount(backup.state);
                     this.cloud.updateAuthUI(backup.activeLogin || null);
                 } else {
                     const localData = this.cloud.loadLocal();
-                    if (localData) this.pass.replaceStateFromAccount(localData);
+                    this.pass.replaceStateFromAccount(localData || {});
                     this.cloud.updateAuthUI(this.cloud.activeLocalLogin || null);
                 }
                 this._savedUserSession = null;
-                this.pass.triggerSave(true);
+                if (!accountChanged) this.pass.triggerSave(true);
 
                 const devOverlay = document.getElementById('devOverlay');
                 if (devOverlay) devOverlay.classList.add('hidden');
                 this.syncNicknameInput();
                 this.updateAllUI();
                 this.sound.playUiBack();
-                this.showToast('[[xp:user]] Вы вернулись в свой обычный аккаунт!');
-            },
-
-            tryUnlockDevConsole() {
-                this.enterAdminAccount();
-                this.sound.playLevelUp();
-                this.renderDevModal();
+                if (!accountChanged) this.showToast('[[xp:user]] Вы вернулись в свой обычный аккаунт!');
             },
 
             renderDevModal() {
@@ -128,8 +161,9 @@
                 const mainContent = document.getElementById('devMainContent');
                 if (!lockScreen || !mainContent) return;
 
-                lockScreen.classList.add('hidden');
-                mainContent.classList.remove('hidden');
+                lockScreen.classList.toggle('hidden', this.isAdminSession);
+                mainContent.classList.toggle('hidden', !this.isAdminSession);
+                if (!this.isAdminSession) return;
 
                 const banner = document.getElementById('devTopProtectionBanner');
                 const hideBtn = document.getElementById('btnDevToggleHideTop');
@@ -163,8 +197,7 @@
             },
 
             activateDevTestAccount() {
-                this.enterAdminAccount();
-                this.renderDevModal();
+                if (this.isAdminSession) this.renderDevModal();
             },
 
             isFullscreenActive() {

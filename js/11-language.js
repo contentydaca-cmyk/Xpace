@@ -1,5 +1,169 @@
 const XpaceLanguage = (() => {
     const english = new Map(`
+Сезонный магазин|Season Shop
+Магазин снежинок|Snowflake Shop
+DEV · Все недели открыты|DEV · All weeks unlocked
+Предпросмотр недели. Покупки откроются по таймеру.|Weekly preview. Purchases unlock when the countdown ends.
+В коллекции|In collection
+Забрать|Claim
+Получено|Claimed
+Надеть|Equip
+Выбрано|Equipped
+Скин|Skin
+След|Trail
+Титул|Title
+Рамка|Frame
+Цвет профиля|Profile color
+Крафт|Craft
+Количество снежинок|Number of snowflakes
+Обменять снежинки на искры|Trade snowflakes for sparks
+Обменять|Trade
+КРАФТ МОДУЛЯ|MODULE CRAFT
+Один бесплатный крафт модуля в гараже.|One free module craft in the garage.
+ПРАЗДНИЧНЫЙ ИНЕЙ|FESTIVE FROST
+Цвет профиля первой недели: ледяной свет, рубиновый акцент и золотые огни.|Week one profile color with icy light, ruby accents and golden lights.
+Северный краб|Polar Crab
+СЕВЕРНЫЙ КРАБ|POLAR CRAB
+Бирюзовые клешни раздвигаются при ускорении.|Turquoise pincers spread apart during boost.
+Пряничный дрон|Gingerbread Drone
+ПРЯНИЧНЫЙ ДРОН|GINGERBREAD DRONE
+Крылья с глазурью раскрываются при ускорении.|Iced wings unfold during boost.
+Морозный феникс|Frost Phoenix
+МОРОЗНЫЙ ФЕНИКС|FROST PHOENIX
+Иней на крыльях мерцает, а перья расправляются при ускорении.|Frost shimmers on the wings and feathers fan out during boost.
+Полярная призма|Polar Prism
+ПОЛЯРНАЯ ПРИЗМА|POLAR PRISM
+Боковые призмы поворачиваются при ускорении.|Side prisms pivot during boost.
+Искры полярной ночи|Polar Night Sparks
+ИСКРЫ ПОЛЯРНОЙ НОЧИ|POLAR NIGHT SPARKS
+Две нити северного сияния переплетаются и оставляют звёздные искры.|Two aurora ribbons intertwine and leave starry sparks.
+За гранью зимы|Beyond Winter
+Ледяной клык|Ice Fang
+ЛЕДЯНОЙ КЛЫК|ICE FANG
+Ледяные лезвия раздвигаются на ускорении.|Ice blades slide apart during boost.
+Золотая мишура|Golden Tinsel
+ЗОЛОТАЯ МИШУРА|GOLDEN TINSEL
+Позолоченные крылья-ленты раскрываются на ускорении.|Gold-plated ribbon wings unfurl during boost.
+Лунное затмение|Lunar Eclipse
+ЛУННОЕ ЗАТМЕНИЕ|LUNAR ECLIPSE
+Фиолетовые полумесяцы поворачиваются вокруг янтарного ядра.|Violet crescents pivot around an amber core.
+Хрустальная бабочка|Crystal Butterfly
+ХРУСТАЛЬНАЯ БАБОЧКА|CRYSTAL BUTTERFLY
+Кристаллические крылья мерцают в полёте и расправляются на ускорении.|Crystal wings shimmer in flight and spread during boost.
+Хрустальное эхо|Crystal Echo
+ХРУСТАЛЬНОЕ ЭХО|CRYSTAL ECHO
+Ледяные кольца расширяются за кораблём и рассыпаются на искры.|Ice rings expand behind the ship and scatter into sparks.
+Хранитель первого рассвета|Keeper of the First Dawn
+Полярная сова|Polar Owl
+ПОЛЯРНАЯ СОВА|POLAR OWL
+Рубиновая комета|Ruby Comet
+РУБИНОВАЯ КОМЕТА|RUBY COMET
+Куранты|Midnight Chimes
+КУРАНТЫ|MIDNIGHT CHIMES
+Лунные перья|Moon Feathers
+Часовой механизм|Clockwork
+Парад комет|Comet Parade
+ПАРАД КОМЕТ|COMET PARADE
+Фонарики|Lanterns
+ФОНАРИКИ|LANTERNS
+Снежная мята|Snow Mint
+СНЕЖНАЯ МЯТА|SNOW MINT
+Хрустальный узор|Crystal Lace
+ХРУСТАЛЬНЫЙ УЗОР|CRYSTAL LACE
+Брусничный лёд|Berry Ice
+БРУСНИЧНЫЙ ЛЁД|BERRY ICE
+Солнцестояние|Solstice
+СОЛНЦЕСТОЯНИЕ|SOLSTICE
+Остролист|Holly
+ОСТРОЛИСТ|HOLLY
+Циферблат|Clock Face
+ЦИФЕРБЛАТ|CLOCK FACE
+За минуту до чуда|One Minute to Magic
+После полуночи|After Midnight
+Полярный навигатор|Polar Navigator
+Малиновые блики на тёмном льду и контур из розового золота.|Berry highlights on dark ice with a rose gold rim.
+Алые фонарики с золотыми кистями плывут за кораблём.|Red lanterns with golden tassels drift behind the ship.
+Многослойные серебряные крылья раскрываются на ускорении. В комплекте след «Лунные перья».|Layered silver wings unfold during boost. Includes the Moon Feathers trail.
+Рубиновый реактор пульсирует, а боковые двигатели раздвигаются на ускорении.|The ruby reactor pulses and the side thrusters slide out during boost.
+Еловая эмаль, алые ягоды и золотая окантовка.|Pine green enamel, red berries and gold trim.
+Янтарное солнце на фиолетовом горизонте.|An amber sun on a violet horizon.
+Две кометы с мятными хвостами расходятся по дуге.|Twin comets with mint tails arc apart.
+Золотой хронометр с вращающимся ободом. В комплекте след «Часовой механизм».|A golden timepiece with a rotating bezel. Includes the Clockwork trail.
+Латунные четверти циферблата со звёздами на синей эмали.|Brass clock quarters with stars on blue enamel.
+Мятное сияние над синими льдами. Награда 23-го уровня пасса.|Mint auroras over blue ice. Pass level 23 reward.
+Ажурные ледяные грани. Награда 12-го уровня пасса.|Faceted ice lace. Pass level 12 reward.
+Награда 48-го уровня новогоднего пасса.|Winter Pass level 48 reward.
+Титул из сезонного магазина.|A title from the Season Shop.
+Открыть сезонный магазин|Open the Season Shop
+Купленные награды появятся в коллекции.|Purchased rewards will appear in your collection.
+Куплено|Purchased
+Мало снежинок|Not enough snowflakes
+Морозный маяк|Frost Beacon
+МОРОЗНЫЙ МАЯК|FROST BEACON
+Звёздный шлейф Санты|Santa's Star Trail
+ЗВЁЗДНЫЙ ШЛЕЙФ САНТЫ|SANTA'S STAR TRAIL
+Сияющая гирлянда|Glowing Garland
+СИЯЮЩАЯ ГИРЛЯНДА|GLOWING GARLAND
+Зимняя метель|Winter Blizzard
+ЗИМНЯЯ МЕТЕЛЬ|WINTER BLIZZARD
+Фейерверк «Салют»|Firework Salute
+ФЕЙЕРВЕРК «САЛЮТ»|FIREWORK SALUTE
+Карамельная спираль и искры|Candy Spiral and Sparks
+Ледяная метель и кристаллы|Ice Blizzard and Crystals
+Сияющая гирлянда и конфетти|Glowing Garland and Confetti
+Праздничный снежный след|Festive Snow Trail
+Золотые ленты и конфетти|Golden Ribbons and Confetti
+Ледяное окно|Ice Window
+ЛЕДЯНОЕ ОКНО|ICE WINDOW
+Гость полярной ночи|Polar Night Guest
+Корабль с янтарным реактором и бронёй цвета полярной ночи.|A ship with an amber reactor and polar-night armor.
+След из золотых спиралей, звёздной пыли и праздничных вспышек.|A trail of golden spirals, stardust and festive flashes.
+Рамка профиля с серебряной кромкой и узорами инея.|A profile frame with silver edges and frost patterns.
+Сезонный титул профиля.|A seasonal profile title.
+НОВОГОДНЕЕ СОБЫТИЕ|HOLIDAY EVENT
+НОВОГОДНИЙ ПАСС|WINTER PASS
+Новогодний пасс|Winter Pass
+КВЕСТЫ ПАССА|PASS QUESTS
+Есть готовые квесты|Quests ready to claim
+Лимит недели|Weekly limit
+60 уровней · 5 недель|60 levels · 5 weeks
+Уровни сезона|Season levels
+Ежедневные|Daily
+Недельные|Weekly
+Сезонные|Season
+Набрать очки|Score points
+Провести время в полёте|Spend time in flight
+Собрать синие искры|Collect blue sparks
+Собрать золотые монеты|Collect gold coins
+Подобрать бонусы|Collect power-ups
+Подобрать усилители оружия|Collect weapon boosts
+Завершить секторы|Complete sectors
+Вывезти данные при эвакуации|Extract data successfully
+Победить боссов|Defeat bosses
+Завершить вылеты длительностью от 20 с|Finish runs lasting at least 20 seconds
+Только в режиме «Драйв»|Drive mode only
+Только в режиме «Экспедиция»|Expedition mode only
+Только в режиме «Чёрный ящик»|Black Box mode only
+Только в режиме «Босс-раш»|Boss Rush mode only
+Северная заря|Northern Glow
+СЕВЕРНАЯ ЗАРЯ|NORTHERN GLOW
+Легендарный Cyber Viper в серебристой броне, хвойных гирляндах и разноцветных огнях.|Legendary Cyber Viper in silver armor, fir garlands and colorful lights.
+Легендарный леденец-перехватчик с золотой кабиной и фирменной карамельной спиралью.|Legendary candy interceptor with a gold cockpit and signature candy spiral.
+Эпический Санта-болид с золотыми полозьями, колокольчиками и звёздным шлейфом.|Epic Santa racer with golden runners, bells and a star trail.
+Эпическая ёлка-истребитель с игрушками, гирляндами и праздничным конфетти.|Epic spruce fighter with ornaments, garlands and festive confetti.
+Праздничный скаут в колпаке Деда Мороза со снежным фирменным следом.|Festive scout in a Santa hat with a signature snow trail.
+Эпический истребитель-подарок с золотым бантом, лентами и конфетти.|Epic gift fighter with a golden bow, ribbons and confetti.
+Ледяной скат с гранёными кристаллическими крыльями. Награда 15-го уровня новогоднего пасса.|An icy manta with faceted crystal wings. Winter Pass level 15 reward.
+Хранитель метели|Blizzard Keeper
+Бесплатный крафт|Free craft
+Снежинки|Snowflakes
+1 снежинка = 2 искры|1 snowflake = 2 sparks
+Откроется на 60-м уровне|Unlocks at level 60
+снежинок|snowflakes
+Все 60 уровней открыты|All 60 levels unlocked
+Сезон завершён|Season ended
+Опыт получен|XP claimed
+Прогресс квестов на паузе. Он продолжится, когда откроются следующие уровни.|Quest progress resumes when the next levels unlock.
 Чёрный ящик|Black Box
 ЧЁРНЫЙ ЯЩИК|BLACK BOX
 Лови янтарные пакеты данных. На контрольных точках выбирай эвакуацию или риск ради большего множителя.|Catch amber data packets. At checkpoints, extract or risk going farther for a higher multiplier.
@@ -366,7 +530,7 @@ XPACE ПАСС|XPACE PASS
 ЗАКРЫТЬ|CLOSE
 ПРОИЗВОДИТЕЛЬНОСТЬ (FPS)|PERFORMANCE (FPS)
 АВТО|AUTO
-АВТО В ДРАЙВЕ|AUTO IN DRIVE
+БЕЗ ЛИМИТА|UNCAPPED
 ОБЫЧНЫЙ|NORMAL
 МОЩНЫЙ|HIGH
 КАСТОМНЫЙ|CUSTOM
@@ -847,7 +1011,7 @@ GOLD-ПРОТОКОЛ «МИДАС»|MIDAS GOLD PROTOCOL
 Звук и музыка включены|Sound and music on
 Тряска экрана включена|Screen shake on
 Тряска экрана выключена|Screen shake off
-Обычный режим: авто в Драйве, 60 FPS в Зачистке|Normal mode: Auto in Drive, 60 FPS in Clearance
+Обычный режим: без ограничения FPS|Normal mode: Uncapped FPS
 Режим производительности: Мощный (120 FPS)|Performance mode: High (120 FPS)
 Код переноса создан и скопирован в буфер!|Transfer code created and copied to the clipboard!
 Код переноса создан — скопируйте его из поля!|Transfer code created. Copy it from the field.
@@ -924,7 +1088,10 @@ DEV ПАНЕЛЬ|DEV PANEL
 DEV КОНСОЛЬ|DEV CONSOLE
 Введите код доступа разработчика, чтобы открыть выдачу искр, уровней пасса, скинов и тест-аккаунт.|Enter the developer access code to grant Sparks, Pass levels and skins, or open the test account.
 Код разработчика...|Developer code...
-Подсказка: ваш фирменный код из 4 цифр|Hint: your four-digit code
+Пароль DEV|DEV password
+Неверный пароль DEV|Incorrect DEV password
+Проверка пароля DEV недоступна|DEV password verification unavailable
+Доступ действует до выхода или перезапуска игры.|Access ends when you sign out or restart the game.
 ЗАЩИТА ТОПА: Текущий профиль скрыт из Топ-20|LEADERBOARD PROTECTION: CURRENT PROFILE HIDDEN FROM TOP 20
 1. ТЕСТ-АККАУНТ (БЕЗ ПОПАДАНИЯ В ТОП)|1. TEST ACCOUNT (EXCLUDED FROM LEADERBOARD)
 ТЕСТ-АККАУНТ (@dev_xpace)|TEST ACCOUNT (@dev_xpace)
@@ -1036,6 +1203,35 @@ DEV КОНСОЛЬ|DEV CONSOLE
 `.trim().split('\n').map(line => line.split('|')));
 
     const patterns = [
+        [/^Уровни (\d+) недели$/, 'Week $1 levels'],
+        [/^Магазин · (\d+)$/, 'Shop · $1'],
+        [/^Уровни · (\d+)$/, 'Levels · $1'],
+        [/^Открытие (.+)$/, 'Opens $1'],
+        [/^Открытие (.+) ·$/, 'Opens $1 ·'],
+        [/^(\d+) д (\d\d:\d\d:\d\d)$/, '$1d $2'],
+        [/^Забрать всё \((\d+)\)$/, 'Claim all ($1)'],
+        [/^Получено наград · (\d+)$/, 'Rewards claimed · $1'],
+        [/^Не хватает (\d+)$/, 'Need $1 more'],
+        [/^Баланс(?: снежинок)?: (\d+)$/, 'Balance: $1'],
+        [/^Остаток лимита: ([\d ]+) \/ ([\d ]+) искр$/, 'Remaining: $1 / $2 sparks'],
+        [/^Получить ([\d ]+) искр$/, 'Get $1 sparks'],
+        [/^Обменено: \+([\d ]+) искр$/, 'Traded for $1 sparks'],
+        [/^Куплено · (.+)$/, (_, name) => 'Purchased · ' + translate(name)],
+        [/^Выбрано · (.+)$/, (_, name) => 'Equipped · ' + translate(name)],
+        [/^Получено (\d+ )?· (.+)$/, (_, count, name) => 'Claimed ' + (count || '') + '· ' + translate(name)],
+        [/^Забери (\d+) снежинок на 60-м уровне пасса\.$/, 'Claim $1 snowflakes at pass level 60.'],
+        [/^Цена в снежинках: (\d+)$/, 'Price in snowflakes: $1'],
+        [/^Неделя (\d+) из 5 · до ур\. (\d+)$/, 'Week $1 of 5 · Up to Lv. $2'],
+        [/^Неделя (\d+)$/, 'Week $1'],
+        [/^Уровень (\d+)$/, 'Level $1'],
+        [/^(\d+–\d+) ур\.$/, 'Lv. $1'],
+        [/^Забрать \+(\d+) XP$/, 'Claim +$1 XP'],
+        [/^(\d+) · (Искры|Снежинки)$/, (_, amount, kind) => amount + ' · ' + (kind === 'Искры' ? 'Sparks' : 'Snowflakes')],
+        [/^Старт (.+)$/, 'Starts $1'],
+        [/^Следующие уровни (.+)$/, 'Next levels unlock $1'],
+        [/^Лимит недели достигнут · продолжение (.+)$/, 'Weekly limit reached · resumes $1'],
+        [/^До (.+) доступны все 60 уровней$/, 'All 60 levels available until $1'],
+        [/^([\d\s]+ \/ [\d\s]+) (очков|с|искр|монет|бонусов|усилений|секторов|ед\. данных|боссов|вылетов)$/, (_, count, unit) => count + ' ' + ({ очков: 'points', с: 's', искр: 'sparks', монет: 'coins', бонусов: 'power-ups', усилений: 'boosts', секторов: 'sectors', 'ед. данных': 'data', боссов: 'bosses', вылетов: 'runs' }[unit])],
         [/^Уровень (\d+)$/, 'Level $1'],
         [/^Уровень аккаунта: (\d+)$/, 'Account level: $1'],
         [/^Новый уровень аккаунта: (\d+)$/, 'Account level up: $1'],

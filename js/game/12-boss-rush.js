@@ -380,6 +380,7 @@ defineNeonDriftGameMethods({
         }
         const points = this.awardRunScore(700 + Math.min(run.defeated, 8) * 500, false, true);
         this.pass.recordActiveContractProgress('bossesDefeated', 1, false);
+        this.pass.recordProgress('boss_rush_defeats', 1, this.gameMode);
         if (run.defeated > (this.pass.state.bestBossRushBosses || 0)) {
             this.pass.state.bestBossRushBosses = run.defeated;
             this.pass.triggerSave();

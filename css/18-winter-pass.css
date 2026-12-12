@@ -1,0 +1,1246 @@
+#passOverlay {
+    --winter-ice: #b7f4f4;
+    --winter-frost: #bfd9e9;
+    --winter-panel: #17273d;
+    --winter-edge: #35516b;
+    --winter-gold: #ffda95;
+    --winter-landscape-size: max(100%, 1030px);
+    --winter-scene-duration: 480ms;
+    background: #101a2d !important;
+}
+
+#passOverlay,
+.winter-pass-scene[data-week="1"] {
+    --winter-landscape: url('../assets/winter-pass/ridge.svg?v=snowdrifts');
+    --winter-sky-light: #263c55;
+    --winter-sky-high: #162940;
+    --winter-sky-low: #10192c;
+    --winter-aurora-hue: 0deg;
+    --winter-snow-time: 28s;
+}
+
+#passOverlay[data-winter-week="2"],
+.winter-pass-scene[data-week="2"] {
+    --winter-landscape: url('../assets/winter-pass/harbor.svg?v=snowdrifts');
+    --winter-sky-light: #254667;
+    --winter-sky-high: #172e4b;
+    --winter-sky-low: #0b182c;
+    --winter-aurora-hue: 38deg;
+    --winter-snow-time: 24s;
+}
+
+#passOverlay[data-winter-week="3"],
+.winter-pass-scene[data-week="3"] {
+    --winter-landscape: url('../assets/winter-pass/cavern.svg?v=snowdrifts');
+    --winter-sky-light: #342d60;
+    --winter-sky-high: #241e47;
+    --winter-sky-low: #10142e;
+    --winter-aurora-hue: 93deg;
+    --winter-snow-time: 42s;
+}
+
+#passOverlay[data-winter-week="4"],
+.winter-pass-scene[data-week="4"] {
+    --winter-landscape: url('../assets/winter-pass/station.svg?v=fireworks');
+    --winter-sky-light: #49364a;
+    --winter-sky-high: #30243c;
+    --winter-sky-low: #1c192c;
+    --winter-aurora-hue: -57deg;
+    --winter-snow-time: 33s;
+}
+
+#passOverlay[data-winter-week="5"],
+.winter-pass-scene[data-week="5"] {
+    --winter-landscape: url('../assets/winter-pass/observatory.svg?v=fireworks');
+    --winter-sky-light: #3e3761;
+    --winter-sky-high: #1e2b51;
+    --winter-sky-low: #121b39;
+    --winter-aurora-hue: 14deg;
+    --winter-snow-time: 26s;
+}
+
+#passOverlay :is(.pass-game-bg, .brawl-sunburst) {
+    display: none;
+}
+
+#passOverlay .brawl-pass-shell,
+.winter-pass-scene {
+    background:
+        var(--winter-landscape) bottom center / var(--winter-landscape-size) auto no-repeat,
+        radial-gradient(ellipse at 88% 0, var(--winter-sky-light), transparent 56%),
+        linear-gradient(150deg, var(--winter-sky-high), var(--winter-sky-low) 67%);
+}
+
+#passOverlay .brawl-pass-shell {
+    box-sizing: border-box;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+#passOverlay .brawl-pass-shell > * {
+    position: relative;
+    z-index: 1;
+}
+
+#passOverlay .brawl-pass-shell > .winter-pass-scenes,
+.winter-pass-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#passOverlay .brawl-pass-shell > .winter-pass-scenes {
+    z-index: -1;
+    isolation: isolate;
+    visibility: hidden;
+}
+
+#passOverlay[data-winter-view="track"] .brawl-pass-shell {
+    background: #101a2d;
+}
+
+#passOverlay[data-winter-view="track"] .winter-pass-scenes {
+    visibility: visible;
+}
+
+.winter-pass-scene {
+    opacity: 0;
+    mix-blend-mode: plus-lighter;
+}
+
+#passOverlay:is(:not([data-winter-week]), [data-winter-week="1"]) .winter-pass-scene[data-week="1"],
+#passOverlay[data-winter-week="2"] .winter-pass-scene[data-week="2"],
+#passOverlay[data-winter-week="3"] .winter-pass-scene[data-week="3"],
+#passOverlay[data-winter-week="4"] .winter-pass-scene[data-week="4"],
+#passOverlay[data-winter-week="5"] .winter-pass-scene[data-week="5"] {
+    opacity: 1;
+}
+
+#passOverlay .brawl-pass-shell::before,
+#passOverlay .brawl-pass-shell::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#passOverlay .brawl-pass-shell::before {
+    inset: -11% -12% 0;
+    background: url('../assets/winter-pass/aurora.svg?v=snowdrifts') center 53% / max(100%, 960px) auto no-repeat;
+    opacity: .68;
+    filter: hue-rotate(var(--winter-aurora-hue));
+}
+
+#passOverlay .brawl-pass-shell::after {
+    inset: -280px -24px 0;
+    background: url('../assets/winter-pass/snow.svg') repeat left top / 520px 280px;
+    opacity: .68;
+}
+
+#passOverlay:not(.hidden) .brawl-pass-shell::before {
+    animation: winter-sky-shift 17s ease-in-out infinite alternate;
+}
+
+#passOverlay:not(.hidden) .brawl-pass-shell::after {
+    animation: winter-snowfall var(--winter-snow-time) linear infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #passOverlay:not(.hidden) .winter-pass-scene {
+        transition: opacity var(--winter-scene-duration) cubic-bezier(.25,.65,.25,1);
+    }
+
+    #passOverlay[data-winter-view="track"] .brawl-pass-shell::before {
+        transition: filter var(--winter-scene-duration) ease-out;
+    }
+
+    #passOverlay:not(.hidden)[data-winter-view="track"] .brawl-pass-shell::after {
+        animation-duration: 28s;
+    }
+}
+
+@keyframes winter-sky-shift {
+    0% { transform: translate3d(-3%, 2%, 0) scaleY(.95); opacity: .58; }
+    52% { transform: translate3d(1%, -2%, 0) scaleY(1.09); opacity: .87; }
+    100% { transform: translate3d(3%, 0, 0) scaleY(1.01); opacity: .73; }
+}
+
+@keyframes winter-snowfall {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-16px, 140px, 0); }
+    100% { transform: translate3d(0, 280px, 0); }
+}
+
+#passOverlay .brawl-top-bar {
+    gap: clamp(5px, 2vw, 12px);
+    padding: 24px clamp(10px, 3vw, 24px) 10px;
+}
+
+#passOverlay .brawl-skew-badge {
+    padding: 4px 12px 4px 7px;
+    background: linear-gradient(110deg, #285b70, #35264e 72%, #632d4a) !important;
+    border: 1px solid #6ea2aa !important;
+    box-shadow: 0 4px 12px #080f1c7d !important;
+    transform: none;
+}
+
+#passOverlay .brawl-skew-badge span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #edffff !important;
+    font-size: clamp(.74rem, 2.7vw, 1.15rem);
+    text-shadow: none !important;
+    transform: none;
+}
+
+#passOverlay .brawl-skew-badge img {
+    width: clamp(25px, 6vw, 43px);
+    aspect-ratio: 1;
+}
+
+#passOverlay .brawl-wallet-box,
+#passOverlay .brawl-close-btn {
+    border: 1px solid var(--winter-edge);
+    background: #192b44;
+    box-shadow: 0 3px 8px #0811208c;
+}
+
+img.winter-wallet-icon {
+    width: clamp(19px, 5vw, 28px);
+    aspect-ratio: 1;
+}
+
+#passOverlay .brawl-close-btn:hover {
+    background: #2a435b;
+}
+
+#passOverlay .brawl-sub-bar {
+    padding-inline: clamp(10px, 3vw, 24px);
+}
+
+#passOverlay .brawl-lvl-progress-card {
+    min-width: min(230px, 100%);
+    background: #132339 !important;
+    border: 1px solid var(--winter-edge) !important;
+    box-shadow: none !important;
+}
+
+#passOverlay .brawl-hex-lvl {
+    background: linear-gradient(150deg, #416c83, #254454) !important;
+    border: 1px solid #72baca !important;
+    box-shadow: none;
+}
+
+#passOverlay .brawl-hex-lvl small,
+#passOverlay .brawl-xp-text-row {
+    color: var(--winter-frost) !important;
+}
+
+#passOverlay .brawl-tab-btn {
+    color: var(--winter-frost) !important;
+    border: 1px solid var(--winter-edge) !important;
+    background: #192b44 !important;
+    box-shadow: none !important;
+    transform: none;
+}
+
+#passOverlay .brawl-tab-btn.active {
+    color: #102a3a !important;
+    border-color: #b5eef0 !important;
+    background: #a8e7e8 !important;
+    box-shadow: none !important;
+}
+
+#passOverlay .brawl-xp-fill {
+    background: linear-gradient(90deg, #5fe4fa, #8cf4bd 52%, #ffe27c) !important;
+}
+
+.winter-season-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px 16px;
+    padding: 8px clamp(10px, 3vw, 24px);
+    color: var(--winter-frost);
+    font: 700 .78rem var(--game-font);
+}
+
+#winterPassSnow {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--winter-ice);
+    white-space: nowrap;
+    background: #172e44;
+    border: 1px solid #456780;
+    border-radius: 7px;
+    padding: 2px 7px;
+    font: inherit;
+    cursor: pointer;
+}
+
+#winterPassSnow img {
+    width: 23px;
+    aspect-ratio: 1;
+}
+
+.winter-shop-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 8px;
+    padding: 3px 9px;
+    border: 1px solid #557c93;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #23465d, #1a2a46);
+    color: #e4faff;
+    font: 800 .8rem var(--game-font);
+    cursor: pointer;
+}
+
+.winter-shop-entry img {
+    width: 26px;
+    aspect-ratio: 1;
+}
+
+#winterPassSnow:hover,
+.winter-shop-entry:hover {
+    border-color: #9edce4;
+}
+
+.winter-shop-viewport {
+    height: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+    padding: 5px clamp(10px, 3vw, 24px) 24px;
+    scrollbar-color: #4a778e #132033;
+}
+
+.winter-shop-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    box-sizing: border-box;
+    width: min(100%, 994px);
+    margin: 0 auto clamp(14px, 2vw, 22px);
+    padding: clamp(14px, 2.5vw, 24px);
+    border: 1px solid #58869d;
+    border-radius: 16px;
+    background:
+        url('../assets/winter-pass/snow.svg') right top / 320px auto repeat,
+        radial-gradient(ellipse at 86% 0, #31516b, transparent 65%),
+        linear-gradient(125deg, #122139, #201d38);
+    color: #edf9ff;
+}
+
+.winter-shop-heading h2 {
+    margin: 0 0 4px;
+    font: 900 clamp(1.15rem, 3.2vw, 1.8rem) var(--game-font);
+}
+
+.winter-shop-heading p {
+    margin: 0;
+    color: var(--winter-frost);
+    font-size: .85rem;
+    line-height: 1.4;
+}
+
+.winter-shop-balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid #608da4;
+    border-radius: 10px;
+    background: #101e34;
+    color: var(--winter-ice);
+    font: 850 .9rem var(--game-font);
+    font-variant-numeric: tabular-nums;
+}
+
+.winter-shop-balance img { width: 26px; aspect-ratio: 1; }
+
+.winter-shop-shelf {
+    width: min(100%, 994px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.8vw, 18px);
+}
+
+.winter-shop-item {
+    --shop-accent: var(--winter-ice);
+    --shop-edge: #52758f;
+    --shop-glow: #315b70;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    min-width: 0;
+    padding: clamp(8px, 1.3vw, 12px);
+    border: 1px solid var(--shop-edge);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #1c2c47, #111c30 72%);
+    color: #edf9ff;
+}
+
+.winter-shop-item[data-kind="ship"] {
+    --shop-accent: var(--winter-gold);
+    --shop-edge: #ac865d;
+    --shop-glow: #6b504c;
+}
+
+.winter-shop-item[data-kind="trail"] {
+    --shop-accent: #a9f3dc;
+    --shop-edge: #4e8f88;
+    --shop-glow: #27585e;
+}
+
+.winter-shop-item[data-kind="title"] {
+    --shop-accent: #e3cdff;
+    --shop-edge: #806aa6;
+    --shop-glow: #544575;
+}
+
+.winter-shop-art {
+    display: grid;
+    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: clamp(100px, 15vw, 142px);
+    min-width: 0;
+    border-radius: 9px;
+    background:
+        url('../assets/winter-pass/snow.svg') center / 270px auto repeat,
+        radial-gradient(ellipse at 50% 65%, var(--shop-glow), #14223a 76%);
+}
+
+.winter-shop-art > :is(img, canvas, svg) {
+    display: block;
+    width: clamp(72px, 12vw, 115px);
+    height: auto;
+    aspect-ratio: 1;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* The shared preview renderer sets fixed inline dimensions for the hangar. */
+.winter-shop-art > canvas, .winter-reward-art > canvas {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+}
+.winter-shop-art > canvas { max-height: 142px; }
+.winter-reward-art { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.winter-shop-item-text h3 {
+    margin: 0 0 4px;
+    color: var(--shop-accent);
+    font: 850 .95rem var(--game-font);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.winter-shop-item-text p {
+    margin: 0;
+    color: var(--winter-frost);
+    font-size: .8rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.winter-shop-action {
+    display: grid;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid #39506c;
+}
+
+.winter-shop-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 850 .94rem var(--game-font);
+    color: var(--winter-ice);
+    font-variant-numeric: tabular-nums;
+}
+
+.winter-shop-price img { width: 22px; aspect-ratio: 1; }
+
+.winter-shop-buy {
+    min-height: 42px;
+    padding: 5px 7px;
+    border: 1px solid var(--shop-accent);
+    border-radius: 8px;
+    color: #102137;
+    background: var(--shop-accent);
+    font: 800 .78rem var(--game-font);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.winter-shop-buy:not(:disabled):hover { background: #e4fbff; }
+.winter-shop-buy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.winter-shop-buy:disabled {
+    color: #c6d8e7;
+    border-color: #4f627b;
+    background: #243550;
+    cursor: default;
+}
+
+.winter-shop-item[data-purchased="true"] .winter-shop-buy {
+    color: #b9f6dd;
+    border-color: #4b8575;
+    background: #173744;
+}
+
+@media (max-width: 790px) {
+    .winter-shop-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 340px) {
+    .winter-shop-shelf { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+.winter-pass-filters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(3px, 1vw, 8px);
+    padding: 2px clamp(10px, 3vw, 24px) 9px;
+}
+
+.winter-pass-filters[data-view="quests"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.winter-pass-filters button {
+    display: grid;
+    gap: 1px;
+    min-height: 42px;
+    padding: 3px 1px;
+    align-content: center;
+    color: var(--winter-frost);
+    background: #17283e;
+    border: 1px solid var(--winter-edge);
+    border-radius: 6px;
+    font: 800 clamp(.64rem, 1.9vw, .87rem) var(--game-font);
+    cursor: pointer;
+}
+
+.winter-pass-filters button small {
+    font-size: .86em;
+    font-weight: 600;
+}
+
+.winter-pass-filters button[aria-pressed="true"] {
+    color: #efffff;
+    border-color: #7ed2dc;
+    background: #244b64;
+}
+
+#passOverlay :is(.winter-pass-filters button, .winter-reward-status):focus-visible {
+    outline: 2px solid #fff3b1;
+    outline-offset: -3px;
+}
+
+#passOverlay .brawl-content-area {
+    min-height: 0;
+    justify-content: flex-start;
+}
+
+#passOverlay .brawl-track-viewport {
+    --winter-tier-gap: 14px;
+    display: flex;
+    align-items: safe center;
+    gap: var(--winter-tier-gap);
+    box-sizing: border-box;
+    padding: 12px clamp(10px, 3vw, 24px) 20px;
+    scrollbar-color: #4a778e #132033;
+    overflow: auto;
+    scroll-behavior: auto;
+}
+
+.winter-tier.brawl-tier-column {
+    --winter-card-width: 142px;
+    --winter-card-height: 172px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--winter-card-height) minmax(0, 1fr) auto;
+    justify-items: center;
+    padding: 10px 0 16px;
+    box-sizing: border-box;
+}
+
+.winter-tier.brawl-tier-column.finale-tier {
+    --winter-card-width: 174px;
+}
+
+#passOverlay .winter-tier.brawl-tier-column::after {
+    display: none;
+}
+
+.winter-tier-rail {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+}
+
+.winter-tier:not(:first-child) .winter-tier-rail::before,
+.winter-tier:has(+ .winter-tier) .winter-tier-rail::after {
+    position: absolute;
+    content: '';
+    left: 50%;
+    top: 50%;
+    width: calc(50% + var(--winter-tier-gap) + 1px);
+    height: 13px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #324e70, #1a2e47);
+    border-block: 2px solid #0b182c;
+    z-index: -1;
+}
+
+.winter-tier:not(:first-child) .winter-tier-rail::before { left: 0; width: calc(50% + 1px); }
+
+.winter-tier.unlocked .winter-tier-rail::before,
+.winter-tier.unlocked:has(+ .winter-tier) .winter-tier-rail::after {
+    background: linear-gradient(180deg, #a5e8e9, #427f97);
+}
+
+#passOverlay .winter-tier .brawl-node-medallion {
+    box-sizing: border-box;
+    color: #b6d6e5;
+    border: 3px solid #4d7591;
+    background: #192e4a;
+    box-shadow: 0 4px 8px #0810208c;
+}
+
+#passOverlay .winter-tier.unlocked .brawl-node-medallion {
+    color: #132735;
+    background: linear-gradient(140deg, #ddfff9, #88cdde);
+    text-shadow: none;
+}
+
+#passOverlay .winter-tier.finale-tier .brawl-node-medallion {
+    border-color: #d3b77b;
+}
+
+.winter-reward {
+    --winter-idle-time: 4.2s;
+    --winter-idle-lift: -5px;
+    --winter-idle-turn: 2deg;
+    position: relative;
+    overflow: hidden;
+    align-self: stretch;
+    width: var(--winter-card-width);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(1.4em, auto) 38px;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    text-align: center;
+    padding: 7px 8px;
+    border: 2px solid var(--winter-edge);
+    border-radius: 15px;
+    background: radial-gradient(ellipse at 50% 43%, #254257, transparent 72%), var(--winter-panel);
+    box-shadow: 0 5px 0 #091423, 0 10px 19px #08112163;
+    color: #edf9ff;
+    font: 800 .85rem var(--game-font);
+}
+
+.winter-reward::after,
+.winter-reward::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 28%, #e0fffc3b 48%, #c8fff214 58%, transparent 72%);
+    opacity: 0;
+    transform: translateX(-82%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #passOverlay:not(.hidden) .winter-reward[data-winter-visible] .winter-reward-art > :is(img, canvas, svg) {
+        animation: winter-prize-idle var(--winter-idle-time) ease-in-out var(--winter-idle-delay, 0ms) infinite;
+    }
+
+    #passOverlay:not(.hidden) .winter-reward[data-winter-visible]::before {
+        animation: winter-prize-sweep 7s linear var(--winter-idle-delay, 0ms) infinite;
+    }
+}
+
+@keyframes winter-prize-idle {
+    0%, 100% { transform: translateY(0) rotate(calc(-1 * var(--winter-idle-turn))); }
+    50% { transform: translateY(var(--winter-idle-lift)) rotate(var(--winter-idle-turn)); }
+}
+
+@keyframes winter-prize-sweep {
+    0%, 100% { transform: translateX(-82%); opacity: 0; }
+    6% { opacity: .64; }
+    21% { transform: translateX(82%); opacity: 0; }
+    99% { transform: translateX(82%); opacity: 0; }
+}
+
+.winter-reward:focus-within::after {
+    animation: winter-reward-glint 660ms ease-out 1;
+}
+
+@media (hover: hover) {
+    .winter-reward:hover::after {
+        animation: winter-reward-glint 660ms ease-out 1;
+    }
+
+    .winter-reward:hover .winter-reward-art {
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes winter-reward-glint {
+    0% { transform: translateX(-82%); opacity: 0; }
+    30% { opacity: 1; }
+    75% { opacity: .8; }
+    100% { transform: translateX(82%); opacity: 0; }
+}
+
+.winter-reward[data-kind="sparks"] strong { color: var(--winter-gold); }
+
+.winter-snow-bonus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 2px;
+    color: var(--winter-ice);
+    font-size: .72rem;
+}
+
+.winter-snow-bonus img {
+    width: 13px;
+    height: 13px;
+}
+
+.winter-reward[data-kind="craft"] {
+    --winter-idle-time: 5.2s;
+    --winter-idle-turn: 1deg;
+    background: radial-gradient(ellipse at 50% 43%, #47415d, transparent 75%), #242137;
+    border-color: #615774;
+}
+
+.winter-reward[data-kind="title"] {
+    background: radial-gradient(ellipse at 50% 43%, #543d46, transparent 75%), #2a2639;
+    border-color: #896575;
+}
+
+.winter-reward[data-kind="ship"],
+.winter-reward[data-kind="trail"] {
+    --winter-idle-time: 3.8s;
+    --winter-idle-lift: -7px;
+    --winter-idle-turn: 3deg;
+    background: radial-gradient(ellipse at 50% 42%, #284d62, transparent 75%), #16283f;
+    border-color: #547e92;
+}
+
+.winter-reward[data-kind="snowflakes"] {
+    --winter-idle-time: 4.9s;
+    --winter-idle-turn: 8deg;
+    background: radial-gradient(ellipse at 50% 44%, #326380, transparent 74%), #182e4a;
+    border-color: #91dcec;
+}
+
+.winter-reward[data-state="ready"] {
+    border-color: #ffe28c;
+    box-shadow: 0 5px 0 #463221, 0 0 16px #ffbd5d55;
+}
+
+.winter-reward[data-state="collected"] {
+    border-color: #55707f;
+}
+
+.winter-reward-art {
+    display: grid;
+    min-height: 0;
+    height: 100%;
+    place-items: center;
+    transition: transform 170ms ease-out;
+}
+
+.winter-reward-art > :is(img, canvas, svg) {
+    display: block;
+    width: min(100%, 99px);
+    aspect-ratio: 1;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.winter-reward[data-kind="ship"] .winter-reward-art {
+    background: radial-gradient(ellipse at 50% 55%, #aaf5ff2c 4%, transparent 66%);
+}
+
+.winter-reward-status {
+    padding: 4px 2px;
+    color: var(--winter-frost);
+    font: 800 .77rem var(--game-font);
+}
+
+.winter-reward .winter-reward-status {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 38px;
+    align-content: center;
+    border-radius: 7px;
+    background: #122338b5;
+}
+
+button.winter-reward-status {
+    min-height: 40px;
+    cursor: pointer;
+    border: 1px solid #9de7ef;
+    border-radius: 6px;
+    background: #a5e8ec;
+    color: #112e42;
+}
+
+.winter-reward button.winter-reward-status {
+    background: #a5e8ec;
+}
+
+button.winter-reward-status:hover {
+    background: #d3fcff;
+}
+
+#passOverlay .brawl-quests-viewport {
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    gap: 0;
+    padding: 2px clamp(10px, 3vw, 24px) 14px;
+    scrollbar-color: #4a778e #132033;
+}
+
+.winter-quest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--winter-edge);
+    color: #edf9ff;
+    font: 750 .9rem var(--game-font);
+}
+
+.winter-quest-task {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.winter-quest-mode {
+    display: block;
+    margin-top: 3px;
+    color: var(--winter-frost);
+    font-size: .76rem;
+}
+
+.winter-quest-task img {
+    flex: 0 0 38px;
+    width: 38px;
+    aspect-ratio: 1;
+}
+
+.winter-quest-xp {
+    color: var(--winter-ice);
+    white-space: nowrap;
+}
+
+.winter-quest-value {
+    color: var(--winter-frost);
+    font-size: .78rem;
+}
+
+.winter-quest progress {
+    width: 100%;
+    height: 7px;
+    accent-color: #8edbe1;
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 4px;
+    background: #223450;
+}
+
+.winter-quest progress::-webkit-progress-bar { background: #223450; }
+.winter-quest progress::-webkit-progress-value { background: #8edbe1; }
+.winter-quest progress::-moz-progress-bar { background: #8edbe1; }
+
+.winter-quest-notice {
+    margin: 4px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--winter-edge);
+    border-radius: 8px;
+    color: var(--winter-frost);
+    background: #17283e;
+    font: 700 .84rem var(--game-font);
+}
+
+@media (max-height: 570px) {
+    .winter-tier.brawl-tier-column {
+        --winter-card-height: 152px;
+        height: 245px;
+        padding-block: 6px 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    #passOverlay .brawl-xp-text-row { flex-wrap: wrap; }
+    #passOverlay .winter-season-line { font-size: .69rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #passOverlay:not(.hidden) .brawl-pass-shell::before,
+    #passOverlay:not(.hidden) .brawl-pass-shell::after,
+    #passOverlay .winter-reward::after {
+        animation: none;
+    }
+
+    #passOverlay .winter-reward .winter-reward-art {
+        transform: none;
+        transition: none;
+    }
+}
+
+/* Give the garland its own strip so it cannot cover the controls. */
+#passOverlay .brawl-top-bar::before {
+    content: '';
+    position: absolute;
+    inset: 2px clamp(12px, 4vw, 40px) auto;
+    height: 16px;
+    pointer-events: none;
+    border-top: 1px solid #91b8ae99;
+    border-radius: 40% 40% 0 0;
+    background:
+        radial-gradient(circle at 8% 53%, #ff747e 0 2px, #ff747e55 3px, transparent 7px),
+        radial-gradient(circle at 22% 38%, #ffe17b 0 2px, #ffe17b55 3px, transparent 7px),
+        radial-gradient(circle at 36% 30%, #78e9ff 0 2px, #78e9ff55 3px, transparent 7px),
+        radial-gradient(circle at 50% 25%, #8bf1b8 0 2px, #8bf1b855 3px, transparent 7px),
+        radial-gradient(circle at 64% 30%, #ff91cf 0 2px, #ff91cf55 3px, transparent 7px),
+        radial-gradient(circle at 78% 38%, #ffe17b 0 2px, #ffe17b55 3px, transparent 7px),
+        radial-gradient(circle at 92% 53%, #78e9ff 0 2px, #78e9ff55 3px, transparent 7px);
+}
+
+#passOverlay .brawl-title-banner { min-width: 0; }
+#passOverlay .brawl-close-btn,
+#passOverlay .brawl-skew-badge img { flex-shrink: 0; }
+
+@media (max-width: 520px) {
+    #passOverlay .brawl-skew-badge { padding-inline: 5px; }
+    #passOverlay .brawl-skew-badge span { gap: 4px; }
+    #passOverlay .brawl-tabs { width: 100%; gap: 5px; }
+    #passOverlay .brawl-tab-btn { flex: 1 1 0; min-width: 0; padding-inline: 3px; }
+}
+
+/* The shop uses the same week controls as the reward track. */
+.winter-snow-exchange { grid-column:1/-1; flex:1 0 100%; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; border:1px solid #79dff46b; border-radius:12px; background:#101a38; color:#e8fbff; font-size:.74rem; }
+.winter-exchange-limit { color:#ffcf70; }
+.winter-snow-exchange input { width:68px; background:#101a38; border:1px solid #79dff4; color:#fff; border-radius:6px; padding:6px; }
+.winter-snow-exchange button { border:1px solid #ffcf70; border-radius:7px; padding:7px 10px; color:#fff7d6; background:#65365e; font-weight:800; }
+.winter-snow-exchange :disabled { opacity:.55; }
+.winter-profile-swatch { display:grid; place-items:center; width:75%; height:58%; border-radius:12px; font-size:1.6rem; }
+
+/* Weekly presentation */
+#passOverlay .brawl-pass-shell {
+    border: 1px solid #6aa8b9;
+    border-radius: 22px;
+    box-shadow: 0 24px 70px #06111dcc, inset 0 1px #d8ffff2b;
+}
+#passOverlay .brawl-top-bar {
+    background: linear-gradient(90deg, #10273d9e, #284d6280, #15263e9e);
+    border-bottom: 1px solid #6a9aaa66;
+}
+#passOverlay .brawl-title-banner { filter: drop-shadow(0 7px 12px #07111c88); }
+#passOverlay .brawl-sub-bar { gap: 12px; }
+#passOverlay .brawl-tabs { padding: 4px; border: 1px solid #79b3bd66; border-radius: 12px; background: #0d1c2dcc; }
+#passOverlay .brawl-tab-btn { border-radius: 8px !important; }
+#passOverlay .winter-pass-filters {
+    padding-top: 10px;
+    padding-bottom: 12px;
+    background: linear-gradient(180deg, #0d1c2c66, transparent);
+}
+#passOverlay .winter-pass-filters button {
+    min-height: 48px;
+    border-radius: 11px;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+#passOverlay .winter-pass-filters button:hover { transform: translateY(-2px); border-color: #b7f4f4; }
+#passOverlay .winter-pass-filters button[aria-pressed="true"] {
+    background: linear-gradient(145deg, #2e7180, #24425f);
+    box-shadow: 0 0 18px #62d8dc42, inset 0 1px #efffff33;
+}
+.winter-countdown { color: var(--winter-gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#winterCollectAll {
+    min-height: 36px;
+    color: #142337;
+    background: var(--winter-gold);
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+.winter-pass-filters .winter-pending { position: relative; }
+.winter-pass-filters .winter-pending::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--winter-gold);
+    box-shadow: 0 0 8px #ffcc78;
+}
+.winter-exchange-menu { flex: 1 0 100%; color: var(--winter-ice); font: 700 .8rem var(--game-font); }
+.winter-exchange-menu summary { cursor: pointer; padding-block: 6px; }
+.winter-exchange-menu .winter-snow-exchange { margin-top: 6px; }
+.winter-shop-item-text small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--winter-frost);
+    font: 700 .7rem var(--game-font);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.winter-shop-item[data-kind="theme"] { --shop-accent: #ffd1ea; --shop-glow: #5c355d; }
+.winter-shop-item[data-kind="frame"] { --shop-accent: #acffe4; --shop-glow: #235356; }
+.winter-shop-art > .profile-frame-shop-preview { width: min(120px, 85%); height: 64px; }
+.winter-reward-art > .profile-frame-shop-preview { width: 92px; height: min(54px, 100%); }
+.winter-reward-art > .profile-frame-shop-preview .profile-frame-trim { --frame-corner-size: 19px; }
+.winter-profile-swatch { box-sizing: border-box; position: relative; min-height: 40px; }
+.winter-profile-swatch > svg { width: 1.15em; height: 1.15em; }
+.winter-shop-item[data-purchased="true"] button:not(:disabled) {
+    color: var(--winter-ice);
+    border-color: var(--winter-ice);
+    background: #19374b;
+}
+@media (max-width: 480px) {
+    #passOverlay .winter-season-line { gap: 6px 8px; padding-block: 4px; }
+    #passOverlay .winter-pass-filters { padding-block: 4px 6px; }
+    #passOverlay .winter-pass-filters button { min-height: 44px; overflow-wrap: anywhere; }
+    .winter-shop-heading { gap: 6px; padding: 12px; }
+    .winter-shop-heading p { margin-block: 4px; }
+    .winter-shop-action { gap: 4px; }
+}
+.winter-shop-heading {
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 92% 8%, #7fdde033, transparent 32%),
+        linear-gradient(135deg, #17354c, #1b203d 70%);
+    box-shadow: 0 12px 26px #06101c55, inset 0 1px #efffff22;
+}
+.winter-shop-shelf { align-items: stretch; }
+.winter-shop-item { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.winter-shop-item:hover { transform: translateY(-4px); border-color: #b7f4f4; box-shadow: 0 10px 25px #06101c80, 0 0 20px var(--shop-glow); }
+@media (prefers-reduced-motion: reduce) {
+    #passOverlay .winter-pass-filters button, .winter-shop-item { animation: none; transition: none; }
+    #passOverlay .winter-pass-filters button:hover, .winter-shop-item:hover { transform: none; }
+}
+
+/* A weekly route with one horizontal rail per stop. */
+#passOverlay {
+    --route-gap: clamp(12px, 2vw, 22px);
+    --route-panel: linear-gradient(155deg, #224867ef, #101c36f7 65%);
+    --route-line: #79dce661;
+}
+#passOverlay .brawl-pass-shell { border-radius: 0; border: 0; }
+#passOverlay .winter-pass-filters {
+    max-width: 860px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-inline: auto;
+}
+#passOverlay .winter-pass-filters button { background: #102139db; border-color: var(--route-line); }
+#passOverlay .winter-pass-filters button[aria-pressed="true"] {
+    border-color: var(--winter-ice);
+    background: linear-gradient(130deg,#22596f,#193044);
+    box-shadow: inset 0 -3px var(--winter-ice),0 0 15px #48ebff22;
+}
+#passOverlay .winter-pass-filters .winter-week-locked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: var(--winter-frost);
+}
+#passOverlay .winter-pass-filters .winter-week-locked[aria-pressed="true"] { color: var(--winter-gold); }
+.winter-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px var(--route-gap);
+    gap: 10px;
+    background: linear-gradient(0deg,#091629ed,transparent);
+}
+.winter-route button {
+    min-height: 42px;
+    padding: 6px clamp(8px,2vw,20px);
+    font: 800 clamp(.73rem,2.4vw,.88rem) var(--game-font);
+    border-radius: 10px;
+    border: 1px solid var(--route-line);
+    color: var(--winter-ice);
+    background: #10263e;
+    cursor: pointer;
+}
+.winter-route button:disabled { visibility: hidden; }
+#winterNext { background: var(--winter-ice); color: #102338; }
+#winterPrev::before { content: '‹'; margin-right: 8px; }
+#winterNext::after { content: '›'; margin-left: 8px; }
+#winterPrev::before, #winterNext::after { font: bold 1.4rem/1 sans-serif; vertical-align: -2px; }
+.winter-route button:is(:hover,:focus-visible) { outline: 2px solid var(--winter-gold); outline-offset: 2px; }
+#passOverlay .brawl-track-viewport, .winter-shop-shelf {
+    scroll-padding-inline: var(--route-gap);
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #7ad8dd80 #0c1937;
+}
+.winter-shop-shelf { scroll-snap-type: x proximity; }
+#passOverlay .brawl-track-viewport {
+    position: relative;
+    gap: clamp(18px, 3vw, 36px);
+    padding-inline: var(--route-gap);
+}
+.winter-season-heading {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+#winterTrackHeading {
+    margin: 0 0 3px;
+    color: #f0ffff;
+    font: 900 clamp(1.05rem,3vw,1.55rem)/1.15 var(--game-font);
+}
+.winter-track-week {
+    display: flex;
+    align-items: center;
+    gap: var(--winter-tier-gap);
+    flex: none;
+    min-height: 100%;
+    min-width: 100%;
+}
+.winter-track-gate {
+    flex-basis: 100%;
+    align-items: stretch;
+}
+.winter-shop-item { scroll-snap-align: start; }
+#passOverlay .winter-tier {
+    --winter-card-width: clamp(148px,14vw,188px);
+    --winter-card-height: clamp(184px,33vh,244px);
+    flex-basis: var(--winter-card-width);
+    height: calc(var(--winter-card-height) + 108px);
+}
+#passOverlay .winter-reward {
+    border-radius: 18px 6px;
+    background: radial-gradient(ellipse at 50% 25%,#56cef02e,transparent 58%), var(--route-panel);
+}
+#passOverlay .winter-reward[data-state="ready"] {
+    background: radial-gradient(ellipse at 50% 20%,#ffc26a40,transparent 68%),var(--route-panel);
+}
+#passOverlay .winter-reward[data-state="ready"] button { background: var(--winter-gold); color: #112338; border: 0; }
+#passOverlay .winter-reward[data-state="collected"] { opacity: .78; }
+#passOverlay .winter-reward-art > :is(img,svg) { width: min(94%,122px); }
+#passOverlay .winter-shop-viewport { padding: 0; }
+#passOverlay .winter-shop-heading {
+    width: auto;
+    margin: 0 var(--route-gap) 6px;
+    padding: 6px 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    gap: 6px 16px;
+}
+.winter-shop-heading > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+#passOverlay .winter-shop-heading :is(h2,p) { margin: 0; }
+#passOverlay .winter-shop-heading h2 { font-size: clamp(.95rem,2vw,1.22rem); }
+.winter-shop-heading .winter-exchange-menu { flex: 0 1 auto; }
+#passOverlay .winter-shop-shelf {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px var(--route-gap) 16px;
+    gap: var(--route-gap);
+    overflow-x: auto;
+    justify-content: safe center;
+}
+#passOverlay .winter-shop-item {
+    box-sizing: border-box;
+    flex: 0 0 min(78vw,clamp(218px,22vw,278px));
+    border-radius: 20px 6px;
+    background: var(--route-panel);
+    gap: 8px;
+    padding: 12px;
+}
+#passOverlay .winter-shop-art {
+    height: clamp(98px,20vh,160px);
+    min-height: 0;
+    border-radius: 12px 4px;
+    grid-template-rows: minmax(0,1fr);
+    border-bottom: 2px solid var(--shop-accent);
+}
+.winter-shop-art > :is(img,svg) { max-height: 100%; }
+#passOverlay .winter-shop-action { grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; }
+#passOverlay[data-winter-view="lock"] :is(.brawl-track-viewport,.winter-shop-viewport,.brawl-quests-viewport) {
+    display: grid;
+    place-items: safe center;
+    padding: 0;
+    scroll-snap-type: none;
+}
+#passOverlay[data-winter-view="lock"] .hidden { display: none !important; }
+.winter-gate {
+    width: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    text-align: center;
+    background: radial-gradient(ellipse at center,#091930ed 0%,#0a1d35bf 35%,transparent 73%);
+    color: var(--winter-frost);
+    font: 700 .88rem var(--game-font);
+}
+.winter-gate img { width: clamp(120px,28vh,228px); filter: drop-shadow(0 6px 18px #3ed8ef40); }
+.winter-gate h2 { color: white; margin: 0; font: 900 clamp(1.3rem,4vw,2rem) var(--game-font); }
+.winter-gate .winter-countdown {
+    margin-top: 6px;
+    padding: 8px 18px;
+    border-block: 1px solid #ffdc9454;
+    font: 800 clamp(1.25rem,5vw,2rem) var(--game-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+}
+@media (prefers-reduced-motion:no-preference) {
+    .winter-gate img { animation: winter-hover 4s ease-in-out infinite alternate; }
+    @keyframes winter-hover { to { transform: translateY(-6px); } }
+}
+@media (max-height: 600px) {
+    #passOverlay .brawl-pass-shell { overflow-y: auto; }
+    #passOverlay .brawl-content-area { flex: 1 0 260px; }
+    #passOverlay .brawl-track-viewport { padding-block: 8px; }
+    #passOverlay .winter-tier { --winter-card-height: 164px; height: 236px; }
+    .winter-gate img { width: 106px; }
+    .winter-route { padding-block: 2px; }
+}

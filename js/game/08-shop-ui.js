@@ -3,7 +3,7 @@
         defineNeonDriftGameMethods({
 
             isShopOfferActive(offer, now = Date.now()) {
-                return !offer.retired && !offer.capsuleOnly && (offer.shopStartsAt == null || now >= offer.shopStartsAt)
+                return !offer.retired && !offer.capsuleOnly && !offer.seasonOnly && (offer.shopStartsAt == null || now >= offer.shopStartsAt)
                     && (offer.shopEndsAt == null || now < offer.shopEndsAt);
             },
 
@@ -169,7 +169,8 @@
                 if (this.activeShopTab === 'SHIPS') {
                     const avail42 = isSkin42Available();
                     const daysLeft42 = getSkin42DaysLeft();
-                    SHIP_CATALOG.filter(ship => !(ship.adminOnly || ship.capsuleOnly) || this.pass.state.unlockedShips.includes(ship.id)).forEach(ship => {
+                    SHIP_CATALOG.filter(ship => !(ship.adminOnly || ship.capsuleOnly || ship.seasonOnly)
+                        || this.pass.state.unlockedShips.includes(ship.id)).forEach(ship => {
                         const owned = this.pass.state.unlockedShips.includes(ship.id);
                         const selected = this.pass.state.equippedShip === ship.id;
                         const is42 = ship.id === 'skin42';
@@ -225,7 +226,7 @@
                                 this.renderHangarModal();
                                 this.showToast(keptTrail
                                     ? `Надет ${ship.name} · твой след сохранён!`
-                                    : `Надет ${ship.name} · след «${ship.trailLabel}» активирован!`);
+                                    : `Надет ${ship.name} · след «${ship.trailLabel || 'Плазма'}» активирован!`);
                             });
                         } else if (ship.adminOnly) {
                             btn.className = 'btn-equip-title lock';
@@ -395,7 +396,10 @@
                         TRAIL_CATALOG.filter(tr => !tr.eventOnly && this.isShopOfferActive(tr, shopNow)).forEach(appendCatalogTrail);
                     } else {
                         collectionTrails.forEach(appendCatalogTrail);
-                        SKIN_TRAILS.filter(st => st.shipId !== 'crimson_requiem' || this.isSkinTrailOwned(st.id)).forEach(st => {
+                        const calendar = winterCalendar(shopNow, this.pass.state);
+                        SKIN_TRAILS.filter(st => !collectionTrails.some(tr => tr.id === st.id)
+                            && (this.isSkinTrailOwned(st.id) || !winterItemHidden(st.shipId, calendar))
+                            && (st.shipId !== 'crimson_requiem' || this.isSkinTrailOwned(st.id))).forEach(st => {
                             const owned = this.isSkinTrailOwned(st.id);
                             const trailShip = SHIP_CATALOG.find(s => s.id === st.shipId);
                             const fromBundle = Boolean(trailShip && trailShip.bundleOnly);
@@ -411,11 +415,13 @@
                                 activateLabel: 'АКТИВЕН [[xp:check]]',
                                 equipLabel: 'ВЫБРАТЬ',
                                 afterEquipToast: `След ${st.name} активен на ${activeShip.name}!`,
-                                lockLabel: fromBundle ? 'ИЗ БАНДЛА [[xp:lock]]' : 'НУЖЕН СКИН [[xp:lock]]',
+                                lockLabel: fromBundle ? 'ИЗ БАНДЛА [[xp:lock]]' : trailShip?.seasonOnly ? 'НОВОГОДНИЙ ПАСС [[xp:lock]]' : 'НУЖЕН СКИН [[xp:lock]]',
                                 lockToast: fromBundle
                                     ? () => this.getBundleOfferMessage('shipId', st.shipId)
                                     : trailShip?.contractOnly
                                     ? `Выполни контракт «${trailShip.contractName}», чтобы открыть скин «${st.shipName}» и его след.`
+                                    : trailShip?.seasonOnly
+                                    ? `Открой скин «${st.shipName}» в новогоднем пассе или магазине снежинок — след ${st.name} станет доступен на любом корабле!`
                                     : `Купи скин «${st.shipName}» в Ангаре — и след ${st.name} откроется навсегда на любой корабль!`
                             });
                         });
@@ -426,7 +432,7 @@
                         return;
                     }
                     PROFILE_THEMES.filter(th => this.isShopOfferActive(th, shopNow)
-                        || (th.capsuleOnly && this.pass.state.unlockedThemes.includes(th.id))).forEach(th => {
+                        || ((th.capsuleOnly || th.seasonOnly) && this.pass.state.unlockedThemes.includes(th.id))).forEach(th => {
                         const owned = this.pass.state.unlockedThemes.includes(th.id);
                         const selected = this.pass.state.equippedTheme === th.id;
 
@@ -498,7 +504,7 @@
                 const state = this.pass.state;
                 const equipped = getProfileFrame(state.equippedProfileFrame).id;
                 const owns = (profile, frame) => frame.cost === 0 || profile.unlockedProfileFrames.includes(frame.id);
-                const visibleFrames = PROFILE_FRAMES.filter(frame => !frame.capsuleOnly || owns(state, frame));
+                const visibleFrames = PROFILE_FRAMES.filter(frame => !(frame.capsuleOnly || frame.seasonOnly) || owns(state, frame));
                 for (const [index, frame] of visibleFrames.entries()) {
                     const selected = frame.id === equipped;
                     const row = document.createElement('div');

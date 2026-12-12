@@ -174,10 +174,7 @@
                 this.pass.recordProgress('destroy_rocks', 1, false);
 
                 if (rk.isBoss) {
-                    const bossXp = Math.round(50 * 0.85);
-                    this.runXp += bossXp;
-                    this.pass.addXp(bossXp);
-                    this.addFloatingText(rk.x, rk.y, `[[xp:burst]] БОСС УНИЧТОЖЕН +${pts} (+${bossXp} XP)!`, '#ffd60a');
+                    this.addFloatingText(rk.x, rk.y, `[[xp:burst]] БОСС УНИЧТОЖЕН +${pts}!`, '#ffd60a');
                 } else {
                     this.addFloatingText(rk.x, rk.y, `+${pts}`, '#67e8f9');
                 }

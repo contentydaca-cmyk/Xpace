@@ -422,6 +422,123 @@
                 desc: 'Обсидиановый флагман с плавающими бронеплитами и зарядами-затмениями. Любой супер раскрывает двойную корону.'
             },
             {
+                id: 'garland_viper', name: 'GARLAND VIPER', seasonOnly: true,
+                primary: '#ffe08a', secondary: '#79f5d0', trail: 'rgba(255, 224, 138, ',
+                builtinTrail: 'winter_ribbon', trailLabel: 'Сияющая гирлянда', previewSize: 80,
+                desc: 'Праздничный перехватчик в посеребрённой броне, хвойных гирляндах и разноцветных огнях. Продаётся за снежинки.'
+            },
+            {
+                id: 'candy_viper', name: 'CANDY VIPER', seasonOnly: true,
+                primary: '#ff6474', secondary: '#fff5e8', trail: 'rgba(255, 100, 116, ',
+                builtinTrail: 'candy_cane_spiral', trailLabel: 'Карамельная спираль и искры', previewSize: 82,
+                desc: 'Красно-белая карамельная броня, золотая кабина и изогнутые леденцы на крыльях. Продаётся за снежинки.'
+            },
+            {
+                id: 'star_sleigh', name: 'STAR SLEIGH', seasonOnly: true,
+                primary: '#ffd36e', secondary: '#e84755', trail: 'rgba(255, 211, 110, ',
+                builtinTrail: 'winter_night_lights', trailLabel: 'Звёздный шлейф Санты', previewSize: 77,
+                desc: 'Санта-болид из алых панелей и золотых полозьев с колокольчиками. Продаётся за снежинки.'
+            },
+            {
+                id: 'festive_spruce', name: 'FESTIVE SPRUCE', seasonOnly: true,
+                primary: '#72ef9b', secondary: '#ffd76e', trail: 'rgba(114, 239, 155, ',
+                builtinTrail: 'festive_confetti', trailLabel: 'Сияющая гирлянда и конфетти', previewSize: 80,
+                desc: 'Новогодняя ёлка-истребитель с ярусами хвойной брони, игрушками и звездой на вершине. Продаётся за снежинки.'
+            },
+            {
+                id: 'santa_scout', name: "SANTA'S SCOUT", seasonOnly: true,
+                primary: '#8ff5ec', secondary: '#ff626d', trail: 'rgba(143, 245, 236, ',
+                builtinTrail: 'santa_snowfall', trailLabel: 'Праздничный снежный след', previewSize: 80,
+                desc: 'Белобирюзовый скаут в тёплом колпаке Деда Мороза с падубом на крыльях. Продаётся за снежинки.'
+            },
+            {
+                id: 'gift_box', name: 'GIFT BOX', seasonOnly: true,
+                primary: '#ffd36e', secondary: '#ef5261', trail: 'rgba(255, 211, 110, ',
+                builtinTrail: 'gift_ribbons', trailLabel: 'Золотые ленты и конфетти', previewSize: 68,
+                desc: 'Истребитель-подарок в красно-зелёной упаковке с золотым бантом и биркой Xpace. Продаётся за снежинки.'
+            },
+            {
+                id: 'winter_ice_crab', name: 'СЕВЕРНЫЙ КРАБ', seasonOnly: true,
+                primary: '#55e7ef', secondary: '#ffb286', trail: 'rgba(85, 231, 239, ',
+                previewSize: 74, desc: 'Бирюзовые клешни раздвигаются при ускорении.'
+            },
+            {
+                id: 'winter_ginger_drone', name: 'ПРЯНИЧНЫЙ ДРОН', seasonOnly: true,
+                primary: '#ffb566', secondary: '#fbfff0', trail: 'rgba(255, 181, 102, ',
+                previewSize: 74, desc: 'Крылья с глазурью раскрываются при ускорении.'
+            },
+            {
+                id: 'winter_frost_phoenix', name: 'МОРОЗНЫЙ ФЕНИКС', seasonOnly: true,
+                primary: '#a7b8ff', secondary: '#ffafdc', trail: 'rgba(167, 184, 255, ',
+                previewSize: 74, desc: 'Иней на крыльях мерцает, а перья расправляются при ускорении.'
+            },
+            {
+                id: 'winter_polar_prism', name: 'ПОЛЯРНАЯ ПРИЗМА', seasonOnly: true,
+                primary: '#87ffcc', secondary: '#b8a1ff', trail: 'rgba(135, 255, 204, ',
+                previewSize: 74, desc: 'Боковые призмы поворачиваются при ускорении.'
+            },
+            {
+                id: 'winter_ice_fang', name: 'ЛЕДЯНОЙ КЛЫК', seasonOnly: true,
+                primary: '#77e8ff', secondary: '#e6feff', trail: 'rgba(119, 232, 255, ',
+                previewSize: 74, desc: 'Ледяные лезвия раздвигаются на ускорении.'
+            },
+            {
+                id: 'winter_tinsel', name: 'ЗОЛОТАЯ МИШУРА', seasonOnly: true,
+                primary: '#ffd472', secondary: '#ff799c', trail: 'rgba(255, 212, 114, ',
+                previewSize: 74, desc: 'Позолоченные крылья-ленты раскрываются на ускорении.'
+            },
+            {
+                id: 'winter_eclipse', name: 'ЛУННОЕ ЗАТМЕНИЕ', seasonOnly: true,
+                primary: '#ae9bff', secondary: '#ffd3a1', trail: 'rgba(174, 155, 255, ',
+                previewSize: 74, desc: 'Фиолетовые полумесяцы поворачиваются вокруг янтарного ядра.'
+            },
+            {
+                id: 'winter_glasswing', name: 'ХРУСТАЛЬНАЯ БАБОЧКА', seasonOnly: true,
+                primary: '#94ffd4', secondary: '#e8a7ff', trail: 'rgba(148, 255, 212, ',
+                previewSize: 74, desc: 'Кристаллические крылья мерцают в полёте и расправляются на ускорении.'
+            },
+            {
+                id: 'winter_owl', name: 'ПОЛЯРНАЯ СОВА', seasonOnly: true,
+                primary: '#afebff', secondary: '#ffcb79', trail: 'rgba(175, 235, 255, ',
+                builtinTrail: 'winter_feathers', trailLabel: 'Лунные перья', previewSize: 74,
+                desc: 'Многослойные серебряные крылья раскрываются на ускорении. В комплекте след «Лунные перья».'
+            },
+            {
+                id: 'winter_ruby_comet', name: 'РУБИНОВАЯ КОМЕТА', seasonOnly: true,
+                primary: '#ff789f', secondary: '#ffc37f', trail: 'rgba(255, 120, 159, ',
+                previewSize: 73, desc: 'Рубиновый реактор пульсирует, а боковые двигатели раздвигаются на ускорении.'
+            },
+            {
+                id: 'winter_ink_grin', name: 'ЧЕРНИЛЬНАЯ УЛЫБКА', cost: 2450,
+                primary: '#e9b65b', secondary: '#ffe2a0', trail: 'rgba(220, 158, 74, ',
+                builtinTrail: 'ink_grin_splatter', trailLabel: 'Чернильные кляксы',
+                previewSize: 74, superFormColor: '#ffb35d',
+                desc: 'Бросает вращающиеся топоры вместо лазеров. Супер раскрывает чернильные крылья и зажигает янтарные глаза.'
+            },
+            {
+                id: 'winter_chimes', name: 'КУРАНТЫ', seasonOnly: true,
+                primary: '#ffcf74', secondary: '#aa95ff', trail: 'rgba(255, 207, 116, ',
+                builtinTrail: 'winter_gears', trailLabel: 'Часовой механизм', previewSize: 73,
+                desc: 'Золотой хронометр с вращающимся ободом. В комплекте след «Часовой механизм».'
+            },
+            {
+                id: 'winter_beacon', name: 'МОРОЗНЫЙ МАЯК', seasonOnly: true,
+                primary: '#f9c785', secondary: '#99bde8', trail: 'rgba(255, 202, 136, ',
+                previewSize: 61, desc: 'Полярный корабль с янтарным реактором. Продаётся за снежинки в сезонном магазине.'
+            },
+            {
+                // Legacy save key: the pass reward is now Frost Manta.
+                id: 'winter_courier', name: 'FROST MANTA', seasonOnly: true,
+                primary: '#91edff', secondary: '#d9fbff', trail: 'rgba(145, 237, 255, ',
+                builtinTrail: 'frost_manta_blizzard', trailLabel: 'Ледяная метель и кристаллы',
+                previewSize: 70, desc: 'Ледяной скат с гранёными кристаллическими крыльями. Награда 15-го уровня новогоднего пасса.'
+            },
+            {
+                id: 'winter_aurora', name: 'СЕВЕРНАЯ ЗАРЯ', seasonOnly: true,
+                primary: '#7dffe3', secondary: '#ccabff', trail: 'rgba(125, 255, 227, ',
+                previewSize: 63, desc: 'Перехватчик с мятным ядром и лиловыми отблесками на броне. Награда новогоднего пасса.'
+            },
+            {
                 id: 'capsule_horizon', name: 'ОБСИДИАНОВЫЙ КУРЬЕР', capsuleOnly: true,
                 primary: '#a4ffe7', secondary: '#ef8cd9', previewSize: 57,
                 trail: 'rgba(143, 249, 217, ', builtinTrail: 'cyan_plasma', trailLabel: 'Плазма',

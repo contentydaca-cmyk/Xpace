@@ -52,7 +52,7 @@ function getModuleRecipe(state, first, second) {
 }
 
 const moduleCraftCost = (state, recipe) =>
-    !state.craftedModules?.length || availableAccountCraftLevels(state).length ? 0 : recipe.cost;
+    !state.craftedModules?.length || availableAccountCraftLevels(state).length || winterCraftLevels(state).length || winterShopCraftAvailable(state) ? 0 : recipe.cost;
 
 function craftModule(state, first, second) {
     const recipe = getModuleRecipe(state, first, second);
@@ -63,6 +63,11 @@ function craftModule(state, first, second) {
     if (!error) {
         const [milestone] = crafted.length ? availableAccountCraftLevels(state) : [];
         if (milestone) state.accountCraftClaims = { ...state.accountCraftClaims, [milestone]: recipe.id };
+        else if (crafted.length) {
+            const [winterLevel] = winterCraftLevels(state);
+            if (winterLevel) state.winterPass.crafts[winterLevel] = recipe.id;
+            else if (winterShopCraftAvailable(state)) state.winterPass.shopCraftRecipe = recipe.id;
+        }
         state.craftedModules = [...crafted, recipe.id];
     }
     return error;
@@ -96,9 +101,9 @@ function mergeCraftProgress(balanceSnapshot, ...others) {
     return { craftedModules, accountCraftClaims };
 }
 
-function sparksWithMergedCrafts(balance, { craftedModules, accountCraftClaims }, balanceSnapshot) {
+function sparksWithMergedCrafts(balance, { craftedModules, accountCraftClaims }, balanceSnapshot, winterPass) {
     const charged = new Set(balanceSnapshot.craftedModules);
-    const free = new Set(Object.values(accountCraftClaims));
+    const free = new Set([...Object.values(accountCraftClaims), ...Object.values(winterPass.crafts), winterPass.shopCraftRecipe]);
     const missingCost = craftedModules.slice(1).reduce((sum, id) =>
         sum + (charged.has(id) || free.has(id) ? 0 : CRAFTED_MODULE_BY_ID.get(id).cost), 0);
     return missingCost ? Math.max(0, balance - missingCost) : balance;

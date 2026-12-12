@@ -1345,3 +1345,188 @@
 }
 
 .theme-amber_prism { background-color: #25152d; background-image: linear-gradient(128deg, #4a253b, #21152c 52%, #57352e); border-color: #ffca78; }
+
+
+/* Frosted silver trim and the week-one profile palette. */
+[data-profile-frame="winter_ice_window"] { --frame-radius: 15px; --frame-etch: #fff3cb; }
+[data-profile-frame="winter_ice_window"] > .profile-frame-trim { border-color:#cadad8; box-shadow:inset 0 0 8px #a9f4de60,0 0 8px #a1e7f34d; }
+[data-profile-frame="winter_ice_window"] > .profile-frame-trim::before { border-color:#e9fff1a8; border-style:solid dashed; }
+[data-profile-frame="winter_ice_window"] .frame-corner-etching { stroke-width:.9; }
+.winter-shop-art > [data-profile-frame="winter_ice_window"] { width:min(115px, 85%); height:62px; }
+.winter-shop-art > [data-profile-frame="winter_ice_window"] .profile-frame-trim { --frame-corner-size:23px; }
+.theme-winter_profile_color:is(.profile-card,.profile-hero-box,.winter-profile-swatch,.theme-swatch-pill,.ship-preview-dot,.account-bar) {
+    color:#fff7e0; border:1px solid #8eeaff;
+    background:radial-gradient(ellipse at 83% 100%,#cf515d70,transparent 61%),radial-gradient(ellipse at 20% 0%,#31bdbb63,transparent 66%),linear-gradient(140deg,#142a44,#2a183e);
+    box-shadow:inset 0 0 12px #8eeaff33,0 0 8px #ffd16635;
+}
+.theme-winter_mint {
+    --winter-tone: #84ffdc;
+    --winter-wash: linear-gradient(118deg, transparent 26%, #34ffcb30 43%, transparent 58%),
+        radial-gradient(ellipse at 86% 0, #197b77, transparent 56%), linear-gradient(145deg,#102835,#102043);
+}
+.theme-winter_berry {
+    --winter-tone: #ff9eb6;
+    --winter-wash: radial-gradient(ellipse at 12% 100%, #af355976, transparent 63%),
+        linear-gradient(124deg, #381734, #201933 59%, #823b50);
+}
+.theme-winter_solstice {
+    --winter-tone: #ffcf80;
+    --winter-wash: linear-gradient(155deg,#151b3d,#452258 74%,#854465);
+}
+:is(.theme-winter_mint,.theme-winter_berry,.theme-winter_solstice):is(.profile-card,.profile-hero-box,.account-bar,.winter-profile-swatch,.theme-swatch-pill,.ship-preview-dot) {
+    background: var(--winter-wash);
+    border: 1px solid var(--winter-tone);
+    color: #fff;
+    box-shadow: inset 0 0 14px #bdefff19, 0 0 9px #0e112861;
+}
+[data-profile-frame="winter_holly"] .frame-corner-etching { stroke: #ff526d; stroke-width: 2.8; stroke-linecap: round; }
+[data-profile-frame="winter_lace"] { --frame-etch: #e7fdff; --frame-radius: 9px; }
+[data-profile-frame="winter_dial"] { --frame-etch: #ffeaad; --frame-radius: 18px; }
+
+/* Illustrated motion lives behind profile text and uses the same art in swatches. */
+:is(
+    [data-profile-motion="frost-branches"],
+    [data-profile-motion="mint-current"],
+    [data-profile-motion="berry-glass"],
+    [data-profile-motion="solstice-eclipse"],
+    [data-profile-motion="prism-refraction"]
+) > .profile-theme-motion::before {
+    content: "";
+    inset: 0;
+    background: var(--profile-motion-art) right center / auto 100% no-repeat;
+}
+
+[data-profile-motion="frost-branches"] { --profile-motion-art: url('../assets/profile-skins/motion-frost.svg'); }
+[data-profile-motion="mint-current"] { --profile-motion-art: url('../assets/profile-skins/motion-mint.svg'); }
+[data-profile-motion="berry-glass"] { --profile-motion-art: url('../assets/profile-skins/motion-berry.svg'); }
+[data-profile-motion="solstice-eclipse"] { --profile-motion-art: url('../assets/profile-skins/motion-solstice.svg'); }
+[data-profile-motion="prism-refraction"] { --profile-motion-art: url('../assets/profile-skins/motion-prism.svg'); }
+
+[data-profile-motion="frost-branches"] > .profile-theme-motion::after,
+[data-profile-motion="mint-current"] > .profile-theme-motion::after {
+    content: "";
+    inset: 0 0 0 auto;
+    aspect-ratio: 3 / 1;
+}
+
+[data-profile-motion="frost-branches"] > .profile-theme-motion::after {
+    background: radial-gradient(ellipse at 84% 50%, #b0ffff47, transparent 27%),
+        radial-gradient(circle at 94% 76%, #ffad7047, transparent 13%);
+    opacity: .55;
+}
+
+[data-profile-motion="mint-current"] > .profile-theme-motion::after {
+    background: radial-gradient(ellipse at 82% 38%, #70ffc746, transparent 35%);
+    opacity: .6;
+}
+
+[data-profile-motion="berry-glass"] > .profile-theme-motion::after {
+    content: "";
+    inset: 0 0 0 auto;
+    aspect-ratio: 3 / 1;
+    background: linear-gradient(113deg, transparent 69%, #ffb1c329 76%, #ffe6bb80 78%, transparent 81%) 100% 0 / 125% 100% no-repeat;
+    clip-path: polygon(71% 42%, 81% 16%, 91% 24%, 97% 54%, 93% 82%, 82% 92%, 74% 81%);
+    opacity: .35;
+}
+
+[data-profile-motion="solstice-eclipse"] > .profile-theme-motion::after {
+    content: "";
+    inset: 0 0 0 auto;
+    aspect-ratio: 3 / 1;
+    background: url('../assets/profile-skins/motion-solstice-moon.svg') center / 100% 100% no-repeat;
+    transform: translate(5%, -8%);
+}
+
+[data-profile-motion="prism-refraction"] > .profile-theme-motion::after {
+    content: "";
+    inset: 16% -6% 6% 42%;
+    background: repeating-linear-gradient(169deg, transparent 0 10%, #ffc17a55 10% 12%, #ff7caf44 12% 14%, transparent 14% 20%);
+    clip-path: polygon(0 61%, 100% 15%, 100% 70%);
+}
+
+.winter-profile-swatch-symbol {
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+}
+
+.winter-profile-swatch-symbol > svg { width: 1em; height: 1em; }
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-profile-motion="frost-branches"] > .profile-theme-motion::before {
+        animation: profileFrostGrowth 6.4s ease-in-out var(--profile-motion-loops) alternate;
+        transform-origin: right center;
+    }
+
+    [data-profile-motion="frost-branches"] > .profile-theme-motion::after {
+        animation: profileFrostShimmer 6.4s ease-in-out var(--profile-motion-loops) alternate;
+    }
+
+    [data-profile-motion="mint-current"] > .profile-theme-motion::before {
+        animation: profileMintTide 7.2s ease-in-out var(--profile-motion-loops) alternate;
+        transform-origin: right bottom;
+    }
+
+    [data-profile-motion="mint-current"] > .profile-theme-motion::after {
+        animation: profileMintHalo 7.2s ease-in-out var(--profile-motion-loops) alternate;
+    }
+
+    [data-profile-motion="berry-glass"] > .profile-theme-motion::before {
+        animation: profileGlassTilt 6.6s ease-in-out var(--profile-motion-loops) alternate;
+        transform-origin: right center;
+    }
+
+    [data-profile-motion="berry-glass"] > .profile-theme-motion::after {
+        animation: profileGlassGlint 6.6s ease-in-out var(--profile-motion-loops) alternate;
+    }
+
+    [data-profile-motion="solstice-eclipse"] > .profile-theme-motion::after {
+        animation: profileEclipseTransit 10s ease-in-out var(--profile-motion-loops) alternate;
+    }
+
+    [data-profile-motion="prism-refraction"] > .profile-theme-motion::after {
+        animation: profilePrismSpread 4.8s ease-in-out var(--profile-motion-loops) alternate;
+        transform-origin: 25% 60%;
+    }
+}
+
+@keyframes profileFrostGrowth {
+    from { transform: scale(.89); opacity: .76; }
+    to { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes profileFrostShimmer {
+    0%, 100% { opacity: .38; }
+    52% { opacity: .89; }
+}
+
+@keyframes profileMintTide {
+    from { transform: scaleY(.91); opacity: .75; }
+    to { transform: scaleY(1.12); opacity: 1; }
+}
+
+@keyframes profileMintHalo {
+    from { transform: translate(6%, 6%); opacity: .35; }
+    to { transform: translate(-8%, -7%); opacity: .9; }
+}
+
+@keyframes profileGlassTilt {
+    from { transform: rotate(-2deg); opacity: .81; }
+    to { transform: rotate(2deg); opacity: 1; }
+}
+
+@keyframes profileGlassGlint {
+    0%, 14% { background-position-x: 0%; opacity: 0; }
+    50% { opacity: .82; }
+    86%, 100% { background-position-x: 100%; opacity: 0; }
+}
+
+@keyframes profileEclipseTransit {
+    0%, 8% { transform: translate(14%, -14%); }
+    74%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes profilePrismSpread {
+    from { transform: rotate(-8deg) scaleY(.68); opacity: .5; }
+    to { transform: rotate(7deg) scaleY(1.27); opacity: 1; }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" fill="none">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#ff588c" stop-opacity=".34"/><stop offset="1" stop-color="#ff588c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gem" x1="353" y1="45" x2="465" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc4b7"/><stop offset=".31" stop-color="#bc4678"/><stop offset="1" stop-color="#431642"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#fe8eb4" stop-opacity=".45"/><stop offset="1" stop-color="#ffe2b9"/></linearGradient>
+  </defs>
+  <ellipse cx="410" cy="91" rx="128" ry="83" fill="url(#glow)"/>
+  <path d="m310 160 32-29 45 10 13-32 34 1 46 37v13" fill="#7c376c" opacity=".39"/>
+  <path d="m356 129-14-63 46-40 47 12 30 48-20 45-52 16Z" fill="url(#gem)" stroke="url(#edge)" stroke-width="1.55"/>
+  <path d="m342 66 42-5 45 20 36 5-30-48-47-12Z" fill="#ffbbbe" opacity=".22"/>
+  <path d="m384 61 45 20-13 43-41-12Z" fill="#ffabc8" opacity=".35"/>
+  <path d="m356 129 19-17 41 12 29 7-52 16Z" fill="#351344" opacity=".65"/>
+  <path d="m388 26-4 35-9 51-19 17m-14-63 42-5 45 20 36 5m-30-48-6 43-13 43-23 23m23-23 29 7" stroke="url(#edge)" stroke-opacity=".7"/>
+  <path d="m319 56 4-13 9 10-3 12Zm128-33 6-9 6 9-6 9Zm17 109 3-9 7 7-3 10Z" fill="#f28eb1" fill-opacity=".5" stroke="#ffcfbd" stroke-opacity=".6"/>
+  <path d="M380 45h16m-8-8v16m66 19h10m-5-5v10m-114 36h8m-4-4v8" stroke="#fff0d3" stroke-width="1.35" stroke-linecap="round"/>
+</svg>

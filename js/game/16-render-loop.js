@@ -1,4 +1,4 @@
-﻿        // Main renderer and animation loop
+        // Main renderer and animation loop
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
         defineNeonDriftGameMethods({
 
@@ -147,6 +147,8 @@
 
                 if (arena || salvage) {
                     this.drawSpecialModeBackground(ctx, arena);
+                } else if (this.gameMode === 'CLEARANCE') {
+                    this.drawClearanceOrbit(ctx);
                 } else if (!isDrive) {
                     this.drawClearanceSpaceBackground(ctx);
                 } else if (this.state === 'MENU') {
@@ -156,7 +158,7 @@
                 }
                 if (this.bossRush && this.state !== 'GAMEOVER') this.drawBossRushHazards(ctx);
 
-                // Р­РњР-СѓРґР°СЂРЅС‹Рµ РІРѕР»РЅС‹
+                // ЭМИ-ударные волны
                 this.empWaves.forEach(w => {
                     ctx.save();
                     ctx.strokeStyle = `rgba(255, 214, 10, ${Math.max(0, w.alpha)})`;
@@ -169,9 +171,10 @@
 
                 this.blueSparks.forEach(bs => this.drawBlueSpark(bs, driveLook));
                 this.rareCoins.forEach(c => this.drawPixelCoin(c));
+                if (this.winterSnowflakePickup) this.drawWinterSnowflake(this.winterSnowflakePickup);
                 this.powerups.forEach(p => this.drawPowerup(p, driveLook));
 
-                // РћС‚СЂРёСЃРѕРІРєР° С„РёРѕР»РµС‚РѕРІС‹С… РёСЃРєСЂ РґР»СЏ Р°С‚Р°РєРё РїРѕ Р‘РѕСЃСЃСѓ
+                // Отрисовка фиолетовых искр для атаки по Боссу
                 this.purpleSparks.forEach(ps => {
                     const scale = 1 + Math.sin(ps.pulse) * 0.18;
                     ctx.save();
@@ -207,14 +210,14 @@
                     ctx.restore();
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° СЃР°РјРѕРЅР°РІРѕРґСЏС‰РёС…СЃСЏ С„РёРѕР»РµС‚РѕРІС‹С… Р·Р°СЂСЏРґРѕРІ, Р»РµС‚СЏС‰РёС… РІ Р‘РѕСЃСЃР°
+                // Отрисовка самонаводящихся фиолетовых зарядов, летящих в Босса
                 this.homingBossShots.forEach(hs => {
                     const boss = this.driveBoss || this.bossRush?.boss;
                     const direction = boss ? Math.atan2(boss.y - hs.y, boss.x - hs.x) - Math.PI / 2 : Math.PI;
                     this.drawDriveProjectile(hs, 8.5, '#c084fc', '#ffffff', direction);
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° РІСЂР°Р¶РµСЃРєРёС… Р»РµС‚Р°СЋС‰РёС… С‚Р°СЂРµР»РѕРє (РќР›Рћ) Рё РёС… РІС‹СЃС‚СЂРµР»РѕРІ
+                // Отрисовка вражеских летающих тарелок (НЛО) и их выстрелов
                 this.enemyUfos.forEach(ufo => {
                     ctx.save();
                     ctx.translate(ufo.x, ufo.y);
@@ -287,7 +290,7 @@
                     ctx.restore();
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° СЃС‚РёР»РёР·РѕРІР°РЅРЅС‹С… РІРµРєС‚РѕСЂРЅС‹С… РєР°РїСЃСѓР» Р±Р°С„С„РѕРІ/РґРµР±Р°С„С„РѕРІ РёР· РєР°РјРЅРµР№
+                // Отрисовка стилизованных векторных капсул баффов/дебаффов из камней
                 this.dropCapsules.forEach(cap => {
                     ctx.save();
                     ctx.translate(cap.x, cap.y);
@@ -300,7 +303,7 @@
                     ctx.shadowColor = col;
                     ctx.shadowBlur = 14;
 
-                    // Р РѕРјР±РѕРІРёРґРЅР°СЏ РёР»Рё С€РµСЃС‚РёСѓРіРѕР»СЊРЅР°СЏ РєРёР±РµСЂ-РєР°РїСЃСѓР»Р°
+                    // Ромбовидная или шестиугольная кибер-капсула
                     ctx.beginPath();
                     for (let k = 0; k < 6; k++) {
                         const a = (k * Math.PI) / 3;
@@ -314,7 +317,7 @@
                     ctx.fill();
                     ctx.stroke();
 
-                    // Р’РµРєС‚РѕСЂРЅС‹Р№ СЃРёРјРІРѕР» РІРЅСѓС‚СЂРё РєР°РїСЃСѓР»С‹ (РґРІРѕР№РЅРѕР№ С€РµРІСЂРѕРЅ РІРІРµСЂС… РґР»СЏ Р±Р°С„С„Р°, РІРЅРёР·/РєСЂРµСЃС‚ РґР»СЏ РґРµР±Р°С„С„Р°)
+                    // Векторный символ внутри капсулы (двойной шеврон вверх для баффа, вниз/крест для дебаффа)
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2.2;
                     ctx.beginPath();
@@ -335,7 +338,7 @@
                     ctx.restore();
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° Р»Р°Р·РµСЂРЅС‹С… РїСѓР»СЊ РєРѕСЂР°Р±Р»СЏ
+                // Отрисовка лазерных пуль корабля
                 this.bullets.forEach(b => {
                     if (b.customStyle) {
                         drawCustomShipShot(ctx, b, this.runTime);
@@ -365,7 +368,7 @@
                     ctx.restore();
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° РєРёР±РµСЂ-РєР°РјРЅРµР№ (РјРµС‚РµРѕСЂРёС‚РѕРІ) СЃ РёРЅРґРёРєР°С†РёРµР№ HP
+                // Отрисовка кибер-камней (метеоритов) с индикацией HP
                 this.rocks.forEach(rk => {
                     ctx.save();
                     ctx.translate(rk.x, rk.y);
@@ -391,7 +394,7 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // Р§РёСЃР»Рѕ HP РІ С†РµРЅС‚СЂРµ РєР°РјРЅСЏ
+                    // Число HP в центре камня
                     ctx.fillStyle = '#ffffff';
                     ctx.font = rk.isBoss ? '900 14px "Exo 2", sans-serif' : '900 11px "Exo 2", sans-serif';
                     ctx.textAlign = 'center';
@@ -400,7 +403,7 @@
                     ctx.shadowBlur = 4;
                     ctx.fillText(`${rk.hp}`, 0, 1);
 
-                    // РџРѕР»РѕСЃРєР° HP РЅР°Рґ РєР°РјРЅРµРј
+                    // Полоска HP над камнем
                     const barW = Math.max(26, rk.r * 1.3);
                     const barH = 5;
                     const pct = Math.max(0, rk.hp / rk.maxHp);
@@ -412,7 +415,7 @@
                     ctx.restore();
                 });
 
-                // РћС‚СЂРёСЃРѕРІРєР° РІСЃРµС… РїСЂРµРїСЏС‚СЃС‚РІРёР№
+                // Отрисовка всех препятствий
                 this.obstacles.forEach(obs => {
                     ctx.save();
                     if (obs.type === 'drift_gate') {
@@ -474,15 +477,15 @@
                         ctx.shadowColor = '#00f3ff';
                         ctx.shadowBlur = 12;
                         ctx.fillStyle = '#ff2a85';
-                        // Р›РµРІС‹Р№ Р»СѓС‡
+                        // Левый луч
                         drawRoundRect(ctx, 0, obs.y, obs.gapX, obs.h, 5);
                         ctx.fill();
-                        // РџСЂР°РІС‹Р№ Р»СѓС‡
+                        // Правый луч
                         const rightStart = obs.gapX + obs.gapW;
                         drawRoundRect(ctx, rightStart, obs.y, Math.max(4, this.width - rightStart), obs.h, 5);
                         ctx.fill();
 
-                        // РЎРІРµС‚СЏС‰РёРµСЃСЏ РѕРіСЂР°РЅРёС‡РёС‚РµР»Рё Р±РµР·РѕРїР°СЃРЅРѕРіРѕ РїСЂРѕС…РѕРґР°
+                        // Светящиеся ограничители безопасного прохода
                         ctx.fillStyle = '#ffd60a';
                         ctx.fillRect(obs.gapX - 5, obs.y - 2, 5, obs.h + 4);
                         ctx.fillRect(rightStart, obs.y - 2, 5, obs.h + 4);
@@ -525,7 +528,7 @@
                     ctx.restore();
                 });
 
-                // РљРѕСЂР°Р±Р»СЊ РёРіСЂРѕРєР°
+                // Корабль игрока
                 if (this.state !== 'GAMEOVER') {
                     const shipCfg = this.getActiveShipConfig();
                     this.drawEquippedPlayerTrail(ctx, this.resolveEffectiveTrailId(shipCfg));
@@ -570,7 +573,7 @@
                         ? {...shipCfg, requiemMorph: this._requiemMorph || 0}
                         : (this.overdriveActive ? { ...shipCfg, primary: '#00f5d4', secondary: '#ffffff' } : shipCfg);
 
-                    // РћР±С‰РµРµ РїР»Р°РјСЏ РґР»СЏ РєРѕСЂР°Р±Р»РµР№ Р±РµР· РѕС‚РґРµР»СЊРЅРѕРіРѕ СЌС„С„РµРєС‚Р° РґРІРёРіР°С‚РµР»СЏ.
+                    // Общее пламя для кораблей без отдельного эффекта двигателя.
                     if (shipCfg.shape !== 'skin42' && shipCfg.shape !== 'requiem' && shipCfg.shape !== 'kitsune' && !detailedShipModels.has(shipCfg.id)) {
                         ctx.save();
                         ctx.shadowColor = this.overdriveActive ? '#8b5cf6' : shipCfg.primary;
@@ -594,7 +597,7 @@
                     ctx.restore();
                 }
 
-                // РћС‚СЂРёСЃРѕРІРєР° Р‘РѕСЃСЃР° Рё РµРіРѕ РїР»Р°Р·РјРµРЅРЅС‹С… Р·Р°СЂСЏРґРѕРІ РІ СЂРµР¶РёРјР°С… В«Р”Р РђР™Р’В» Рё В«Р—РђР§РРЎРўРљРђВ»
+                // Отрисовка Босса и его плазменных зарядов в режимах «ДРАЙВ» и «ЗАЧИСТКА»
                 if (this.driveBoss) {
                     this.drawDriveBoss();
                 }
@@ -701,7 +704,7 @@
             },
 
             startLoop() {
-                this.renderBlockingOverlays = ['contractsOverlay', 'hangarOverlay', 'settingsOverlay', 'leaderboardOverlay'].map(id => document.getElementById(id)).filter(Boolean);
+                this.renderBlockingOverlays = ['contractsOverlay', 'hangarOverlay', 'settingsOverlay', 'leaderboardOverlay', 'passOverlay'].map(id => document.getElementById(id)).filter(Boolean);
                 this.lastFrameTime = performance.now();
                 const frame = (now) => {
                     requestAnimationFrame(frame);

@@ -1,6 +1,9 @@
         // Ship perks and ship rendering
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
         const KITSUNE_HULL_PATHS = {
+            markings: new Path2D('M0-23 2-19 0-17-2-19Z M-5-3-1 1-3 1-6-1Z M5-3 1 1 3 1 6-1Z'),
+            foxTail: new Path2D('M10 5Q25 12 23-5Q31 10 14 16Z'),
+            tailTip: new Path2D('M22 4 24 6 25 3Q26-2 23-5Z'),
             spine: new Path2D('M0 -29 L3.2 -24.4 L5.6 -18.3 L7.2 -12 L8.1 -1.1 L6.3 9.6 L5.6 18.4 L0 20 L-5.6 18.4 L-6.3 9.6 L-8.1 -1.1 L-7.2 -12 L-5.6 -18.3 L-3.2 -24.4Z'),
             prow: new Path2D('M0 -26.9 L2.3 -23.1 L3.8 -16 L2.2 -13.1 L0 -15 L-2.2 -13.1 L-3.8 -16 L-2.3 -23.1Z'),
             cockpit: new Path2D('M0 -14.9 C3.9 -13.1 4.9 -8.4 4.1 -3.5 L2.4 1.4 L0 3.1 L-2.4 1.4 L-4.1 -3.5 C-4.9 -8.4 -3.9 -13.1 0 -14.9Z'),
@@ -248,6 +251,24 @@
                     ctx.globalAlpha *= .7;
                     ctx.fill(hull.plumeCore);
                     ctx.restore();
+
+                    ctx.save();
+                    ctx.scale(side, 1);
+                    ctx.translate(11, 6);
+                    ctx.rotate(Math.sin(phase * 3.6 + side) * .16);
+                    ctx.translate(-11, -6);
+                    const tail = ctx.createLinearGradient(14, 14, 24, 0);
+                    tail.addColorStop(0, '#51274f');
+                    tail.addColorStop(.63, accent);
+                    tail.addColorStop(1, '#fff1db');
+                    ctx.fillStyle = tail;
+                    ctx.strokeStyle = '#291830';
+                    ctx.lineWidth = 1;
+                    ctx.fill(hull.foxTail);
+                    ctx.stroke(hull.foxTail);
+                    ctx.fillStyle = '#fff2db';
+                    ctx.fill(hull.tailTip);
+                    ctx.restore();
                 }
 
                 // Forward canards form the ears. Separate swept wings and nacelles carry the stern.
@@ -345,6 +366,8 @@
                 ctx.stroke(hull.cockpit);
                 ctx.fillStyle = '#d8fbffac';
                 ctx.fill(hull.canopyGlint);
+                ctx.fillStyle = '#fff1bf';
+                ctx.fill(hull.markings);
 
                 ctx.fillStyle = primary;
                 ctx.shadowColor = primary;
@@ -404,541 +427,21 @@
                     drawModel(ctx, time * motion, deployment, steering * motion, shotPulse);
                 } else if (shape === 'requiem') {
                     this.drawRequiem(ctx, time, shipCfg.requiemMorph || 0);
-                } else if (shape === 'astral') {
-                    // Призрачный корабль «ASTRAL WRAITH» — эфирный корпус со звёздным ядром и орбитальным нимбом
-                    const pulse = 0.78 + Math.sin(time * 3.8) * 0.22;
-                    const halo = time * 1.1;
-
-                    // Внешний орбитальный нимб
-                    ctx.save();
-                    ctx.translate(0, 2);
-                    ctx.rotate(halo * 0.4);
-                    ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
-                    ctx.shadowColor = '#60a5fa';
-                    ctx.shadowBlur = 14;
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 22, 8, 0, 0, Math.PI * 2);
-                    ctx.stroke();
-                    // Орбитальные звёздочки
-                    for (let i = 0; i < 4; i++) {
-                        const a = halo + i * Math.PI / 2;
-                        const ox = Math.cos(a) * 22, oy = Math.sin(a) * 8;
-                        ctx.fillStyle = i % 2 ? '#c4b5fd' : '#bae6fd';
-                        ctx.shadowColor = ctx.fillStyle;
-                        ctx.shadowBlur = 8;
-                        ctx.beginPath();
-                        ctx.arc(ox, oy, 1.4, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    ctx.restore();
-
-                    // Прозрачные эфирные крылья
-                    for (let side = -1; side <= 1; side += 2) {
-                        const wingGrad = ctx.createLinearGradient(side * 5, -6, side * 18, 10);
-                        wingGrad.addColorStop(0, 'rgba(186, 230, 253, 0.75)');
-                        wingGrad.addColorStop(0.6, 'rgba(196, 181, 253, 0.45)');
-                        wingGrad.addColorStop(1, 'rgba(96, 165, 250, 0)');
-                        ctx.fillStyle = wingGrad;
-                        ctx.shadowColor = secondary;
-                        ctx.shadowBlur = 10;
-                        ctx.beginPath();
-                        ctx.moveTo(side * 4, -6);
-                        ctx.quadraticCurveTo(side * 14, -2 + Math.sin(time * 2.4) * 1.5, side * 18, 10);
-                        ctx.lineTo(side * 8, 8);
-                        ctx.lineTo(side * 5, 2);
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-                        ctx.lineWidth = 0.7;
-                        ctx.stroke();
-                    }
-
-                    // Полупрозрачный эфирный корпус
-                    const hullGrad = ctx.createLinearGradient(0, -22, 0, 14);
-                    hullGrad.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
-                    hullGrad.addColorStop(0.45, 'rgba(96, 165, 250, 0.55)');
-                    hullGrad.addColorStop(0.8, 'rgba(124, 58, 237, 0.45)');
-                    hullGrad.addColorStop(1, 'rgba(67, 56, 118, 0)');
-                    ctx.fillStyle = hullGrad;
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 14;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -22);
-                    ctx.quadraticCurveTo(6.5, -10, 5.5, 8);
-                    ctx.lineTo(0, 13);
-                    ctx.lineTo(-5.5, 8);
-                    ctx.quadraticCurveTo(-6.5, -10, 0, -22);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-                    ctx.lineWidth = 0.85;
-                    ctx.stroke();
-
-                    // Пульсирующее звёздное ядро
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = '#ffffff';
-                    ctx.shadowBlur = 16 * pulse;
-                    ctx.beginPath();
-                    ctx.arc(0, -6, 2.4 * pulse, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = primary;
-                    ctx.shadowColor = primary;
-                    ctx.beginPath();
-                    ctx.arc(0, -6, 1.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // Лёгкий звёздный след-сопло
-                    const flameH = 5 + Math.sin(time * 22) * 1.4;
-                    const fGrad = ctx.createLinearGradient(0, 13, 0, 13 + flameH);
-                    fGrad.addColorStop(0, '#ffffff');
-                    fGrad.addColorStop(0.5, secondary);
-                    fGrad.addColorStop(1, 'rgba(196, 181, 253, 0)');
-                    ctx.fillStyle = fGrad;
-                    ctx.shadowColor = secondary;
-                    ctx.shadowBlur = 10;
-                    ctx.beginPath();
-                    ctx.moveTo(-2.2, 13);
-                    ctx.lineTo(0, 13 + flameH);
-                    ctx.lineTo(2.2, 13);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
                 } else if (shape === 'kitsune') {
                     this.drawKitsune(ctx, primary, secondary, time);
-                } else if (shape === 'aurora') {
-                    // Биоморфный AURORA WRAITH с текучими энергетическими лентами
-                    const pulse = 0.72 + Math.sin(time * 4.5) * 0.22;
-                    const wave = Math.sin(time * 5.2) * 2.2;
-                    ctx.save();
-                    ctx.globalAlpha = 0.55;
-                    ctx.lineCap = 'round';
-                    ctx.shadowBlur = 14;
-                    [['#67e8f9', -1], ['#c084fc', 1]].forEach(([color, side]) => {
-                        ctx.strokeStyle = color;
-                        ctx.shadowColor = color;
-                        ctx.lineWidth = 2.2;
-                        ctx.beginPath();
-                        ctx.moveTo(side * 8, 1);
-                        ctx.bezierCurveTo(side * (20 + wave), 5, side * (24 - wave), 14, side * 13, 22);
-                        ctx.stroke();
-                    });
-                    ctx.restore();
-
-                    const body = ctx.createLinearGradient(-18, -18, 18, 15);
-                    body.addColorStop(0, '#ecfeff');
-                    body.addColorStop(0.24, primary);
-                    body.addColorStop(0.62, secondary);
-                    body.addColorStop(1, '#17143f');
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 18 * pulse;
-                    ctx.fillStyle = body;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -22);
-                    ctx.bezierCurveTo(-5, -12, -8, -7, -22, 7);
-                    ctx.quadraticCurveTo(-25, 11, -17, 10);
-                    ctx.lineTo(-8, 6);
-                    ctx.lineTo(-5, 15);
-                    ctx.quadraticCurveTo(0, 11, 5, 15);
-                    ctx.lineTo(8, 6);
-                    ctx.lineTo(17, 10);
-                    ctx.quadraticCurveTo(25, 11, 22, 7);
-                    ctx.bezierCurveTo(8, -7, 5, -12, 0, -22);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(236, 254, 255, 0.9)';
-                    ctx.lineWidth = 1.15;
-                    ctx.stroke();
-
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = '#07142b';
-                    ctx.beginPath();
-                    ctx.moveTo(0, -13);
-                    ctx.quadraticCurveTo(-5, -3, -3, 5);
-                    ctx.quadraticCurveTo(0, 9, 3, 5);
-                    ctx.quadraticCurveTo(5, -3, 0, -13);
-                    ctx.fill();
-                    const core = ctx.createLinearGradient(0, -11, 0, 5);
-                    core.addColorStop(0, '#ffffff');
-                    core.addColorStop(0.45, primary);
-                    core.addColorStop(1, secondary);
-                    ctx.fillStyle = core;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -10);
-                    ctx.quadraticCurveTo(-2.5, -1, 0, 4);
-                    ctx.quadraticCurveTo(2.5, -1, 0, -10);
-                    ctx.fill();
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(-17, 6);
-                    ctx.quadraticCurveTo(-9, 0, -5, -7);
-                    ctx.moveTo(17, 6);
-                    ctx.quadraticCurveTo(9, 0, 5, -7);
-                    ctx.stroke();
-                    ctx.fillStyle = '#ffffff';
-                    [-13, 13].forEach(x => {
-                        ctx.beginPath();
-                        ctx.arc(x, 7, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    });
-                } else if (shape === 'lotus') {
-                    // Кристаллический VOID LOTUS с раскрывающимися лепестками
-                    const bloom = Math.sin(time * 3.8) * 1.6;
-                    ctx.save();
-                    ctx.shadowColor = secondary;
-                    ctx.shadowBlur = 15;
-                    for (let side = -1; side <= 1; side += 2) {
-                        for (let i = 0; i < 3; i++) {
-                            const petal = ctx.createLinearGradient(0, -14, side * 22, 15);
-                            petal.addColorStop(0, i === 0 ? '#f5d0fe' : primary);
-                            petal.addColorStop(1, i === 2 ? '#3b0764' : secondary);
-                            ctx.fillStyle = petal;
-                            ctx.globalAlpha = 0.82 + i * 0.06;
-                            ctx.beginPath();
-                            ctx.moveTo(side * 2, 9);
-                            ctx.quadraticCurveTo(side * (9 + i * 5), -3 - i * 5 - bloom, side * (12 + i * 4), -12 + i * 7);
-                            ctx.quadraticCurveTo(side * (24 + i * 2), 2 + i * 3, side * (8 + i * 2), 14 - i * 2);
-                            ctx.closePath();
-                            ctx.fill();
-                            ctx.strokeStyle = 'rgba(245, 208, 254, 0.62)';
-                            ctx.lineWidth = 0.8;
-                            ctx.stroke();
-                        }
-                    }
-                    ctx.restore();
-
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(103, 232, 249, 0.6)';
-                    ctx.lineWidth = 1;
-                    ctx.setLineDash([3, 4]);
-                    ctx.beginPath();
-                    ctx.ellipse(0, 2, 23, 8, time * 0.35, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-
-                    const crystal = ctx.createLinearGradient(-7, -20, 8, 16);
-                    crystal.addColorStop(0, '#ffffff');
-                    crystal.addColorStop(0.28, '#f0abfc');
-                    crystal.addColorStop(0.62, primary);
-                    crystal.addColorStop(1, '#581c87');
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 20;
-                    ctx.fillStyle = crystal;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -23);
-                    ctx.lineTo(7, -6);
-                    ctx.lineTo(5, 11);
-                    ctx.lineTo(0, 18);
-                    ctx.lineTo(-5, 11);
-                    ctx.lineTo(-7, -6);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = '#fdf4ff';
-                    ctx.lineWidth = 1.1;
-                    ctx.stroke();
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-                    ctx.beginPath();
-                    ctx.moveTo(0, -20);
-                    ctx.lineTo(0, 12);
-                    ctx.lineTo(-4, 8);
-                    ctx.lineTo(-5, -5);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = '#ffffff';
-                    ctx.shadowBlur = 12;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, 3.2 + Math.sin(time * 5) * 0.45, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (shape === 'prism') {
-                    // Голографический PRISMATIC SERAPH из разноцветных кристаллических граней
-                    const shimmer = Math.sin(time * 4) * 0.5 + 0.5;
-                    ctx.save();
-                    ctx.globalAlpha = 0.42;
-                    ctx.strokeStyle = secondary;
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 18;
-                    ctx.lineWidth = 1.3;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 25, 10, time * 0.5, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-
-                    const facets = [
-                        ['#67e8f9', [0, -23, -7, -5, -24, 4, -8, 5]],
-                        ['#f0abfc', [0, -23, 7, -5, 24, 4, 8, 5]],
-                        ['#818cf8', [-24, 4, -17, 14, -6, 8, -8, 5]],
-                        ['#fb7185', [24, 4, 17, 14, 6, 8, 8, 5]],
-                        ['#fef08a', [-8, 5, -6, 17, 0, 11, 0, -23]],
-                        ['#c084fc', [8, 5, 6, 17, 0, 11, 0, -23]]
-                    ];
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 15;
-                    facets.forEach(([color, pts], i) => {
-                        ctx.fillStyle = color;
-                        ctx.globalAlpha = 0.78 + ((i + Math.floor(shimmer * 2)) % 3) * 0.07;
-                        ctx.beginPath();
-                        ctx.moveTo(pts[0], pts[1]);
-                        for (let p = 2; p < pts.length; p += 2) ctx.lineTo(pts[p], pts[p + 1]);
-                        ctx.closePath();
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-                        ctx.lineWidth = 0.8;
-                        ctx.stroke();
-                    });
-                    ctx.globalAlpha = 1;
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = '#ffffff';
-                    ctx.shadowBlur = 16;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -14);
-                    ctx.lineTo(3.5, -1);
-                    ctx.lineTo(0, 8);
-                    ctx.lineTo(-3.5, -1);
-                    ctx.closePath();
-                    ctx.fill();
-                    for (let i = 0; i < 4; i++) {
-                        const a = time * 1.8 + i * Math.PI / 2;
-                        const x = Math.cos(a) * 25;
-                        const y = Math.sin(a) * 11;
-                        ctx.save();
-                        ctx.translate(x, y);
-                        ctx.rotate(a);
-                        ctx.fillStyle = i % 2 ? secondary : primary;
-                        ctx.fillRect(-1.4, -1.4, 2.8, 2.8);
-                        ctx.restore();
-                    }
-                } else if (shape === 'saucer') {
-                    // Детализированное НЛО «Зета-9» с двойным ободом, пилотом и грави-лучом
-                    const glow = 0.55 + Math.sin(time * 5) * 0.35;
-
-                    // Гравитационный луч снизу
-                    const beamGrad = ctx.createLinearGradient(0, 6, 0, 22);
-                    beamGrad.addColorStop(0, `rgba(74, 222, 128, ${0.34 + glow * 0.16})`);
-                    beamGrad.addColorStop(1, 'rgba(0, 245, 212, 0)');
-                    ctx.fillStyle = beamGrad;
-                    ctx.beginPath();
-                    ctx.moveTo(-7, 6);
-                    ctx.lineTo(7, 6);
-                    ctx.lineTo(12, 22);
-                    ctx.lineTo(-12, 22);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Нижний энергетический реактор
-                    ctx.fillStyle = '#00f5d4';
-                    ctx.beginPath();
-                    ctx.ellipse(0, 7.5, 7, 3, 0, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // Основной металлический диск
-                    const discGrad = ctx.createLinearGradient(-20, -2, 20, 8);
-                    discGrad.addColorStop(0, '#1e293b');
-                    discGrad.addColorStop(0.5, '#4ade80');
-                    discGrad.addColorStop(1, '#064e3b');
-
-                    ctx.shadowColor = primary;
-                    ctx.shadowBlur = 18;
-                    ctx.fillStyle = discGrad;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 2, 20, 7.5, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#a7f3d0';
-                    ctx.lineWidth = 1.6;
-                    ctx.stroke();
-
-                    // Внутреннее кольцо палубы
-                    ctx.shadowBlur = 0;
-                    ctx.strokeStyle = 'rgba(9, 1, 20, 0.65)';
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 1, 14.5, 4.8, 0, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    // Стеклянный купол кабины с бликом
-                    const domeGrad = ctx.createRadialGradient(-2.5, -7, 1, 0, -4, 10);
-                    domeGrad.addColorStop(0, '#ffffff');
-                    domeGrad.addColorStop(0.4, '#a7f3d0');
-                    domeGrad.addColorStop(1, 'rgba(16, 185, 129, 0.72)');
-                    ctx.fillStyle = domeGrad;
-                    ctx.beginPath();
-                    ctx.ellipse(0, -3.5, 9.5, 8, 0, Math.PI, 0);
-                    ctx.quadraticCurveTo(9.5, -1, 0, -1);
-                    ctx.quadraticCurveTo(-9.5, -1, -9.5, -3.5);
-                    ctx.fill();
-
-                    // Силуэт пришельца в кабине
-                    ctx.fillStyle = '#064e3b';
-                    ctx.beginPath();
-                    ctx.arc(0, -5.5, 2.4, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // 6 орбитальных неоновых огней по ободу
-                    const lights = ['#ff2a85', '#ffd60a', '#00f5d4', '#ff2a85', '#ffd60a', '#00f5d4'];
-                    for (let i = 0; i < 6; i++) {
-                        const a = time * 3.2 + (i * Math.PI) / 3;
-                        const lx = Math.cos(a) * 16.5;
-                        const ly = 2.2 + Math.sin(a) * 5.2;
-                        ctx.fillStyle = lights[i];
-                        ctx.beginPath();
-                        ctx.arc(lx, ly, 2.0, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                } else if (shape === 'ghost') {
-                    // Детализированный призрак «Фантом 404» со спектральным градиентом и нимбом
-                    const wave = Math.sin(time * 7) * 1.8;
-                    const flicker = 0.88 + Math.sin(time * 8) * 0.08;
-                    ctx.globalAlpha = flicker;
-
-                    // Голографический сбойный нимб над головой
-                    ctx.strokeStyle = '#ff0a78';
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.ellipse(0, -20.5, 8.5, 2.4, 0, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    // Спектральный градиент тела
-                    const ghostGrad = ctx.createLinearGradient(0, -18, 0, 16);
-                    ghostGrad.addColorStop(0, '#ecfeff');
-                    ghostGrad.addColorStop(0.45, '#67e8f9');
-                    ghostGrad.addColorStop(1, 'rgba(56, 189, 248, 0.25)');
-
-                    ctx.shadowColor = '#00f5d4';
-                    ctx.shadowBlur = 20;
-                    ctx.fillStyle = ghostGrad;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -17);
-                    ctx.quadraticCurveTo(15, -12, 14, 3);
-                    ctx.lineTo(14.5, 13 + wave * 0.4);
-                    ctx.quadraticCurveTo(10, 8, 7, 14 - wave * 0.5);
-                    ctx.quadraticCurveTo(3.5, 8.5, 0, 14.5 + wave * 0.5);
-                    ctx.quadraticCurveTo(-3.5, 8.5, -7, 14 - wave * 0.5);
-                    ctx.quadraticCurveTo(-10, 8, -14.5, 13 + wave * 0.4);
-                    ctx.lineTo(-14, 3);
-                    ctx.quadraticCurveTo(-15, -12, 0, -17);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Призрачные ручки-плавники
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = 'rgba(103, 232, 249, 0.65)';
-                    ctx.beginPath();
-                    ctx.ellipse(-14.5, 1 + wave * 0.4, 3.5, 2, -0.4, 0, Math.PI * 2);
-                    ctx.ellipse(14.5, 1 - wave * 0.4, 3.5, 2, 0.4, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // Выразительные глаза с неоновыми зрачками
-                    ctx.fillStyle = '#06121a';
-                    ctx.beginPath();
-                    ctx.ellipse(-4.8, -4.5, 2.9, 4.0, -0.08, 0, Math.PI * 2);
-                    ctx.ellipse(4.8, -4.5, 2.9, 4.0, 0.08, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#00f5d4';
-                    ctx.beginPath();
-                    ctx.arc(-4.5, -5.2, 1.2, 0, Math.PI * 2);
-                    ctx.arc(5.1, -5.2, 1.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // Удивлённый призрачный ротик
-                    ctx.fillStyle = '#06121a';
-                    ctx.beginPath();
-                    ctx.ellipse(0, 1.8, 2.0, 2.6, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.globalAlpha = 1;
-                } else if (shape === 'cassette') {
-                    // Детализированная ретро-кассета 1989 с прозрачным окном ленты и бобинами
-                    ctx.shadowColor = '#ff0a78';
-                    ctx.shadowBlur = 16;
-
-                    // Корпус кассеты
-                    const caseGrad = ctx.createLinearGradient(-16, -12, 16, 13);
-                    caseGrad.addColorStop(0, '#2e1065');
-                    caseGrad.addColorStop(1, '#090114');
-                    ctx.fillStyle = caseGrad;
-                    drawRoundRect(ctx, -16, -12, 32, 24, 3.5);
-                    ctx.fill();
-                    ctx.strokeStyle = '#ff0a78';
-                    ctx.lineWidth = 1.8;
-                    ctx.stroke();
-
-                    ctx.shadowBlur = 0;
-                    // Угловые винтики
-                    ctx.fillStyle = '#94a3b8';
-                    [[-13.2, -9.2], [13.2, -9.2], [-13.2, 9.2], [13.2, 9.2]].forEach(([sx, sy]) => {
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, 1.0, 0, Math.PI * 2);
-                        ctx.fill();
-                    });
-
-                    // Яркая наклейка синтвейв
-                    const labelGrad = ctx.createLinearGradient(-13, -9, 13, 0);
-                    labelGrad.addColorStop(0, '#ff0a78');
-                    labelGrad.addColorStop(0.55, '#ffd60a');
-                    labelGrad.addColorStop(1, '#00f5d4');
-                    ctx.fillStyle = labelGrad;
-                    drawRoundRect(ctx, -13, -9.5, 26, 16.5, 2);
-                    ctx.fill();
-
-                    // Верхняя белая полоска для подписи
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(-11.5, -8, 23, 3.2);
-                    ctx.fillStyle = '#ff0a78';
-                    ctx.fillRect(-10, -7, 11, 1.2);
-
-                    // Тёмное центральное окно с видимой магнитной лентой
-                    ctx.fillStyle = '#090114';
-                    drawRoundRect(ctx, -10.5, -3.2, 21, 8.8, 2.5);
-                    ctx.fill();
-
-                    // Коричневая магнитная лента внутри окна
-                    ctx.fillStyle = '#78350f';
-                    ctx.fillRect(-5, -1.5, 10, 5.5);
-
-                    // Две вращающиеся зубчатые катушки
-                    const spin = time * 3.5;
-                    [-5.6, 5.6].forEach((cx, i) => {
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.beginPath();
-                        ctx.arc(cx, 1.2, 3.4, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#090114';
-                        ctx.beginPath();
-                        ctx.arc(cx, 1.2, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-
-                        ctx.strokeStyle = '#00f5d4';
-                        ctx.lineWidth = 1.1;
-                        for (let sp = 0; sp < 3; sp++) {
-                            const ang = spin + i * 1.4 + (sp * Math.PI * 2) / 3;
-                            ctx.beginPath();
-                            ctx.moveTo(cx + Math.cos(ang) * 1.4, 1.2 + Math.sin(ang) * 1.4);
-                            ctx.lineTo(cx + Math.cos(ang) * 3.1, 1.2 + Math.sin(ang) * 3.1);
-                            ctx.stroke();
-                        }
-                    });
-
-                    // Нижняя трапеция считывающей головки
-                    ctx.fillStyle = '#1e1b4b';
-                    ctx.beginPath();
-                    ctx.moveTo(-10, 12);
-                    ctx.lineTo(-8, 7.5);
-                    ctx.lineTo(8, 7.5);
-                    ctx.lineTo(10, 12);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = '#00f5d4';
-                    ctx.lineWidth = 1.1;
-                    ctx.stroke();
                 } else if (shape === 'skin42') {
                     // Шуточный скин «42»: просто парящая вырезанная голова Пятёрки (PNG без корабля и рамок)
                     const bob = Math.sin(time * 5) * 1.2;
-                    ctx.shadowColor = 'rgba(255, 214, 10, 0.55)';
-                    ctx.shadowBlur = 12;
+                    const glow = ctx.createRadialGradient(0, bob, 5, 0, bob, 22);
+                    glow.addColorStop(0, '#ffdc69ad');
+                    glow.addColorStop(.62, '#ff3c8759');
+                    glow.addColorStop(1, '#ff226600');
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(-22, bob - 22, 44, 44);
+                    ctx.shadowColor = '#ffcb54a8';
+                    ctx.shadowBlur = 6;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     if (SKIN42_PORTRAIT_IMG && SKIN42_PORTRAIT_IMG.complete && SKIN42_PORTRAIT_IMG.naturalWidth > 0) {
                         const aspect = SKIN42_PORTRAIT_IMG.naturalWidth / Math.max(1, SKIN42_PORTRAIT_IMG.naturalHeight);
                         const drawH = 44;

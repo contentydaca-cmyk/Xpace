@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <linearGradient id="moon" x2=".8" y2="1"><stop stop-color="#fffad5"/><stop offset=".54" stop-color="#dfbbff"/><stop offset="1" stop-color="#827aff"/></linearGradient>
+</defs>
+<path d="M25 5A19 19 0 1 0 43 29A16 16 0 0 1 25 5Z" fill="#6241a1" stroke="#af98ff" stroke-width="2"/>
+<path d="M23 5A18 18 0 1 0 42 30Q28 37 19 25T23 5Z" fill="url(#moon)"/>
+<path d="M9 29Q4 14 19 7" stroke="#fffde1" stroke-width="1.8"/>
+<path d="M32 5L34 14L42 17L34 19L31 28L29 19L21 16L29 14Z" fill="#ffbf60" stroke="#fff2b0"/>
+<path d="M32 8L32 17L24 16L30 15Z M32 17L39 17L33 18L31 25Z" fill="#fffce5"/>
+<path d="M40 4V10M37 7H43M17 33V39M14 36H20" stroke="#94fbff" stroke-width="1.8"/>
+<circle cx="26" cy="38" r="1.5" fill="#fff"/>
+</svg>

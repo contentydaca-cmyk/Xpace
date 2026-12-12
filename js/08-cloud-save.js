@@ -84,6 +84,8 @@
                 } catch (e) {}
                 this.syncWindowNameSession();
                 this.idbSet('active_login', this.activeLocalLogin).catch(() => {});
+                const game = window.__xpace;
+                if (game?.cloud === this) game.syncDevAccountAccess();
             }
 
             syncWindowNameSession() {
@@ -164,7 +166,9 @@
                 const loadout = mergeLoadouts(older, newer, unlockedMasks, sparkSnapshot);
                 const retiredModuleRefunds = [...new Set([...a.retiredModuleRefunds, ...b.retiredModuleRefunds])];
                 const capsules = mergeCapsuleProgress(sparkSnapshot === a ? b : a, sparkSnapshot);
-                const sparks = sparksWithMergedCrafts(sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds), loadout, sparkSnapshot);
+                const winterPass = mergeWinterPass(sparkSnapshot.winterPass, (sparkSnapshot === a ? b : a).winterPass);
+                const sparks = sparksWithMergedCrafts(sparksWithModuleRefunds(sparkSnapshot, retiredModuleRefunds),
+                    loadout, sparkSnapshot, winterPass);
 
                 const mergedActiveIds = Array.from(new Set([
                     ...(Array.isArray(newer.activeContractIds) ? newer.activeContractIds : (newer.activeContractId ? [newer.activeContractId] : [])),
@@ -178,7 +182,7 @@
                     });
                 }
 
-                return applyAccountLevelRewards({
+                return applyWinterShopRewards(applyAccountLevelRewards({
                     ...older,
                     ...newer,
                     nickname: (newer.nickname && newer.nickname !== 'Пилот') ? newer.nickname : (older.nickname || newer.nickname || ''),
@@ -191,7 +195,9 @@
                     bestSurviveSec: Math.max(Number(a.bestSurviveSec) || 0, Number(b.bestSurviveSec) || 0),
                     xp: Math.max(Number(a.xp) || 0, Number(b.xp) || 0),
                     accountXpByDevice: mergeAccountExperience(a, b),
-                    sparks: sparksWithCapsuleRewards(sparks, capsules.openedCapsules, sparkSnapshot),
+                    winterPass,
+                    sparks: sparksWithWinterRewards(sparksWithCapsuleRewards(sparks, capsules.openedCapsules, sparkSnapshot),
+                        winterPass, sparkSnapshot.winterPass),
                     ...capsules,
                     sparkRewardRemainder: sparkSnapshot.sparkRewardRemainder ?? INITIAL_SPARK_REWARD_REMAINDER,
                     bonusClaimsCount: Math.max(Number(a.bonusClaimsCount) || 0, Number(b.bonusClaimsCount) || 0),
@@ -216,7 +222,7 @@
                     activeContractId: mergedActiveIds[0] || null,
                     contractProgress: mergedContractProg,
                     updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0)
-                }, sparkSnapshot);
+                }, sparkSnapshot), newer);
             }
 
             loadAccountsVault() {
@@ -282,16 +288,18 @@
 
             loadLocal() {
                 const candidates = [];
+                let raw;
                 try {
-                    const raw = localStorage.getItem(this.localKey);
+                    raw = localStorage.getItem(this.localKey);
                     if (raw) candidates.push(JSON.parse(raw));
                 } catch (e) {}
                 try {
                     const backup = localStorage.getItem(this.backupKey);
-                    if (backup) candidates.push(JSON.parse(backup));
+                    if (backup && backup !== raw) candidates.push(JSON.parse(backup));
                 } catch (e) {}
                 try {
-                    const legacy = localStorage.getItem('neon_drift_player_profile_v5');
+                    // v5 was a single guest slot. Never merge it into an established save or another login.
+                    const legacy = !this.activeLocalLogin && !candidates.length && localStorage.getItem('neon_drift_player_profile_v5');
                     if (legacy) candidates.push(JSON.parse(legacy));
                 } catch (e) {}
                 try {
@@ -305,7 +313,7 @@
                 try {
                     if (window.name && window.name.startsWith('XPACE_SESSION:')) {
                         const parsed = JSON.parse(window.name.slice('XPACE_SESSION:'.length));
-                        if (parsed && parsed.data) candidates.push(parsed.data);
+                        if (parsed?.data && (parsed.login || null) === this.activeLocalLogin) candidates.push(parsed.data);
                     }
                 } catch (e) {}
                 if (candidates.length === 0) return null;
@@ -330,7 +338,7 @@
                     localStorage.setItem(this.backupKey, serialized);
                 } catch (e) {}
                 this.syncWindowNameSession();
-                this.idbSet('profile_data', toWrite).catch(() => {});
+                this.idbSet('profile_data', { login: this.activeLocalLogin, profile: toWrite }).catch(() => {});
             }
 
             flushPendingAccountSync() {
@@ -342,8 +350,8 @@
             }
 
             async sendAccountSnapshot(snapshot) {
-                const { loginName, passHash, payload } = snapshot;
-                const sent = await this.online.publishAccountSync(loginName, passHash, payload).catch(() => false);
+                const { loginName, backup, payload } = snapshot;
+                const sent = await this.online.publishAccountSync(backup, payload).catch(() => false);
                 if (this.activeLocalLogin === loginName) {
                     const pending = this._pendingRelaySync;
                     if (sent && pending && pending.loginName === loginName && pending.payload.updatedAt <= payload.updatedAt) {
@@ -381,19 +389,22 @@
 
             async loadRelayProfile(loginName) {
                 if (!this.online) return;
-                const remote = await this.online.fetchOnlineAccount(loginName);
-                if (!remote?.data || this.activeLocalLogin !== loginName) return;
                 const entry = this.loadAccountsVault()[loginName];
-                if (entry && remote.passHash && [entry.passwordHash, entry.legacyHash].includes(remote.passHash)) {
+                if (!entry) return;
+                const remote = await this.online.fetchOnlineAccount(loginName, entry.backup, false, !entry.backup);
+                if (!remote?.data || this.activeLocalLogin !== loginName) return;
+                if (remote.authenticated || (remote.passHash && [entry.passwordHash, entry.legacyHash].includes(remote.passHash))) {
                     this.applySyncedProfile(remote.data);
                 }
             }
 
             async restorePersistentSessionOnBoot() {
                 try {
-                    const idbLogin = await this.idbGet('active_login');
-                    const idbVault = await this.idbGet('accounts_vault');
-                    const idbProfile = await this.idbGet('profile_data');
+                    const startingLogin = this.activeLocalLogin;
+                    const [idbLogin, idbVault, saved] = await Promise.all([
+                        this.idbGet('active_login'), this.idbGet('accounts_vault'), this.idbGet('profile_data')
+                    ]);
+                    if (startingLogin !== this.activeLocalLogin) return;
 
                     if (idbVault && typeof idbVault === 'object') {
                         const curVault = this.loadAccountsVault();
@@ -414,6 +425,8 @@
                         this.setStoredActiveLogin(idbLogin);
                     }
 
+                    const profileLogin = saved?.profile ? saved.login : idbLogin;
+                    const idbProfile = (profileLogin || null) === this.activeLocalLogin ? (saved?.profile || saved) : null;
                     const localMerged = this.mergeProfileSnapshots(this.loadLocal(), idbProfile);
                     if (localMerged) {
                         this.saveLocal(localMerged, false);
@@ -441,8 +454,8 @@
                 if (this.activeLocalLogin !== loginName) return false;
                 const entry = this.loadAccountsVault()[loginName];
                 const payload = this.loadLocal();
-                const relaySaved = Boolean(this.online && entry?.passwordHash && payload &&
-                    await this.sendAccountSnapshot({ loginName, passHash: entry.passwordHash, payload }));
+                const relaySaved = Boolean(this.online && entry?.backup && payload &&
+                    await this.sendAccountSnapshot({ loginName, backup: entry.backup, payload }));
                 if (this.activeLocalLogin !== loginName) return false;
                 const synced = cloudSaved || relaySaved;
                 if (showToastFn) {
@@ -543,6 +556,8 @@
             }
 
             updateAuthUI(accountLogin) {
+                const game = window.__xpace;
+                if (game?.cloud === this) game.syncDevAccountAccess();
                 const badgeEl = document.getElementById('cloudAccountBadge');
                 const guestForm = document.getElementById('authGuestForm');
                 const loggedInPanel = document.getElementById('authLoggedInPanel');
@@ -595,7 +610,7 @@
 
                 showToastFn('Создаём аккаунт...');
                 const secureHash = await this.hashPasswordSecure(loginName, password);
-                const legacyHash = this.encodePass(password);
+                const backup = await this.online?.accountBackup(loginName, password);
 
                 // Проверяем, не занят ли логин локально или в онлайн-релее
                 const vault = this.loadAccountsVault();
@@ -604,7 +619,7 @@
                     return;
                 }
                 if (this.online) {
-                    const remoteExisting = await this.online.fetchOnlineAccount(loginName);
+                    const remoteExisting = await this.online.fetchOnlineAccount(loginName, backup, true);
                     if (remoteExisting) {
                         showToastFn(`Логин «${loginName}» уже занят в сети! Нажмите «ВОЙТИ» или выберите другой.`);
                         return;
@@ -637,7 +652,7 @@
                 // 2. Сохраняем в локальный реестр и отправляем в онлайн-релей (работает везде, включая Telegram и APK)
                 vault[loginName] = {
                     passwordHash: secureHash,
-                    legacyHash: legacyHash,
+                    backup,
                     data: payload
                 };
                 this.saveAccountsVault(vault);
@@ -648,7 +663,7 @@
 
                 const [savedToFirebase, savedToRelay] = await Promise.all([
                     firebaseRegistered && this.pushToCloudNow(payload),
-                    this.online && this.sendAccountSnapshot({ loginName, passHash: secureHash, payload })
+                    this.online && this.sendAccountSnapshot({ loginName, backup, payload })
                 ]);
 
                 if (this.onDataLoaded) this.onDataLoaded(payload, true);
@@ -686,7 +701,8 @@
                 // 2. Проверяем локальный реестр и онлайн-релей (выбираем самое свежее сохранение)
                 const vault = this.loadAccountsVault();
                 const localEntry = vault[loginName] || null;
-                const remoteEntry = this.online ? await this.online.fetchOnlineAccount(loginName) : null;
+                const backup = await this.online?.accountBackup(loginName, password);
+                const remoteEntry = await this.online?.fetchOnlineAccount(loginName, backup);
 
                 if (!firebaseUserOk && !localEntry && !remoteEntry) {
                     showToastFn(`Аккаунт @${loginName} не найден — нажмите «РЕГИСТРАЦИЯ»!`);
@@ -699,7 +715,7 @@
                     localEntry.legacyHash === legacyHash
                 );
                 const remoteValid = remoteEntry && (
-                    remoteEntry.passHash === secureHash ||
+                    remoteEntry.authenticated || remoteEntry.passHash === secureHash ||
                     remoteEntry.passHash === legacyHash
                 );
 
@@ -728,12 +744,13 @@
                 }
 
                 if (!chosenData) {
-                    chosenData = this.loadLocal() || { nickname: loginName.slice(0, 16), updatedAt: Date.now() };
+                    const ownLocal = !this.activeLocalLogin || this.activeLocalLogin === loginName;
+                    chosenData = (ownLocal && this.loadLocal()) || { nickname: loginName.slice(0, 16), updatedAt: Date.now() };
                 }
 
                 vault[loginName] = {
                     passwordHash: secureHash,
-                    legacyHash: legacyHash,
+                    backup,
                     data: chosenData
                 };
                 this.saveAccountsVault(vault);
@@ -745,7 +762,7 @@
                     this.onDataLoaded(chosenData, true);
                 }
                 if (this.online) {
-                    this.online.publishAccountSync(loginName, secureHash, chosenData).catch(() => {});
+                    this.online.publishAccountSync(backup, chosenData).catch(() => {});
                 }
                 if (firebaseUserOk) {
                     await this.pullFromCloud();
@@ -851,10 +868,10 @@
                     if (entry) {
                         entry.data = payload;
                         this.saveAccountsVault(vault);
-                        if (this.online && entry.passwordHash) {
+                        if (this.online && entry.backup) {
                             this._pendingRelaySync = {
                                 loginName: this.activeLocalLogin,
-                                passHash: entry.passwordHash,
+                                backup: entry.backup,
                                 payload
                             };
                             clearTimeout(this.accountRelayDebounce);

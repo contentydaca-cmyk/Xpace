@@ -61,6 +61,38 @@
                 ctx.restore();
             },
 
+            drawWinterSnowflake(flake) {
+                const ctx = this.ctx;
+                ctx.save();
+                ctx.translate(flake.x, flake.y);
+                const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+                halo.addColorStop(0, 'rgba(6, 22, 48, .96)');
+                halo.addColorStop(.53, 'rgba(13, 56, 93, .9)');
+                halo.addColorStop(.68, 'rgba(110, 226, 255, .42)');
+                halo.addColorStop(1, 'rgba(110, 226, 255, 0)');
+                ctx.fillStyle = halo;
+                ctx.fillRect(-24, -24, 48, 48);
+                ctx.rotate(Math.sin(flake.phase) * .24);
+                const pulse = 1 + Math.sin(flake.phase * 1.6) * .08;
+                ctx.scale(pulse, pulse);
+                ctx.strokeStyle = '#e5fbff';
+                ctx.lineWidth = 1.8;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = '#75e9ff';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, -13);
+                    ctx.moveTo(-3.4, -10.5);
+                    ctx.lineTo(0, -7);
+                    ctx.lineTo(3.4, -10.5);
+                    ctx.rotate(Math.PI / 3);
+                }
+                ctx.stroke();
+                ctx.restore();
+            },
+
             drawBlueSpark(bs, driveScenery = false) {
                 const ctx = this.ctx;
                 const scale = 1 + Math.sin(bs.pulse) * 0.14;

@@ -114,7 +114,12 @@
                 this.state.xp = Math.max(this.state.xp, Number(data.xp) || 0);
                 const capsules = mergeCapsuleProgress(this.state, data);
                 const sparkSnapshot = data.sparks !== undefined ? data : this.state;
-                this.state.sparks = sparksWithCapsuleRewards(Number(sparkSnapshot.sparks) || 0, capsules.openedCapsules, sparkSnapshot);
+                const winterPass = mergeWinterPass(sparkSnapshot.winterPass, (sparkSnapshot === data ? this.state : data).winterPass);
+                this.state.sparks = sparksWithWinterRewards(
+                    sparksWithCapsuleRewards(Number(sparkSnapshot.sparks) || 0, capsules.openedCapsules, sparkSnapshot),
+                    winterPass, sparkSnapshot.winterPass);
+                this.state.winterPass = winterPass;
+                applyWinterShopRewards(this.state);
                 Object.assign(this.state, capsules);
                 if (data.sparks !== undefined) {
                     this.state.sparkRewardRemainder = this.normalizeSparkRewardRemainder(data.sparkRewardRemainder);
@@ -185,7 +190,7 @@
                 const accountXpByDevice = mergeAccountExperience(this.state, data);
                 const loadout = normalizedLoadout({ ...data, accountXpByDevice, unlockedMasks: this.state.unlockedMasks,
                     ...mergeCraftProgress(sparkSnapshot, this.state, data) });
-                this.state.sparks = sparksWithMergedCrafts(this.state.sparks, loadout, sparkSnapshot);
+                this.state.sparks = sparksWithMergedCrafts(this.state.sparks, loadout, sparkSnapshot, winterPass);
                 Object.assign(this.state, loadout);
                 this.state.retiredModuleRefunds = data.retiredModuleRefunds;
 
@@ -239,6 +244,7 @@
                     bestScoreClearance: Number(data.bestScoreClearance) || 0,
                     bestSurviveSec: Number(data.bestSurviveSec) || 0,
                     xp: Number(data.xp) || 0,
+                    winterPass: mergeWinterPass(data.winterPass),
                     accountXpByDevice: data.accountXpByDevice,
                     accountRewardedLevel: data.accountRewardedLevel,
                     sparks: Number(data.sparks) || 0,
@@ -276,6 +282,7 @@
                     dailyScoreXpDay: data.dailyScoreXpDay || ''
                 };
                 Object.assign(this.state, applyAccountLevelRewards(this.state));
+                applyWinterShopRewards(this.state, data);
                 this.normalizeProfileThemes();
                 this.normalizeActiveContracts();
                 this.ensureQuests();
@@ -672,33 +679,10 @@
                 return false;
             }
 
-            recordProgress(eventType, value = 1, isSingleRunRecord = false) {
-                this.checkCooldowns();
-                let anyNewlyCompleted = false;
-
-                this.state.quests.forEach(q => {
-                    if (q.cooldownUntil && q.cooldownUntil > Date.now()) return;
-                    if (q.progress >= q.target) return;
-
-                    if (q.type === eventType) {
-                        const prev = q.progress;
-                        if (isSingleRunRecord) {
-                            q.progress = Math.min(q.target, Math.max(q.progress, value));
-                        } else {
-                            q.progress = Math.min(q.target, q.progress + value);
-                        }
-
-                        if (prev < q.target && q.progress >= q.target) {
-                            anyNewlyCompleted = true;
-                        }
-                    }
-                });
-
-                if (anyNewlyCompleted) {
-                    this.sound.playQuestComplete();
-                }
+            recordProgress(eventType, value = 1, mode = null) {
+                if (!recordWinterProgress(this.state, eventType, value, Date.now(), mode)) return false;
                 this.triggerSave();
-                return anyNewlyCompleted;
+                return true;
             }
 
             claimQuest(questId) {

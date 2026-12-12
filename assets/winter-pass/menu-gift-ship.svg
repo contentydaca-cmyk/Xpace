@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 72">
+  <defs>
+    <linearGradient id="hull" x2="0" y2="1"><stop stop-color="#e47783"/><stop offset=".46" stop-color="#a73b5e"/><stop offset="1" stop-color="#401c3c"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1be"/><stop offset="1" stop-color="#b97a50"/></linearGradient>
+    <linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#d9fffc"/><stop offset=".45" stop-color="#76c8cf"/><stop offset="1" stop-color="#264369"/></linearGradient>
+    <linearGradient id="wake"><stop stop-color="#87ffe5" stop-opacity="0"/><stop offset="1" stop-color="#a5fff3" stop-opacity=".8"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#81f1e4" stop-opacity=".57"/><stop offset="1" stop-color="#81f1e4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="67" cy="47" rx="34" ry="18" fill="url(#glow)"/>
+  <path d="M4 50q34 0 66-11l6 9Q40 56 4 50Zm17 8q26 0 44-6l4 4q-25 6-48 2Z" fill="url(#wake)"/>
+  <path d="m57 36 14 3 1 11-15 4-5-4V40Z" fill="#483451" stroke="#c38d76"/>
+  <path d="M60 40v10m4-9v8" stroke="#a8f9e8" stroke-width="2" stroke-linecap="round"/>
+  <path d="m68 34-7-14 14 2 17 14Zm57 15-12 14-29-1 14-12Z" fill="#5c2a52" stroke="url(#gold)" stroke-linejoin="round"/>
+  <path d="M69 35q25 3 50-5l22-3q18 1 43 12-18 14-53 17l-42 1q-15 0-22-9Z" fill="url(#hull)" stroke="#f1bd9a" stroke-width="1.4"/>
+  <path d="M68 44q43 10 78 0l38-5q-24 12-52 13l-39 1q-15 0-25-6Z" fill="url(#gold)"/>
+  <path d="M123 30q7-14 16-15 15-1 25 18-22-6-41-3Z" fill="url(#glass)" stroke="#f8d6aa" stroke-width="1.2"/>
+  <path d="m143 16-6 12m-8-3q4-7 9-8" fill="none" stroke="#e2ffff" stroke-opacity=".7"/>
+  <path d="m83 35 2-14 16 2-2 14Zm17 1 2-18 17 1-1 15Z" fill="#753e69" stroke="#e2a1a5" stroke-linejoin="round"/>
+  <path d="m91 22-2 14m20-18-1 17m-6-12 16 1m-33 1 15 2m9-8q-11-8-7-10 4-2 7 10 7-10 10-6 2 3-10 6Z" fill="none" stroke="#ffe2a2" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M82 42q19 7 40-1" fill="none" stroke="#ffddac" stroke-opacity=".58"/>
+  <g fill="#fff2ae"><circle cx="86" cy="43" r="1.5"/><circle cx="102" cy="45" r="1.5"/><circle cx="117" cy="43" r="1.5"/><circle cx="168" cy="40" r="1.7"/></g>
+  <g fill="#dcfff8" opacity=".76"><path d="m23 40 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/><circle cx="36" cy="57" r="1"/><circle cx="11" cy="53" r="1"/></g>
+</svg>

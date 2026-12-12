@@ -1,6 +1,12 @@
         // Profile, titles, themes and contracts UI
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
-        const animatedShipPreviewIds = new Set(['aurum', 'valkyrie_x', 'ronin', 'dragon', 'bathyscaphe_liman', 'dawn_prism', 'selene_9', 'kitsune', 'cryoray', 'black_sun']);
+        // Idle pose bounds, including moving wing tips and engine plumes.
+        const shopPreviewSizes = new Map([
+            ['viper', 48], ['ion_manta', 62], ['copper_jackal', 52], ['toaster', 62],
+            ['neko', 61], ['lotus', 49], ['ronin', 60], ['dragon', 66],
+            ['aurum', 70], ['valkyrie_x', 68], ['dawn_prism', 64], ['volcanic', 62],
+            ['cryoray', 74], ['retro_cruiser', 62], ['arcade_cab', 60]
+        ]);
 
         const frameSignalTrace = 'M0 16H16L22 13 28 16H38L45 10 50 18 56 13H64L70 4 76 20 82 8 88 15H96L102 11 108 16H121L128 13 134 16H156';
         const frameHoneycombCluster = `<svg class="frame-honeycomb-cluster" viewBox="0 0 92 58" focusable="false">
@@ -149,7 +155,9 @@
                     };
                     const { accountCraftClaims, accountFreeCraftRecipe } = normalizedLoadout(state);
                     this.pass.state = applyAccountLevelRewards({ ...state, accountCraftClaims, accountFreeCraftRecipe,
+                        winterPass: mergeWinterPass(state.winterPass),
                         ...mergeProfileFrames(state), ...mergeCapsuleProgress(state) });
+                    applyWinterShopRewards(this.pass.state, state);
                     this.pass.ensureQuests();
                     this.pass.evaluateAutoTitles();
                     this.pass.triggerSave();
@@ -177,9 +185,21 @@
             drawShipPreview(canvasEl, shipCfg) {
                 if (!canvasEl) return;
                 this.paintShipPreview(canvasEl, shipCfg, 0.7);
-                if (animatedShipPreviewIds.has(shipCfg.id)) {
+                if (detailedShipModels.has(shipCfg.id) || shipCfg.id === 'kitsune' || shipCfg.id === 'skin42') {
                     (this.animatedShipPreviews ||= new Map()).set(canvasEl, shipCfg);
+                    if (typeof IntersectionObserver === 'function') {
+                        this.visibleShipPreviews ||= new WeakSet();
+                        this.shipPreviewObserver ||= new IntersectionObserver(entries => {
+                            for (const entry of entries) {
+                                if (entry.isIntersecting) this.visibleShipPreviews.add(entry.target);
+                                else this.visibleShipPreviews.delete(entry.target);
+                            }
+                        });
+                        this.shipPreviewObserver.observe(canvasEl);
+                    }
                 } else {
+                    this.shipPreviewObserver?.unobserve(canvasEl);
+                    this.visibleShipPreviews?.delete(canvasEl);
                     this.animatedShipPreviews?.delete(canvasEl);
                 }
             },
@@ -188,17 +208,27 @@
                 if (!this.animatedShipPreviews?.size || this.state === 'PLAYING') return;
                 const reduced = detailedShipMotion.matches;
                 const resetPose = reduced && !this.shipPreviewMotionReduced;
+                if (!resetPose && !reduced && now < this.nextShipPreviewAt) return;
+                this.nextShipPreviewAt = now + 1000 / 30 - 1;
                 this.shipPreviewMotionReduced = reduced;
                 for (const [canvasEl, shipCfg] of this.animatedShipPreviews) {
                     if (!canvasEl.isConnected) {
+                        this.shipPreviewObserver?.unobserve(canvasEl);
+                        this.visibleShipPreviews?.delete(canvasEl);
                         this.animatedShipPreviews.delete(canvasEl);
                         continue;
                     }
                     if (reduced && !resetPose) continue;
-                    const { top, bottom, left, right, width } = canvasEl.getBoundingClientRect();
-                    if (width && bottom > 0 && top < window.innerHeight && right > 0 && left < window.innerWidth) {
-                        this.paintShipPreview(canvasEl, shipCfg, reduced ? 0.7 : now / 1000);
+                    if (!resetPose) {
+                        if (this.shipPreviewObserver) {
+                            if (!this.visibleShipPreviews.has(canvasEl)) continue;
+                        } else {
+                            const rect = canvasEl.getBoundingClientRect();
+                            if (!rect.width || rect.bottom <= 0 || rect.top >= window.innerHeight ||
+                                rect.right <= 0 || rect.left >= window.innerWidth) continue;
+                        }
                     }
+                    this.paintShipPreview(canvasEl, shipCfg, reduced ? 0.7 : now / 1000);
                 }
             },
 
@@ -217,16 +247,15 @@
                 c.clearRect(0, 0, cssSize, cssSize);
 
                 c.save();
-                const tallModel = shipCfg.id === 'volcanic' || shipCfg.id === 'dragon';
-                const offsetY = shipCfg.id === 'kitsune' ? -2 : shipCfg.id === 'aurum' ? 0 : tallModel ? -3 : 1;
+                const offsetY = shipCfg.id === 'volcanic' || shipCfg.id === 'dragon' || shipCfg.id === 'neko' ? -3
+                    : shipCfg.id === 'toaster' ? 3 : shipCfg.id === 'kitsune' ? -1 : 0;
                 c.translate(cssSize / 2, cssSize / 2 + offsetY);
                 let modelScale = shipCfg.shape === 'requiem' ? Math.min(0.85, cssSize / 76) : shipCfg.shape === 'skin42'
                     ? Math.min(1.05, cssSize / 46)
                     : Math.min(1.02, cssSize / 44);
                 if (shipCfg.id === 'kitsune') modelScale = Math.min(.97, (cssSize - 4) / 62);
                 if (detailedShipModels.has(shipCfg.id)) {
-                    const modelSize = shipCfg.previewSize ?? (shipCfg.id === 'aurum' ? 70 : shipCfg.id === 'dragon' ? 65 : shipCfg.id === 'valkyrie_x' ? 68
-                        : tallModel ? 62 : shipCfg.id === 'ion_manta' ? 61 : 57);
+                    const modelSize = shopPreviewSizes.get(shipCfg.id) ?? shipCfg.previewSize ?? 57;
                     modelScale = Math.min(1.02, (cssSize - 2) / modelSize);
                 }
                 const previewScale = Number(canvasEl.getAttribute('data-model-scale')) || 1;
@@ -365,7 +394,13 @@
                 if (!surface) return;
                 const motion = theme.motion || '';
                 const previousLayer = surface.querySelector('.profile-theme-motion');
-                if (motion === (surface.dataset.profileMotion || '') && Boolean(previousLayer) === Boolean(motion)) return;
+                if (motion === (surface.dataset.profileMotion || '') && Boolean(previousLayer) === Boolean(motion)) {
+                    if (previousLayer) {
+                        previousLayer.style.setProperty('--profile-motion-accent', theme.accent);
+                        previousLayer.style.setProperty('--profile-motion-secondary', theme.fire.outer2);
+                    }
+                    return;
+                }
 
                 this.profileThemeMotionObserver?.unobserve(surface);
                 previousLayer?.remove();
@@ -594,11 +629,12 @@
                 const equippedId = this.pass.state.equippedTitle || 'novice';
                 listEl.innerHTML = '';
 
+                const calendar = winterCalendar(Date.now(), this.pass.state);
                 PLAYER_TITLES.forEach(t => {
+                    if (!this.pass.state.unlockedTitles.includes(t.id) && winterItemHidden(t.id, calendar)) return;
                     const unlocked = this.pass.state.unlockedTitles.includes(t.id);
                     const isEquipped = equippedId === t.id;
                     const is18th = t.id === 'century_18';
-                    const displayDesc = t.id === 'bratukha_42' ? '???' : t.desc;
 
                     const card = document.createElement('div');
                     card.className = `title-item-card ${isEquipped ? 'equipped' : ''} ${is18th ? 'legendary-18' : ''} ${!unlocked ? 'locked' : ''}`;
@@ -608,7 +644,7 @@
                     left.style.minWidth = '0';
                     left.innerHTML = `
                         <div><span class="player-title-badge ${t.cssClass}">${t.icon ? t.icon + ' ' : ''}${this.escapeHtml(t.name)}</span></div>
-                        <div class="title-item-desc">${this.escapeHtml(displayDesc)}</div>
+                        <div class="title-item-desc">${this.escapeHtml(t.desc)}</div>
                     `;
 
                     const btn = document.createElement('button');
@@ -618,7 +654,7 @@
                         btn.textContent = 'ЗАКРЫТО [[xp:lock]]';
                         btn.addEventListener('click', () => {
                             this.sound.playUiBack();
-                            this.showToast(t.id === 'bratukha_42' ? '???' : `Условие: ${t.desc}`);
+                            this.showToast(t.id === 'bratukha_42' ? t.desc : `Условие: ${t.desc}`);
                         });
                     } else if (isEquipped) {
                         btn.className = 'btn-equip-title active';

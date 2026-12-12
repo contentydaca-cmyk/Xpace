@@ -690,6 +690,9 @@
                 if (shipId === 'cryoray') {
                     this.playTone(740, 'triangle', 0.052, 0.032, 1420);
                     if (overdrive) this.playTone(490, 'sine', 0.08, 0.019, 990);
+                } else if (shipId === 'winter_ink_grin') {
+                    this.playTone(380, 'triangle', 0.068, 0.032, 115);
+                    if (overdrive) this.playTone(175, 'sine', 0.084, 0.021, 68);
                 } else if (shipId === 'black_sun') {
                     this.playTone(360, 'triangle', 0.105, 0.039, 102);
                     this.playTone(overdrive ? 1390 : 1090, 'sine', 0.045, 0.016, 510);

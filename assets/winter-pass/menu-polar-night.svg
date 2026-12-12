@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <style>
+    .aurora-curtain { transform-origin: 720px 210px; }
+    .aurora-curtain--front { animation: aurora-front 14s ease-in-out -4s infinite alternate; }
+    .aurora-curtain--back { opacity: .66; animation: aurora-back 21s ease-in-out -13s infinite alternate; }
+    @keyframes aurora-front {
+      0%   { transform: translate(-40px, 16px) skewY(-3deg) scaleY(.86); opacity: .69; }
+      45%  { transform: translate(18px, -24px) skewY(2deg) scaleY(1.1); opacity: 1; }
+      100% { transform: translate(51px, 9px) skewY(-2deg) scaleY(.93); opacity: .83; }
+    }
+    @keyframes aurora-back {
+      0%   { transform: translate(45px, -9px) skewY(3deg) scaleY(1.12); opacity: .48; }
+      55%  { transform: translate(-24px, 24px) skewY(-2deg) scaleY(.82); opacity: .8; }
+      100% { transform: translate(-58px, -17px) skewY(1deg) scaleY(1.05); opacity: .58; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-curtain { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#05091d"/><stop offset=".57" stop-color="#173358"/><stop offset=".8" stop-color="#35476b"/><stop offset="1" stop-color="#0b1830"/>
+    </linearGradient>
+    <linearGradient id="veil" x1="0" x2=".88" y1="0" y2="1">
+      <stop stop-color="#6a68dd" stop-opacity="0"/><stop offset=".34" stop-color="#a17bfa" stop-opacity=".42"/><stop offset=".64" stop-color="#65f7c8" stop-opacity=".74"/><stop offset="1" stop-color="#7feaef" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="moonHalo">
+      <stop stop-color="#b6ecf8" stop-opacity=".58"/><stop offset=".36" stop-color="#a2ddef" stop-opacity=".2"/><stop offset="1" stop-color="#92d4ef" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x2=".7" y2="1"><stop stop-color="#fffce9"/><stop offset="1" stop-color="#9bd7ec"/></linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#5081a4"/><stop offset="1" stop-color="#111f3a"/></linearGradient>
+    <linearGradient id="snow" x2=".1" y2="1"><stop stop-color="#5084a2"/><stop offset=".52" stop-color="#233e63"/><stop offset="1" stop-color="#0a172d"/></linearGradient>
+    <linearGradient id="pine" x1="0" x2="1" y1="0" y2=".7"><stop stop-color="#284d64"/><stop offset=".55" stop-color="#102c43"/><stop offset="1" stop-color="#081a30"/></linearGradient>
+    <linearGradient id="frost" x2=".5" y2="1"><stop stop-color="#b6e8ee"/><stop offset="1" stop-color="#3c6c89" stop-opacity=".24"/></linearGradient>
+    <radialGradient id="lamp"><stop stop-color="#fff6c2" stop-opacity=".68"/><stop offset="1" stop-color="#ffb968" stop-opacity="0"/></radialGradient>
+    <pattern id="stars" width="307" height="241" patternUnits="userSpaceOnUse">
+      <path d="M32 28h1m44 52h1m26-49h1m65 66h1m99-65h1M14 151h1m69 68h1m50-77h1m66 63h1m39-49h1m54 73h1" stroke="#d4f5ff" stroke-linecap="round" opacity=".66"/>
+      <path d="M213 46h1M49 175h1m230-61h1" stroke="#d4f5ff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    </pattern>
+    <g id="fir">
+      <path d="M-5 122h10v22H-5z" fill="#0a1a2f"/>
+      <path d="M0 0q-9 23-27 40l12-2q-9 20-27 34l19-3q-11 23-33 38l25-3q-11 17-35 31 35-3 66-13 32 10 66 13-23-14-35-31l25 3Q34 92 23 69l19 3Q24 57 15 38l12 2Q9 23 0 0Z" fill="url(#pine)"/>
+      <path d="M0 3q-9 22-25 36l17-6 8-8 14 8ZM-14 42q-12 18-25 29l23-8 16-4 23 5Q8 51-14 42Zm-8 31q-11 20-30 33l23-7 20-9 22 4q-14-10-35-21Zm-9 34q-12 17-31 27l32-7 23-12 30 4q-20-9-54-12Z" fill="url(#frost)"/>
+    </g>
+    <g id="bulb"><circle r="9" fill="url(#lamp)"/><circle r="2.5" fill="currentColor"/><circle r=".9" fill="#fff7dd"/></g>
+    <g id="festiveFir">
+      <use xlink:href="#fir"/>
+      <path d="M5 27q-2 15-24 22m-7 11q32 16 48 3m11 20q-21 19-68 12m-10 14q42 20 86 4" fill="none" stroke="#ffc681" stroke-width=".85" opacity=".77"/>
+      <g color="#ffdb9d"><use xlink:href="#bulb" x="-4" y="40"/><use xlink:href="#bulb" x="-20" y="64"/><use xlink:href="#bulb" x="14" y="68"/><use xlink:href="#bulb" x="29" y="87"/><use xlink:href="#bulb" x="-15" y="97"/><use xlink:href="#bulb" x="-35" y="113"/><use xlink:href="#bulb" x="34" y="116"/></g>
+      <g color="#ff7d9d"><use xlink:href="#bulb" x="-16" y="48"/><use xlink:href="#bulb" x="-3" y="69"/><use xlink:href="#bulb" x="-31" y="96"/><use xlink:href="#bulb" x="14" y="120"/></g>
+      <g color="#9bf7e9"><use xlink:href="#bulb" x="21" y="64"/><use xlink:href="#bulb" x="8" y="95"/><use xlink:href="#bulb" x="-12" y="119"/></g>
+      <circle r="19" fill="url(#lamp)" transform="translate(0 -4)"/><path d="M0-14 2.4-7 10-4 2.4-1 0 6-2.4-1-10-4-2.4-7Z" fill="#fff2b8"/>
+    </g>
+    <linearGradient id="cabinWall" x2="0" y2="1"><stop stop-color="#52445e"/><stop offset="1" stop-color="#211c35"/></linearGradient>
+    <linearGradient id="cabinRoof" x2=".2" y2="1"><stop stop-color="#d0edf2"/><stop offset=".63" stop-color="#8bb5d0"/><stop offset="1" stop-color="#6189ac"/></linearGradient>
+    <linearGradient id="cabinLight" x2="0" y2="1"><stop stop-color="#fff3bc"/><stop offset="1" stop-color="#d68957"/></linearGradient>
+    <linearGradient id="giftShade" x2="0" y2="1"><stop stop-color="#101b39" stop-opacity="0"/><stop offset="1" stop-color="#101b39" stop-opacity=".43"/></linearGradient>
+    <g id="litWindow">
+      <ellipse cx="9" cy="11" rx="27" ry="25" fill="url(#lamp)" opacity=".65"/>
+      <rect width="18" height="22" rx="2" fill="url(#cabinLight)" stroke="#332943" stroke-width="2"/>
+      <path d="M9 1v20M1 10h16" fill="none" stroke="#785353" stroke-width="1.5"/>
+      <path d="M-2 22h22" stroke="#b1cddd" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="winterCabin">
+      <ellipse cx="5" cy="-1" rx="64" ry="12" fill="#071429" opacity=".5"/>
+      <ellipse cx="0" cy="0" rx="40" ry="8" fill="url(#lamp)" opacity=".46"/>
+      <path d="M-52-4v-43l21-30 36 3 40 27v45Z" fill="url(#cabinWall)"/>
+      <path d="M29-52l16 5v45L29-5Z" fill="#1c1d35"/>
+      <path d="M-50-40h78m-78 9h78m-78 9h78m-78 9h78" fill="none" stroke="#a28387" opacity=".26"/>
+      <path d="M21-67v-28h13v37Z" fill="#4d435d"/>
+      <path d="M19-95q8-4 17-1v5H19Z" fill="#b4d7e7"/>
+      <path d="M-65-45-29-92 5-86 52-46l-20 1-54-22-34 26Z" fill="#181f39"/>
+      <path d="M-66-49-29-96 7-89 53-50l-21 1-39-28-21-12-29 44Z" fill="url(#cabinRoof)"/>
+      <path d="M-29-93 7-87l35 31-24-7-13-14-21-4Z" fill="#e1f2f7" opacity=".55"/>
+      <circle cx="-22" cy="-58" r="6" fill="url(#cabinLight)" stroke="#342b45" stroke-width="2"/>
+      <path d="M-11-3v-25q8-9 16 0v25Z" fill="#211b31" stroke="#7b6073" stroke-width="2"/>
+      <circle cx="1" cy="-14" r="1.5" fill="#ebbe81"/>
+      <use xlink:href="#litWindow" x="-43" y="-35"/><use xlink:href="#litWindow" transform="translate(12 -34) scale(.72)"/>
+      <path d="M-60-4q15-5 34-1l14 4h18l8-4q16-4 34 0l9 4Q25 7-13 4t-49-4Z" fill="url(#cabinRoof)" opacity=".84"/>
+      <g color="#ffdb9d"><use xlink:href="#bulb" x="-53" y="-45"/><use xlink:href="#bulb" x="-29" y="-77"/><use xlink:href="#bulb" x="14" y="-53"/></g>
+      <g color="#9bf7e9"><use xlink:href="#bulb" x="-42" y="-60"/><use xlink:href="#bulb" x="-8" y="-68"/><use xlink:href="#bulb" x="36" y="-47"/></g>
+    </g>
+    <g id="wrappedGift">
+      <ellipse cy="1" rx="26" ry="6" fill="#060e20" opacity=".5"/>
+      <path d="M-23-23-10-30l34 2v22L11 1l-34-3Z" fill="currentColor"/>
+      <path d="M-23-23 11-20v21l-34-3Z" fill="url(#giftShade)"/>
+      <path d="M11-20 24-28v22L11 1Z" fill="#171e3b" opacity=".34"/>
+      <path d="M-24-24-11-32l37 3v6l-14 8-36-4Z" fill="currentColor" stroke="#ffe8bd" stroke-opacity=".42" stroke-width=".8"/>
+      <path d="m-10-18 7 1v17l-7-.6Zm16-11 6 1-15 11-7-1Z" fill="#e9bf85"/>
+      <path d="M1-25c-11-1-17-10-10-12 5-1 8 6 10 12Zm0 0c1-7 7-12 11-9 4 4-3 8-11 9Z" fill="none" stroke="#f6d99e" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+  <path fill="url(#stars)" d="M0 0h1440v540H0z"/>
+  <g class="aurora-curtain aurora-curtain--back">
+    <path d="M-45 312C153 72 303 97 500 218c168 103 249 31 416-51 212-104 317-84 572-9-259-34-371-4-542 119-153 111-312 92-475-20C291 132 130 164-45 312Z" fill="url(#veil)"/>
+  </g>
+  <g class="aurora-curtain aurora-curtain--front">
+    <path d="M-70 400C92 124 191 70 426 190c143 72 218 72 391-39C1042 5 1251 37 1500 185c-234-100-382-100-604 49-178 120-330 99-497 21C212 168 86 189-70 400Z" fill="url(#veil)"/>
+    <path d="M-65 381C137 194 239 185 408 258c186 81 307 80 488-37 199-129 374-146 600-43" fill="none" stroke="#9af3db" stroke-width="2" opacity=".3"/>
+  </g>
+  <circle cx="1034" cy="178" r="153" fill="url(#moonHalo)"/>
+  <circle cx="1034" cy="178" r="46" fill="url(#moon)"/>
+  <path d="M1022 152q19-8 33 2-18-3-24 7-7 9-18 7 0-9 9-16Zm28 45q15-5 17-15 2 14-11 22-12 10-30 7 12-4 24-14Z" fill="#6ba9c8" opacity=".38"/>
+  <path d="M0 562 98 496 178 523 291 416 366 471 454 419 600 540 712 462 806 536 947 432 997 457 1086 394 1217 514 1321 461 1440 509V900H0Z" fill="url(#ridge)"/>
+  <path d="m178 523 113-107 75 55-63-27 15 28-27-13-25 20 8-22Zm213-65 63-39 87 72-74-41 2 23-19-15-29 9Zm607-1 88-63 101 91-92-61 12 30-34-19-27 16 5-13Z" fill="#90bece" opacity=".62"/>
+  <path d="M0 604Q163 557 353 587t377-4 402-7 308 15v309H0Z" fill="#172e4a"/>
+  <g opacity=".65"><use xlink:href="#fir" transform="translate(94 550) scale(.48)"/><use xlink:href="#fir" transform="translate(156 535) scale(.62)"/><use xlink:href="#fir" transform="translate(221 550) scale(.45)"/><use xlink:href="#fir" transform="translate(434 553) scale(.5)"/><use xlink:href="#fir" transform="translate(987 535) scale(.64)"/><use xlink:href="#fir" transform="translate(1111 546) scale(.54)"/><use xlink:href="#fir" transform="translate(1265 530) scale(.7)"/><use xlink:href="#fir" transform="translate(1340 547) scale(.58)"/></g>
+  <path d="M0 684q212-121 421-59 262 77 535 6 268-70 484 20v249H0Z" fill="url(#snow)"/>
+  <path d="M0 748q239-62 415-11 276 78 573 1 258-65 452-15M92 851q239-49 421-14m454 0q222-67 379-16" fill="none" stroke="#aacbdc" stroke-width="2" opacity=".22"/>
+  <g opacity=".85"><use xlink:href="#fir" transform="translate(479 550) scale(.87)"/><use xlink:href="#fir" transform="translate(918 588) scale(.73)"/><use xlink:href="#fir" transform="translate(116 558) scale(1.15)"/><use xlink:href="#fir" transform="translate(1302 557) scale(1.1)"/></g>
+  <g opacity=".88">
+    <use xlink:href="#winterCabin" transform="translate(440 738) scale(.94)"/>
+    <use xlink:href="#winterCabin" transform="translate(1015 728) scale(-.88 .88)"/>
+    <use xlink:href="#winterCabin" transform="translate(1092 752) scale(.64)" opacity=".75"/>
+  </g>
+  <use xlink:href="#festiveFir" transform="translate(266 493) scale(1.88)"/>
+  <use xlink:href="#festiveFir" transform="translate(1187 486) scale(1.92)"/>
+  <use xlink:href="#festiveFir" transform="translate(516 622) scale(.83)" opacity=".79"/>
+  <use xlink:href="#festiveFir" transform="translate(924 633) scale(.71)" opacity=".77"/>
+  <path d="M0 799q130-39 301-12t307 32q-142 23-277 81H0Zm1440-19q-163-35-325 8t-277 51q116 9 259 61h343Z" fill="#09172c"/>
+  <g opacity=".91">
+    <use xlink:href="#winterCabin" transform="translate(581 871) scale(.79)"/>
+    <use xlink:href="#winterCabin" transform="translate(856 875) scale(-.82 .82)"/>
+    <g color="#a95072"><use xlink:href="#wrappedGift" transform="translate(322 785) rotate(-7) scale(.93)"/><use xlink:href="#wrappedGift" transform="translate(770 891) rotate(7) scale(.76)"/><use xlink:href="#wrappedGift" transform="translate(1151 783) rotate(-6) scale(.9)"/></g>
+    <g color="#419b98"><use xlink:href="#wrappedGift" transform="translate(354 790) rotate(6) scale(.72)"/><use xlink:href="#wrappedGift" transform="translate(665 889) rotate(-5) scale(.87)"/><use xlink:href="#wrappedGift" transform="translate(1183 788) rotate(8) scale(.64)"/></g>
+    <g color="#6d66a2"><use xlink:href="#wrappedGift" transform="translate(692 893) rotate(7) scale(.61)"/><use xlink:href="#wrappedGift" transform="translate(746 893) rotate(-5) scale(.56)"/></g>
+  </g>
+  <use xlink:href="#fir" transform="translate(18 520) scale(2.25)"/><use xlink:href="#fir" transform="translate(1416 544) scale(2.2)"/>
+</svg>
