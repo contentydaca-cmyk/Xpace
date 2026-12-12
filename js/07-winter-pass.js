@@ -1,6 +1,6 @@
 const WINTER_PASS = {
     id: 'winter-2027',
-    startsAt: Date.parse('2026-12-28T00:00:00+04:00'),
+    startsAt: Date.parse('2026-12-12T00:00:00+04:00'),
     limits: [15, 25, 35, 45, 60],
     finalSnowflakes: 26,
     snowflakeSparkValue: 2, exchangeSparkLimit: 2000,
