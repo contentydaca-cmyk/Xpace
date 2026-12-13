@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="veil" x1="0" y1="1" x2=".17" y2="0"><stop stop-color="#9cfff1" stop-opacity=".78"/><stop offset=".36" stop-color="#3ce6cb" stop-opacity=".37"/><stop offset=".7" stop-color="#59aee9" stop-opacity=".14"/><stop offset="1" stop-color="#8264ed" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rose" x1="0" y1="1" x2=".2" y2="0"><stop stop-color="#d096ff" stop-opacity=".57"/><stop offset=".4" stop-color="#986eff" stop-opacity=".29"/><stop offset="1" stop-color="#9969ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#b5fff0" stop-opacity="0"/><stop offset=".45" stop-color="#abfff3" stop-opacity=".64"/><stop offset=".8" stop-color="#9affda" stop-opacity=".34"/><stop offset="1" stop-color="#91fff0" stop-opacity="0"/></linearGradient>
+    <pattern id="threads" width="9" height="290" patternUnits="userSpaceOnUse"><path d="M1-10 3 300m4-310-2 310" stroke="#071a43" stroke-width=".65" opacity=".38"/></pattern>
+    <path id="silhouette" d="M-10 46C170-7 273 106 414 97S704 5 970 41v64C697 75 561 186 406 178S137 66-10 129Z"/>
+    <mask id="curtain" style="mask-type:alpha"><use href="#silhouette" fill="url(#veil)"/></mask>
+  </defs>
+  <path d="M-10 97C160 26 260 97 423 118s318-115 547-82v72C751 89 658 216 483 204S158 104-10 170Z" fill="url(#rose)"/>
+  <use href="#silhouette" fill="url(#veil)"/>
+  <path d="M0 0h960v215H0z" fill="url(#threads)" mask="url(#curtain)"/>
+  <path d="M-10 129C137 66 251 170 406 178S697 75 970 105" fill="none" stroke="url(#edge)" stroke-width="1.6"/>
+</svg>

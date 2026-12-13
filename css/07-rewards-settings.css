@@ -722,42 +722,43 @@
             cursor: pointer;
             transition: all 0.14s ease;
         }
-        .perf-mode-hint {
-            font-size: 0.64rem;
-            color: #e2e8f0;
-        }
         .btn-perf-mode.active {
             border-color: #00f5d4;
             background: linear-gradient(180deg, rgba(0, 245, 212, 0.28), rgba(2, 132, 199, 0.34));
             color: #00f5d4;
             box-shadow: -2px 2px 0 #ff0a78, 0 0 12px rgba(0, 245, 212, 0.35);
         }
-        .custom-fps-row {
+        .graphics-quality-heading {
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(0, 245, 212, 0.28);
-            border-radius: 11px;
-            padding: 8px 10px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px 8px;
         }
-        .custom-fps-slider {
-            flex: 1;
-            accent-color: #00f5d4;
-            cursor: pointer;
+        .graphics-quality-heading .section-caption {
+            margin: 0;
+            font-size: .68rem;
         }
-        .custom-fps-input {
-            width: 64px;
-            background: rgba(0, 0, 0, 0.55);
-            border: 1px solid rgba(0, 245, 212, 0.5);
-            border-radius: 7px;
-            color: #00f5d4;
-            font-family: var(--game-font);
-            font-size: 0.78rem;
-            font-weight: 900;
-            padding: 4px 6px;
-            text-align: center;
-            outline: none;
+        #settingsRenderResolution {
+            color: #8affeb;
+            font: 800 .75rem var(--game-font);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
+        .graphics-quality .btn-perf-mode {
+            min-height: 44px;
+            transition: color .14s ease, border-color .14s ease;
+        }
+        .graphics-quality .btn-perf-mode:focus-visible {
+            outline: 2px solid var(--text-main);
+            outline-offset: 2px;
+        }
+        @media (max-width: 339px) {
+            .graphics-quality { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .graphics-quality .btn-perf-mode { transition: none; }
+        }
+
 
     

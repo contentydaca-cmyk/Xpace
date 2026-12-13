@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Xpace 2.6.1</title>
+    <title>Xpace 2.6.2</title>
     <link rel="icon" type="image/png" sizes="64x64" href="./assets/xpace-64.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/xpace-180.png">
     <link rel="stylesheet" href="./css/01-base.css?v=2.6.0">
@@ -12,10 +12,11 @@
     <link rel="stylesheet" href="./css/04-neon-pass.css?v=2.6.0">
     <link rel="stylesheet" href="./css/05-menu-themes.css?v=2.6.0">
     <link rel="stylesheet" href="./css/06-online-shop.css?v=2.6.0">
-    <link rel="stylesheet" href="./css/07-rewards-settings.css?v=2.6.0">
+    <link rel="stylesheet" href="./css/07-rewards-settings.css?v=2.6.2">
     <link rel="stylesheet" href="./css/08-contracts.css?v=2.6.0">
     <link rel="stylesheet" href="./css/09-polish.css?v=2.6.0">
-    <link rel="stylesheet" href="./css/10-intro.css?v=2.6.0">
+    <link rel="preload" as="image" href="./assets/winter-pass/launch-harbor.svg">
+    <link rel="stylesheet" href="./css/10-intro.css?v=2.6.2">
     <link rel="stylesheet" href="./css/11-type.css?v=2.6.0">
     <link rel="stylesheet" href="./css/12-profile-skins.css?v=2.6.0">
     <link rel="stylesheet" href="./css/13-terminal.css?v=2.6.0">
@@ -23,7 +24,7 @@
     <link rel="stylesheet" href="./css/15-capsules.css?v=2.6.0">
     <link rel="stylesheet" href="./css/16-account-levels.css?v=2.6.0">
     <link rel="stylesheet" href="./css/17-blackbox.css?v=2.6.0">
-    <link rel="stylesheet" href="./css/18-winter-pass.css?v=2.6.0">
+    <link rel="stylesheet" href="./css/18-winter-pass.css?v=2.6.2">
     <link rel="stylesheet" href="./css/19-winter-menu.css?v=2.6.0">
 </head>
 <body class="xpace-booting">
@@ -46,19 +47,16 @@
 
     <section id="xpaceIntro" class="xpace-intro" aria-label="Заставка Xpace" aria-busy="true" hidden>
         <div class="xpace-intro__scene" aria-hidden="true">
-            <div class="xpace-intro__nebula"></div>
             <div class="xpace-intro__stars"></div>
-            <div class="xpace-intro__stars xpace-intro__stars--far"></div>
-            <div class="xpace-intro__sun"></div>
-            <div class="xpace-intro__horizon"></div>
-            <div class="xpace-intro__grid"></div>
-            <span class="xpace-intro__line" style="--x:8%; --y:26%; --d:-0.4s;"></span>
-            <span class="xpace-intro__line" style="--x:79%; --y:19%; --d:-1.7s;"></span>
-            <span class="xpace-intro__line" style="--x:14%; --y:68%; --d:-2.1s;"></span>
-            <span class="xpace-intro__line" style="--x:84%; --y:61%; --d:-0.9s;"></span>
-            <span class="xpace-intro__line" style="--x:67%; --y:35%; --d:-2.8s;"></span>
+            <div class="xpace-intro__moon"></div>
+            <div class="xpace-intro__aurora"></div>
+            <div class="xpace-intro__firework"></div>
+            <div class="xpace-intro__firework xpace-intro__firework--second"></div>
+            <div class="xpace-intro__courier"></div>
+            <img class="xpace-intro__harbor" src="./assets/winter-pass/launch-harbor.svg" alt="">
+            <div class="xpace-intro__snow xpace-intro__snow--far"></div>
+            <div class="xpace-intro__snow"></div>
         </div>
-        <div class="xpace-intro__scanlines" aria-hidden="true"></div>
         <div class="xpace-intro__vignette" aria-hidden="true"></div>
 
         <header class="xpace-intro__topbar">
@@ -69,7 +67,7 @@
                 </svg>
                 <span>XPACE // ARCADE SYSTEM</span>
             </div>
-            <span class="xpace-intro__build">NEON LINK · BUILD 2.6.1</span>
+            <span class="xpace-intro__build">NEON LINK · BUILD 2.6.2</span>
         </header>
 
         <div class="xpace-intro__core">
@@ -286,7 +284,7 @@
 
                 <div id="hmLogoTrigger" class="hm-logo-wrap" style="cursor:pointer;" title="Xpace">
                     <div class="hm-title-top">Xpace</div>
-                    <div class="hm-title-sub">2.6.1</div>
+                    <div class="hm-title-sub">2.6.2</div>
                 </div>
 
                 <!-- Карточка Игрового Профиля и кнопка Настроек в меню -->
@@ -1039,21 +1037,15 @@
                         </div>
                     </div>
 
-                    <!-- Режим производительности (FPS) -->
-                    <div class="settings-group-box">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                            <span class="section-caption" style="margin:0; font-size:0.68rem;">ПРОИЗВОДИТЕЛЬНОСТЬ (FPS)</span>
-                            <span id="settingsActiveFpsBadge" style="font-family:var(--game-font); font-size:0.68rem; font-weight:900; color:#00f5d4;">АВТО</span>
+                    <div class="settings-group-box" role="group" aria-labelledby="graphicsQualityLabel">
+                        <div class="graphics-quality-heading">
+                            <span class="section-caption" id="graphicsQualityLabel">КАЧЕСТВО ГРАФИКИ</span>
+                            <output id="settingsRenderResolution"></output>
                         </div>
-                        <div class="perf-modes-grid">
-                            <button id="btnPerfNormal" class="btn-perf-mode active" type="button">ОБЫЧНЫЙ<br><span class="perf-mode-hint">БЕЗ ЛИМИТА</span></button>
-                            <button id="btnPerfHigh" class="btn-perf-mode" type="button">МОЩНЫЙ<br><span class="perf-mode-hint">120 FPS</span></button>
-                            <button id="btnPerfCustom" class="btn-perf-mode" type="button">КАСТОМНЫЙ<br><span class="perf-mode-hint">СВОЙ FPS</span></button>
-                        </div>
-                        <div id="customFpsControls" class="custom-fps-row hidden">
-                            <span style="font-size:0.7rem; font-weight:800; color:#e2e8f0; white-space:nowrap;">Кадры/сек:</span>
-                            <input id="customFpsRange" class="custom-fps-slider" type="range" min="15" max="240" step="1" value="60">
-                            <input id="customFpsNumber" class="custom-fps-input" type="number" min="15" max="240" step="1" value="60">
+                        <div class="perf-modes-grid graphics-quality">
+                            <button id="graphics-low" class="btn-perf-mode" type="button" aria-pressed="false">НИЗКОЕ</button>
+                            <button id="graphics-medium" class="btn-perf-mode" type="button" aria-pressed="false">СРЕДНЕЕ</button>
+                            <button id="graphics-high" class="btn-perf-mode active" type="button" aria-pressed="true">ВЫСОКОЕ</button>
                         </div>
                     </div>
 
@@ -1626,7 +1618,7 @@
     <script src="./js/05-ship-data.js?v=2.6.0"></script>
     <script src="./js/06-trail-art.js?v=2.6.0"></script>
     <script src="./js/06-cosmetic-data.js?v=2.6.0"></script>
-    <script src="./js/07-winter-pass.js?v=2.6.1"></script>
+    <script src="./js/07-winter-pass.js?v=2.6.2"></script>
     <script src="./js/06-loadout.js?v=2.6.0"></script>
     <script src="./js/06-account-levels.js?v=2.6.0"></script>
     <script src="./js/06-capsules.js?v=2.6.0"></script>
@@ -1634,21 +1626,21 @@
     <script src="./js/08-cloud-save.js?v=2.6.0"></script>
     <script src="./js/09-audio.js?v=2.6.0"></script>
     <script src="./js/10-neon-pass.js?v=2.6.0"></script>
-    <script src="./js/11-language.js?v=2.6.0"></script>
-    <script src="./js/game/01-core.js?v=2.6.0"></script>
+    <script src="./js/11-language.js?v=2.6.2"></script>
+    <script src="./js/game/01-core.js?v=2.6.2"></script>
     <script src="./js/game/02-ship-models.js?v=2.6.0"></script>
     <script src="./js/game/02-holiday-models.js?v=2.6.0"></script>
     <script src="./js/game/02-ships.js?v=2.6.0"></script>
     <script src="./js/game/02-trails.js?v=2.6.0"></script>
-    <script src="./js/game/03-backgrounds.js?v=2.6.0"></script>
+    <script src="./js/game/03-backgrounds.js?v=2.6.2"></script>
     <script src="./js/game/03-clearance-orbit.js?v=2.6.0"></script>
-    <script src="./js/game/03-drive-city.js?v=2.6.0"></script>
+    <script src="./js/game/03-drive-city.js?v=2.6.2"></script>
     <script src="./js/game/03-mode-scenery.js?v=2.6.0"></script>
     <script src="./js/game/03-blackbox-scenery.js?v=2.6.0"></script>
     <script src="./js/game/04-dev-tools.js?v=2.6.0"></script>
-    <script src="./js/game/05-events.js?v=2.6.0"></script>
+    <script src="./js/game/05-events.js?v=2.6.2"></script>
     <script src="./js/game/06-daily-rewards.js?v=2.6.0"></script>
-    <script src="./js/game/07-profile-ui.js?v=2.6.0"></script>
+    <script src="./js/game/07-profile-ui.js?v=2.6.2"></script>
     <script src="./js/game/07-capsule-art.js?v=2.6.0"></script>
     <script src="./js/game/07-capsules-ui.js?v=2.6.0"></script>
     <script src="./js/game/08-shop-ui.js?v=2.6.0"></script>
@@ -1657,7 +1649,7 @@
     <script src="./js/game/08-upgrades-ui.js?v=2.6.0"></script>
     <script src="./js/game/09-social-ui.js?v=2.6.0"></script>
     <script src="./js/game/10-session-pass-ui.js?v=2.6.0"></script>
-    <script src="./js/game/10-winter-pass-ui.js?v=2.6.0"></script>
+    <script src="./js/game/10-winter-pass-ui.js?v=2.6.2"></script>
     <script src="./js/game/10-blackbox.js?v=2.6.0"></script>
     <script src="./js/game/11-spawning.js?v=2.6.0"></script>
     <script src="./js/game/12-boss-models.js?v=2.6.0"></script>
@@ -1668,7 +1660,7 @@
     <script src="./js/game/13-combat.js?v=2.6.0"></script>
     <script src="./js/game/14-update.js?v=2.6.0"></script>
     <script src="./js/game/15-pickup-render.js?v=2.6.0"></script>
-    <script src="./js/game/16-render-loop.js?v=2.6.0"></script>
+    <script src="./js/game/16-render-loop.js?v=2.6.2"></script>
     <script src="./js/99-bootstrap.js?v=2.6.0"></script>
 </body>
 </html>

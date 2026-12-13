@@ -277,7 +277,17 @@
                 if (output) output.textContent = `${volume}%`;
             },
 
+            renderGraphicsQuality() {
+                for (const quality of Object.keys(GRAPHICS_SCALES)) {
+                    const button = document.getElementById('graphics-' + quality);
+                    const selected = this.settings.graphicsQuality === quality;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                }
+            },
+
             renderSettingsModal() {
+                this.renderGraphicsQuality();
                 const sndBtn = document.getElementById('btnSettingsSound');
                 if (sndBtn) {
                     const isMuted = Boolean(this.sound.muted);
@@ -299,28 +309,6 @@
                     fsBtn.textContent = active ? 'ВЫЙТИ' : 'ОТКРЫТЬ';
                     fsBtn.classList.toggle('off', !active);
                 }
-
-                const perfMode = this.settings.perfMode || 'normal';
-                const customFps = Math.max(15, Math.min(240, Math.round(Number(this.settings.customFps) || 90)));
-                const activeFps = this.getGameplayFps();
-
-                const fpsBadge = document.getElementById('settingsActiveFpsBadge');
-                if (fpsBadge) fpsBadge.textContent = activeFps ? `${activeFps} FPS` : 'АВТО';
-
-                const btnNormal = document.getElementById('btnPerfNormal');
-                const btnHigh = document.getElementById('btnPerfHigh');
-                const btnCustom = document.getElementById('btnPerfCustom');
-                if (btnNormal) btnNormal.classList.toggle('active', perfMode === 'normal');
-                if (btnHigh) btnHigh.classList.toggle('active', perfMode === 'high');
-                if (btnCustom) btnCustom.classList.toggle('active', perfMode === 'custom');
-
-                const customRow = document.getElementById('customFpsControls');
-                if (customRow) customRow.classList.toggle('hidden', perfMode !== 'custom');
-
-                const fpsRange = document.getElementById('customFpsRange');
-                const fpsNum = document.getElementById('customFpsNumber');
-                if (fpsRange && document.activeElement !== fpsRange) fpsRange.value = String(customFps);
-                if (fpsNum && document.activeElement !== fpsNum) fpsNum.value = String(customFps);
             },
 
             openProfileModal() {

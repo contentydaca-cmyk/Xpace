@@ -17,9 +17,7 @@
                 const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
                 this.width = Math.max(280, rect.width || window.innerWidth);
                 this.height = Math.max(400, rect.height || window.innerHeight);
-                this.canvas.width = Math.floor(this.width * this.dpr);
-                this.canvas.height = Math.floor(this.height * this.dpr);
-                this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+                this.updateRenderResolution();
 
                 if (this.state === 'MENU') {
                     this.player.x = this.width * 0.5;
@@ -28,6 +26,23 @@
                     this.player.x = Math.max(24, Math.min(this.width - 24, this.player.x));
                     this.player.y = Math.max(82, Math.min(this.height - 32, this.player.y));
                 }
+            },
+
+            updateRenderResolution() {
+                // Fit a full 1080p phone frame, bounding GPU work on larger touch screens.
+                const maxScale = this.isCoarseDevice
+                    ? Math.max(1, Math.sqrt(2_650_000 / (this.width * this.height)))
+                    : 2;
+                const qualityScale = GRAPHICS_SCALES[this.settings.graphicsQuality];
+                this.dpr = Math.min(window.devicePixelRatio || 1, maxScale) * qualityScale;
+                const pixelWidth = Math.round(this.width * this.dpr);
+                const pixelHeight = Math.round(this.height * this.dpr);
+                if (this.canvas.width !== pixelWidth) this.canvas.width = pixelWidth;
+                if (this.canvas.height !== pixelHeight) this.canvas.height = pixelHeight;
+                this.ctx.setTransform(pixelWidth / this.width, 0, 0, pixelHeight / this.height, 0, 0);
+
+                const resolution = document.getElementById('settingsRenderResolution');
+                if (resolution) resolution.textContent = `${pixelWidth} × ${pixelHeight}`;
             },
 
             initStars() {

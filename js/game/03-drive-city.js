@@ -3,6 +3,8 @@
 (() => {
     const TAU = Math.PI * 2;
     const MARGIN = 32;
+    // The static layer only follows camera shake (up to 7 CSS pixels).
+    const BASE_MARGIN = 8;
     const GRID_ROWS = 19;
     const CAMERA_RESPONSE = 10;
     const ROAD_EDGE_COLORS = ['#ffc47d', '#f279b9'];
@@ -17,6 +19,14 @@
         surface.width = Math.ceil(width);
         surface.height = Math.ceil(height);
         return surface;
+    }
+
+    // Keep scene geometry in CSS pixels and rasterize the cached artwork at display density.
+    function sceneLayer(width, height, density, alpha = true) {
+        const surface = canvas(Math.round(width * density), Math.round(height * density));
+        const ctx = surface.getContext('2d', { alpha });
+        ctx.scale(surface.width / width, surface.height / height);
+        return { surface, ctx, width, height };
     }
 
     function randomSequence(seed) {
@@ -219,7 +229,7 @@
         }
     }
 
-    function makeSun(radius) {
+    function makeSun(radius, density) {
         const glowRadius = radius * 1.47;
         const halo = canvas(glowRadius * 2, glowRadius * 2);
         const glow = halo.getContext('2d');
@@ -232,9 +242,9 @@
         glow.fillStyle = light;
         glow.fillRect(0, 0, halo.width, halo.height);
 
-        const disc = canvas(radius * 2 + 2, radius * 2 + 2);
-        const ctx = disc.getContext('2d');
-        const middle = disc.width / 2;
+        const diameter = Math.ceil(radius * 2 + 2);
+        const { surface: disc, ctx } = sceneLayer(diameter, diameter, density);
+        const middle = diameter / 2;
         ctx.translate(middle, middle);
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, TAU);
@@ -243,12 +253,12 @@
         ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
         ctx.fillStyle = gradient(ctx, 0, -radius, 0, radius, ['rgba(40, 12, 54, 0.14)', 'rgba(52, 11, 61, 0.26)']);
         ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-        return { halo, disc };
+        return { halo, disc, diameter };
     }
 
     function drawSun(ctx, scene, shift, time) {
         const { width, horizon, radius, sunDim, sun } = scene;
-        const { halo, disc } = sun;
+        const { halo, disc, diameter } = sun;
         const x = width / 2 + shift;
         const y = horizon - radius * 0.79 + Math.sin(time * 0.71) * radius * 0.026;
         const brightness = 1 - sunDim;
@@ -258,34 +268,36 @@
         ctx.drawImage(halo, x - haloSize / 2, y - haloSize / 2, haloSize, haloSize);
 
         // Slide the cutouts across the cached disc instead of repainting its gradients.
-        const discTop = y - disc.height / 2;
-        const discLeft = x - disc.width / 2;
+        const discTop = y - diameter / 2;
+        const discLeft = x - diameter / 2;
+        const sourceScale = disc.height / diameter;
         const shiftBands = radius * 0.052 * Math.sin(time * 1.05);
-        const cap = disc.height / 2 + radius * 0.10 + shiftBands;
+        const cap = diameter / 2 + radius * 0.10 + shiftBands;
         ctx.globalAlpha = brightness * (0.96 + pulse * 0.04);
-        ctx.drawImage(disc, 0, 0, disc.width, cap, discLeft, discTop, disc.width, cap);
+        ctx.drawImage(disc, 0, 0, disc.width, cap * sourceScale, discLeft, discTop, diameter, cap);
         for (let stripe = 0; stripe < 7; stripe++) {
-            const top = disc.height / 2 + radius * (0.13 + stripe * 0.129) + shiftBands;
-            const band = Math.min(radius * (0.112 - stripe * 0.009), disc.height - top);
+            const top = diameter / 2 + radius * (0.13 + stripe * 0.129) + shiftBands;
+            const band = Math.min(radius * (0.112 - stripe * 0.009), diameter - top);
             if (band > 0) {
-                ctx.drawImage(disc, 0, top, disc.width, band, discLeft, discTop + top, disc.width, band);
+                ctx.drawImage(disc, 0, top * sourceScale, disc.width, band * sourceScale,
+                    discLeft, discTop + top, diameter, band);
             }
         }
     }
 
-    function makeSkyline(width, height, mobile) {
+    function makeSkyline(width, height, mobile, density = 1) {
         const random = randomSequence(991079);
         const colors = ['#ffc98b', '#f89ccc', '#84c9ef'];
+        const span = Math.ceil(width + MARGIN * 2);
+        const base = Math.ceil(height);
         const layers = [true, false].map(distant => {
-            const surface = canvas(width + MARGIN * 2, height);
-            const ctx = surface.getContext('2d');
-            const base = surface.height;
+            const { surface, ctx } = sceneLayer(span, base, density);
             const lights = [];
             const beacons = [];
             const baseline = base - (distant ? Math.round(height * 0.07) : 0);
             const tint = distant ? ['#673757', '#8f4f6b'] : ['#22152f', '#32233f'];
             const facade = gradient(ctx, 0, 0, 0, base, tint);
-            for (let x = 0; x < surface.width;) {
+            for (let x = 0; x < span;) {
                 const w = 7 + random() * (distant ? 23 : 29);
                 const spire = random() < (distant ? 0.32 : 0.18);
                 const h = height * (0.11 + random() ** 1.72 * (distant ? 0.83 : 0.41));
@@ -336,17 +348,17 @@
             return { surface, beacons, lights: lights.filter((_, i) => i % sampleStride === 0) };
         });
 
-        const atmosphere = canvas(1, height);
+        // On mobile the foreground skyline has no live lights. Bake the haze into it.
+        const atmosphere = mobile ? layers[1].surface : canvas(1, base);
         const ctx = atmosphere.getContext('2d');
-        const base = atmosphere.height;
         const haze = ctx.createLinearGradient(0, base * 0.46, 0, base);
         haze.addColorStop(0, 'rgba(190, 80, 146, 0)');
         haze.addColorStop(0.67, 'rgba(173, 69, 151, 0.19)');
         haze.addColorStop(0.93, 'rgba(215, 113, 170, 0.33)');
         haze.addColorStop(1, 'rgba(220, 130, 185, 0.48)');
         ctx.fillStyle = haze;
-        ctx.fillRect(0, base * 0.46, 1, base * 0.54);
-        return { layers, atmosphere };
+        ctx.fillRect(0, base * 0.46, mobile ? span : 1, base * 0.54);
+        return { layers, atmosphere: mobile ? null : atmosphere, width: span, height: base };
     }
 
     function trace(ctx, points, color, width = 1) {
@@ -358,12 +370,12 @@
         ctx.stroke();
     }
 
-    function makeBuilding(variant, distant, side, mobile) {
+    function makeBuilding(variant, distant, side, spriteScale) {
         const random = randomSequence(4801 + variant * 811);
         const width = [93, 138, 106, 152][variant];
         const height = [243, 176, 268, 153][variant];
         // Wide hotels can grow to several times their design size near the camera.
-        const resolution = mobile ? 1 : (distant ? 2 : Math.max(3, Math.ceil(570 / height)));
+        const resolution = Math.min(spriteScale, distant ? 2 : Math.max(3, Math.ceil(570 / height)));
         const surface = canvas(width * resolution, height * resolution);
         const ctx = surface.getContext('2d');
         ctx.scale(resolution, resolution);
@@ -448,11 +460,11 @@
         [2.39, 58, 29], [2.83, 69, 28], [3.23, 73, 25], [3.68, 66, 21]
     ];
 
-    function makePalm(variant, distant, side, mobile) {
+    function makePalm(variant, distant, side, spriteScale) {
         const width = 162;
         const height = 199;
         // Supersample the leaflets and bark before projecting the palm into the scene.
-        const resolution = mobile ? 1 : (distant ? 2 : 3);
+        const resolution = Math.min(spriteScale, distant ? 2 : 3);
         const surface = canvas(width * resolution, height * resolution);
         const ctx = surface.getContext('2d');
         ctx.scale(resolution, resolution);
@@ -508,18 +520,20 @@
         return surface;
     }
 
-    function makeBanks(mobile) {
+    function makeBanks(mobile, spriteScale) {
         const random = randomSequence(7028991);
         const sceneryPeriod = mobile ? 6 : 9;
         return [true, false].map(distant => {
             const objects = [];
             for (const side of [-1, 1]) {
-                const sprites = [0, 1, 2, 3].map(i => makeBuilding(i, distant, side, mobile));
-                sprites.push(makePalm(0, distant, side, mobile), makePalm(1, distant, side, mobile));
+                const sprites = [];
                 for (let i = 0; i < sceneryPeriod; i++) {
                     const offset = (i + random() * 0.56) / sceneryPeriod;
                     const palm = i % 3 === (side === 1 ? 0 : 1);
                     const pick = palm ? 4 + (i % 2) : (i + (side === 1 ? 1 : 0)) % 4;
+                    sprites[pick] ??= palm
+                        ? makePalm(pick - 4, distant, side, spriteScale)
+                        : makeBuilding(pick, distant, side, spriteScale);
                     objects.push({ side, offset, palm, sprite: sprites[pick], size: 0.91 + random() * 0.29, inset: random() * 0.023 });
                 }
             }
@@ -529,13 +543,13 @@
         });
     }
 
-    function makeScene(width, height, banks, mobile) {
+    function makeScene(width, height, banks, mobile, density, spriteScale) {
         const portrait = width < height;
         const horizon = Math.round(height * (portrait ? 0.415 : 0.45));
         const radius = Math.min(width * 0.337, height * 0.218);
-        const base = canvas(width + 2 * MARGIN, height + 2 * MARGIN);
-        const ctx = base.getContext('2d', { alpha: false });
-        ctx.translate(MARGIN, MARGIN);
+        const base = sceneLayer(width + 2 * BASE_MARGIN, height + 2 * BASE_MARGIN, density, false);
+        const { ctx } = base;
+        ctx.translate(BASE_MARGIN, BASE_MARGIN);
         paintSky(ctx, width, height, horizon);
         paintWater(ctx, width, height, horizon, radius);
 
@@ -556,8 +570,9 @@
         if (mobile) drawStars(ctx, stars, 0);
         return {
             width, height, horizon, radius, base, ripples, stars, banks, mobile, sunDim: 0, motion: null,
-            sun: makeSun(radius),
-            skyline: makeSkyline(width, Math.min(horizon * 0.59, width * 0.41), mobile)
+            density, spriteScale,
+            sun: makeSun(radius, density),
+            skyline: makeSkyline(width, Math.min(horizon * 0.59, width * 0.41), mobile, Math.min(2, density))
         };
     }
 
@@ -719,14 +734,14 @@
         for (let i = 0; i < skyline.layers.length; i++) {
             const { surface, lights, beacons } = skyline.layers[i];
             const x = -MARGIN - steer * (7 + i * 6) + sway * (2 + i * 3);
-            const y = horizon - surface.height + 2;
+            const y = horizon - skyline.height + 2;
             if (!lights.length && !beacons.length) {
-                ctx.drawImage(surface, x, y);
+                ctx.drawImage(surface, x, y, skyline.width, skyline.height);
                 continue;
             }
             ctx.save();
             ctx.translate(x, y);
-            ctx.drawImage(surface, 0, 0);
+            ctx.drawImage(surface, 0, 0, skyline.width, skyline.height);
             for (const light of lights) {
                 const cycle = time * light.rate + light.phase;
                 const beat = cycle - Math.floor(cycle);
@@ -747,7 +762,7 @@
             ctx.restore();
         }
         const haze = skyline.atmosphere;
-        ctx.drawImage(haze, -MARGIN, horizon - haze.height + 2, width + MARGIN * 2, haze.height);
+        if (haze) ctx.drawImage(haze, -MARGIN, horizon - haze.height + 2, width + MARGIN * 2, haze.height);
     }
 
     function drawBank(ctx, scene, bank, distance, steer) {
@@ -791,10 +806,13 @@
             const { width, height } = this;
             if (width <= 0 || height <= 0) return;
             const mobile = this.isMobileDevice();
+            const density = mobile ? this.dpr : 1;
+            const spriteScale = mobile ? Math.max(1, Math.min(3, Math.round(density))) : 4;
             let scene = this.driveOutrunScene;
-            if (!scene || scene.width !== width || scene.height !== height || scene.mobile !== mobile) {
-                const banks = scene?.mobile === mobile ? scene.banks : makeBanks(mobile);
-                scene = this.driveOutrunScene = makeScene(width, height, banks, mobile);
+            if (!scene || scene.width !== width || scene.height !== height || scene.mobile !== mobile || scene.density !== density) {
+                const banks = scene?.mobile === mobile && scene.spriteScale === spriteScale
+                    ? scene.banks : makeBanks(mobile, spriteScale);
+                scene = this.driveOutrunScene = makeScene(width, height, banks, mobile, density, spriteScale);
             }
             const runTime = this.runTime || 0;
             const targetDistance = this.driveSceneryDistance || 0;
@@ -821,8 +839,8 @@
 
             ctx.save();
             ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = mobile ? 'low' : 'medium';
-            ctx.drawImage(base, -MARGIN, -MARGIN);
+            ctx.imageSmoothingQuality = 'medium';
+            ctx.drawImage(base.surface, -BASE_MARGIN, -BASE_MARGIN, base.width, base.height);
             if (!mobile) drawStars(ctx, stars, runTime);
             drawWater(ctx, scene, distance, skyShift);
             drawTraffic(ctx, scene, distance);

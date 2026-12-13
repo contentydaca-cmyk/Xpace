@@ -264,42 +264,12 @@
                     this.showToast(nextVal ? 'Тряска экрана включена' : 'Тряска экрана выключена');
                 }, 'click');
                 this.bindClick('btnSettingsFullscreen', () => this.toggleFullscreen(), 'click');
-                this.bindClick('btnPerfNormal', () => {
-                    this.saveSettings({ perfMode: 'normal' });
-                    this.renderSettingsModal();
-                    this.showToast('Обычный режим: без ограничения FPS');
-                }, 'click');
-                this.bindClick('btnPerfHigh', () => {
-                    this.saveSettings({ perfMode: 'high' });
-                    this.renderSettingsModal();
-                    this.showToast('Режим производительности: Мощный (120 FPS)');
-                }, 'click');
-                this.bindClick('btnPerfCustom', () => {
-                    const currentCustom = Math.max(15, Math.min(240, Math.round(Number(this.settings.customFps) || 90)));
-                    this.saveSettings({ perfMode: 'custom', customFps: currentCustom });
-                    this.renderSettingsModal();
-                    this.showToast(`Кастомный режим: ${currentCustom} FPS`);
-                }, 'click');
-
-                const fpsRangeEl = document.getElementById('customFpsRange');
-                const fpsNumEl = document.getElementById('customFpsNumber');
-                if (fpsRangeEl) {
-                    fpsRangeEl.addEventListener('input', () => {
-                        const val = Math.max(15, Math.min(240, Math.round(Number(fpsRangeEl.value) || 60)));
-                        if (fpsNumEl) fpsNumEl.value = String(val);
-                        this.saveSettings({ perfMode: 'custom', customFps: val });
-                        const fpsBadge = document.getElementById('settingsActiveFpsBadge');
-                        if (fpsBadge) fpsBadge.textContent = `${val} FPS`;
-                    });
-                }
-                if (fpsNumEl) {
-                    fpsNumEl.addEventListener('change', () => {
-                        const val = Math.max(15, Math.min(240, Math.round(Number(fpsNumEl.value) || 60)));
-                        fpsNumEl.value = String(val);
-                        if (fpsRangeEl) fpsRangeEl.value = String(val);
-                        this.saveSettings({ perfMode: 'custom', customFps: val });
-                        this.renderSettingsModal();
-                        this.showToast(`Установлено: ${val} FPS`);
+                for (const quality of Object.keys(GRAPHICS_SCALES)) {
+                    this.bindClick('graphics-' + quality, () => {
+                        if (this.settings.graphicsQuality === quality) return;
+                        this.saveSettings({ graphicsQuality: quality });
+                        this.updateRenderResolution();
+                        this.renderGraphicsQuality();
                     });
                 }
                 this.bindClick('btnSettingsOpenOnline', () => {

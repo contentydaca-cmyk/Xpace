@@ -97,16 +97,18 @@ defineNeonDriftGameMethods({
         while (section.nextElementSibling && section.nextElementSibling.offsetLeft <= cursor) {
             section = section.nextElementSibling;
         }
-        const week = Number(section.dataset.week);
-        this.winterPassWeek = week;
-        document.getElementById('passOverlay').dataset.winterWeek = week;
+        const week = section.dataset.week;
+        this.winterPassWeek = Number(week);
+        const overlay = document.getElementById('passOverlay');
         const heading = document.getElementById('winterTrackHeading');
-        if (heading.dataset.week !== String(week)) {
+        if (overlay.dataset.winterWeek === week && heading.dataset.week === week) return;
+        if (overlay.dataset.winterWeek !== week) overlay.dataset.winterWeek = week;
+        if (heading.dataset.week !== week) {
             heading.dataset.week = week;
             heading.textContent = `Уровни ${week} недели`;
         }
         for (const button of document.getElementById('winterPassFilters').children) {
-            const pressed = String(Number(button.dataset.winterFilter) === week);
+            const pressed = String(button.dataset.winterFilter === week);
             if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed);
         }
     },
@@ -130,7 +132,14 @@ defineNeonDriftGameMethods({
         overlay.dataset.routeBound = 'true';
         const content = overlay.querySelector('.brawl-content-area');
         const track = document.getElementById('brawlTrackViewport');
-        track.addEventListener('scroll', () => this.syncWinterTrackWeek(track), { passive: true });
+        let weekFrame = null;
+        track.addEventListener('scroll', () => {
+            if (weekFrame !== null || this.activePassTab !== 'TRACK') return;
+            weekFrame = requestAnimationFrame(() => {
+                weekFrame = null;
+                if (!overlay.classList.contains('hidden')) this.syncWinterTrackWeek(track);
+            });
+        }, { passive: true });
         content.addEventListener('wheel', event => {
             if (this.activePassTab === 'QUESTS' || event.ctrlKey || event.target.closest('input')) return;
             const rail = this.winterRail();

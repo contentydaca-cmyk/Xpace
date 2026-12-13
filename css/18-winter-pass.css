@@ -65,10 +65,11 @@
 
 #passOverlay .brawl-pass-shell,
 .winter-pass-scene {
-    background:
+    --winter-scene-background:
         var(--winter-landscape) bottom center / var(--winter-landscape-size) auto no-repeat,
         radial-gradient(ellipse at 88% 0, var(--winter-sky-light), transparent 56%),
         linear-gradient(150deg, var(--winter-sky-high), var(--winter-sky-low) 67%);
+    background: var(--winter-scene-background);
 }
 
 #passOverlay .brawl-pass-shell {
@@ -96,7 +97,7 @@
 }
 
 #passOverlay[data-winter-view="track"] .brawl-pass-shell {
-    background: #101a2d;
+    background: var(--winter-track-background, #101a2d);
 }
 
 #passOverlay[data-winter-view="track"] .winter-pass-scenes {
@@ -157,6 +158,28 @@
     #passOverlay:not(.hidden)[data-winter-view="track"] .brawl-pass-shell::after {
         animation-duration: 28s;
     }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    /* Keep a single landscape behind the touch scroller. */
+    #passOverlay[data-winter-view="track"] .brawl-pass-shell {
+        --winter-track-background: var(--winter-scene-background);
+    }
+
+    #passOverlay[data-winter-view="track"] .winter-pass-scenes { display: none; }
+
+    #passOverlay:not(.hidden)[data-winter-view="track"] .brawl-pass-shell::before {
+        animation: none;
+        filter: none;
+        transition: none;
+    }
+
+    #passOverlay:not(.hidden)[data-winter-view="track"] .brawl-pass-shell::after {
+        inset: 0;
+        animation: none;
+    }
+
+    #passOverlay[data-winter-view="track"] .winter-track-gate img { animation: none; }
 }
 
 @keyframes winter-sky-shift {

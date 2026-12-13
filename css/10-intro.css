@@ -7,7 +7,7 @@
     --boot-mono: ui-monospace, Consolas, monospace;
 }
 
-/* ================== XPACE v1.8: НЕОНОВАЯ ЗАСТАВКА ================== */
+/* New Year launch scene */
 .xpace-intro {
     --intro-cyan: #00f5f0;
     --intro-pink: #ff2a8a;
@@ -28,93 +28,133 @@
     transition: opacity 0.68s ease, visibility 0.68s ease;
 }
 .xpace-intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
-.xpace-intro__scene, .xpace-intro__scanlines, .xpace-intro__vignette { position: absolute; inset: 0; pointer-events: none; }
+/* Midnight delivery: independent sky and terrain layers keep the center legible. */
+.xpace-intro__scene, .xpace-intro__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
 .xpace-intro__scene {
     overflow: hidden;
-    background: radial-gradient(circle at 50% 34%, rgba(150, 35, 190, 0.34), transparent 38%), linear-gradient(180deg, #03010d 0%, #100329 37%, #4b075d 57%, #130221 57.3%, #05010f 100%);
+    background:
+        radial-gradient(ellipse at 77% 17%, #28346e77, transparent 42%),
+        radial-gradient(ellipse at 40% 85%, #635a9166, transparent 59%),
+        linear-gradient(165deg, #060e23 5%, #0c1d40 56%, #272f60);
     transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.is-leaving .xpace-intro__scene { transform: scale(1.09); }
-.xpace-intro__nebula {
-    position: absolute;
-    inset: -35%;
-    background: conic-gradient(from 60deg at 50% 50%, transparent, rgba(0, 245, 240, 0.07), transparent 30%, rgba(255, 42, 138, 0.12), transparent 63%);
-    animation: xpaceIntroNebula 16s linear infinite;
-}
+.is-leaving .xpace-intro__scene { transform: scale(1.05); }
 .xpace-intro__stars {
     position: absolute;
-    inset: 0 0 40%;
-    opacity: 0.8;
-    background-image:
-        radial-gradient(1.5px 1.5px at 6% 20%, #fff 50%, transparent 52%),
-        radial-gradient(1px 1px at 14% 66%, #6ffff9 50%, transparent 52%),
-        radial-gradient(2px 2px at 23% 29%, #fff 50%, transparent 52%),
-        radial-gradient(1px 1px at 34% 11%, #ffbce6 50%, transparent 52%),
-        radial-gradient(1.5px 1.5px at 43% 54%, #fff 50%, transparent 52%),
-        radial-gradient(1px 1px at 55% 18%, #6ffff9 50%, transparent 52%),
-        radial-gradient(2px 2px at 65% 40%, #fff 50%, transparent 52%),
-        radial-gradient(1px 1px at 76% 12%, #ffbce6 50%, transparent 52%),
-        radial-gradient(1.5px 1.5px at 87% 58%, #fff 50%, transparent 52%),
-        radial-gradient(1px 1px at 95% 25%, #6ffff9 50%, transparent 52%);
-    animation: xpaceIntroStars 2.8s ease-in-out infinite alternate;
+    inset: 0 0 25%;
+    background:
+        radial-gradient(circle at 18px 39px, #eaf8ffd4 0 1px, transparent 1.8px) 0 0 / 143px 113px,
+        radial-gradient(circle at 107px 41px, #9ad6ffc7 0 .8px, transparent 1.6px) 34px 9px / 173px 149px,
+        radial-gradient(circle at 63px 28px, #ffdcacf0 0 1.3px, transparent 2.3px) 15px 34px / 277px 161px;
+    opacity: .68;
+    animation: xpaceIntroStars 2.6s ease-in-out infinite alternate;
 }
-.xpace-intro__stars--far { opacity: 0.38; transform: scale(1.35) rotate(8deg); animation-delay: -1.4s; animation-duration: 4s; }
-.xpace-intro__sun {
+.xpace-intro__moon {
     position: absolute;
-    left: 50%;
-    top: 46%;
-    width: clamp(220px, 31vw, 410px);
+    top: 10%;
+    right: 15%;
+    width: clamp(65px, 11vmin, 124px);
     aspect-ratio: 1;
     border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: linear-gradient(180deg, #fffbd0 0%, #ffd60a 18%, #ff8b32 43%, #ff2a8a 70%, #8b1bbf 100%);
-    box-shadow: 0 0 40px rgba(255, 42, 138, 0.45), 0 0 130px rgba(190, 40, 220, 0.32);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0 48%, transparent 48% 51%, #000 51% 60%, transparent 60% 63%, #000 63% 70%, transparent 70% 74%, #000 74% 81%, transparent 81% 85%, #000 85% 91%, transparent 91% 94%, #000 94%);
-    mask-image: linear-gradient(to bottom, #000 0 48%, transparent 48% 51%, #000 51% 60%, transparent 60% 63%, #000 63% 70%, transparent 70% 74%, #000 74% 81%, transparent 81% 85%, #000 85% 91%, transparent 91% 94%, #000 94%);
-    animation: xpaceIntroSun 4s ease-in-out infinite alternate;
+    background:
+        radial-gradient(ellipse 23% 15% at 69% 53%, #7282ae72 40%, transparent 76%),
+        radial-gradient(ellipse 18% 14% at 43% 70%, #899ac57d 40%, transparent 80%),
+        radial-gradient(circle at 29% 25%, #fff5dc, #c1d5f4 48%, #6f85b5 74%, #38466f 92%);
+    box-shadow: 0 0 32px #9bbbf470, 0 0 76px #a8b5ff38;
 }
-.xpace-intro__horizon {
+.xpace-intro__aurora {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 57%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #ff2a8a 18%, #fff 50%, #00f5f0 82%, transparent);
-    box-shadow: 0 0 16px #ff2a8a, 0 0 50px rgba(0, 245, 240, 0.45);
+    inset: 5% -14% auto;
+    height: clamp(116px, 31vh, 320px);
+    background: url('../assets/winter-pass/launch-aurora.svg') center / 100% 100% no-repeat;
+    opacity: .76;
+    animation: xpaceIntroAurora 3.6s ease-in-out -.5s infinite alternate;
 }
-.xpace-intro__grid {
+.xpace-intro__firework {
     position: absolute;
-    left: -45%;
-    right: -45%;
-    top: 57%;
-    bottom: -45%;
-    transform-origin: 50% 0;
-    transform: perspective(260px) rotateX(62deg);
-    background-image: linear-gradient(to right, rgba(255, 42, 138, 0.52) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 245, 240, 0.55) 1px, transparent 1px);
-    background-size: 54px 42px;
-    -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.7) 62%, transparent 98%);
-    mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.7) 62%, transparent 98%);
-    animation: xpaceIntroGrid 1.15s linear infinite;
+    left: 18%;
+    top: 24%;
+    width: clamp(80px, 16vmin, 178px);
+    aspect-ratio: 1;
+    background: url('../assets/winter-pass/launch-firework.svg') center / contain no-repeat;
+    transform: translate(-50%, -50%) scale(.75);
+    opacity: .55;
+    animation: xpaceIntroFirework 3.7s ease-out -.32s infinite;
 }
-.xpace-intro__line {
+.xpace-intro__firework--second {
+    left: 82%;
+    top: 36%;
+    filter: hue-rotate(120deg);
+    animation-delay: 1.15s;
+    animation-fill-mode: backwards;
+}
+.xpace-intro__courier {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: 72px;
-    height: 1px;
-    opacity: 0;
-    transform: rotate(-24deg);
-    background: linear-gradient(90deg, transparent, #00f5f0);
-    box-shadow: 0 0 8px #00f5f0;
-    animation: xpaceIntroLine 2.4s ease-in infinite;
-    animation-delay: var(--d);
+    left: -12px;
+    top: 31%;
+    width: 100%;
+    height: clamp(30px, 7vmin, 72px);
+    transform: translate(24%, 0);
+    animation: xpaceIntroCourier 4.7s linear -.82s infinite;
 }
-.xpace-intro__scanlines {
-    z-index: 4;
-    opacity: 0.16;
-    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, 0.52) 3px 4px);
+.xpace-intro__courier::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    height: 100%;
+    aspect-ratio: 192 / 72;
+    background: url('../assets/winter-pass/menu-gift-ship.svg') center / contain no-repeat;
 }
-.xpace-intro__vignette { z-index: 5; background: radial-gradient(ellipse at center, transparent 38%, rgba(2, 0, 12, 0.35) 70%, rgba(2, 0, 12, 0.9) 110%); }
+.xpace-intro__harbor {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, 720px);
+    height: auto;
+    max-height: 58%;
+    object-fit: cover;
+    object-position: center bottom;
+    transform: translateX(-50%);
+}
+@media (orientation: portrait) {
+    .xpace-intro__moon { top: 11%; right: 12%; }
+    .xpace-intro__courier { top: 25%; }
+    .xpace-intro__firework { top: 19%; }
+    .xpace-intro__firework--second { top: 28%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .xpace-intro__firework--second { opacity: .32; }
+    .xpace-intro__courier { transform: translate(35%, 0); }
+    .is-leaving .xpace-intro__scene { transform: none; }
+}
+.xpace-intro__snow {
+    --fall: 240px;
+    position: absolute;
+    z-index: 2;
+    inset: calc(-1 * var(--fall)) -24px 0;
+    background: url('../assets/winter-pass/menu-snow.svg') repeat 0 0 / var(--fall) var(--fall);
+    opacity: .8;
+    animation: xpaceIntroSnow 8s linear infinite;
+}
+.xpace-intro__snow--far {
+    --fall: 156px;
+    background-position: 64px 32px;
+    opacity: .43;
+    animation-duration: 13s;
+}
+.xpace-intro__vignette {
+    z-index: 5;
+    background:
+        linear-gradient(#03071bbf, transparent 13%, transparent 85%, #03071be0),
+        radial-gradient(ellipse 53% 41% at 50% 53%, #040a22c9, transparent);
+}
+.xpace-intro__topbar, .xpace-intro__footer, .xpace-intro__status-row, .xpace-intro__subtitle {
+    text-shadow: 0 1px 3px #020617, 0 0 8px #020617;
+}
 .xpace-intro__topbar, .xpace-intro__footer {
     position: absolute;
     left: max(22px, env(safe-area-inset-left));
@@ -300,14 +340,27 @@
 .xpace-intro__skip svg { width: 13px; height: 13px; }
 .xpace-intro__skip:hover, .xpace-intro__skip:focus-visible { outline: none; color: #fff; border-color: var(--intro-cyan); background: rgba(0, 245, 240, 0.12); transform: translateY(-2px); }
 
-@keyframes xpaceIntroNebula { to { transform: rotate(360deg); } }
-@keyframes xpaceIntroStars { from { opacity: 0.35; } to { opacity: 0.95; } }
-@keyframes xpaceIntroSun { from { transform: translate(-50%, -50%) scale(0.98); } to { transform: translate(-50%, -50%) scale(1.035); } }
-@keyframes xpaceIntroGrid { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 42px; } }
-@keyframes xpaceIntroLine {
-    0%, 45% { opacity: 0; transform: translate(-30px, 20px) rotate(-24deg) scaleX(0.3); }
-    55% { opacity: 0.8; }
-    90%, 100% { opacity: 0; transform: translate(130px, -70px) rotate(-24deg) scaleX(1.4); }
+@keyframes xpaceIntroStars { to { opacity: .93; } }
+@keyframes xpaceIntroAurora {
+    from { opacity: .49; transform: translate(-3%, -6%) skewX(-9deg) scaleY(.89); }
+    to { opacity: .94; transform: translate(3%, 8%) skewX(7deg) scaleY(1.12); }
+}
+@keyframes xpaceIntroFirework {
+    0% { opacity: 0; transform: translate(-50%, 12%) scale(.09); }
+    14% { opacity: .82; transform: translate(-50%, -50%) scale(.19); }
+    26% { opacity: .95; transform: translate(-50%, -50%) scale(.66); }
+    52% { opacity: .36; transform: translate(-50%, -45%) scale(1.04); }
+    73%, 100% { opacity: 0; transform: translate(-50%, -40%) scale(1.18); }
+}
+@keyframes xpaceIntroCourier {
+    0% { transform: translate(0, 12px) rotate(-3deg); }
+    45% { transform: translate(55%, -17px) rotate(-1deg); }
+    100% { transform: translate(calc(100% + 220px), -5px) rotate(3deg); }
+}
+@keyframes xpaceIntroSnow {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(16px, calc(var(--fall) * .5)); }
+    100% { transform: translate(0, var(--fall)); }
 }
 @keyframes xpaceIntroOrbit { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes xpaceIntroShip { from { transform: translateY(3px) rotate(-1deg); } to { transform: translateY(-5px) rotate(1deg); } }

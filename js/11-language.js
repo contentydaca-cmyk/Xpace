@@ -528,14 +528,15 @@ XPACE ПАСС|XPACE PASS
 ВЫКЛ|OFF
 ОТКРЫТЬ|OPEN
 ЗАКРЫТЬ|CLOSE
-ПРОИЗВОДИТЕЛЬНОСТЬ (FPS)|PERFORMANCE (FPS)
+КАЧЕСТВО ГРАФИКИ|GRAPHICS QUALITY
+НИЗКОЕ|LOW
+СРЕДНЕЕ|MEDIUM
+ВЫСОКОЕ|HIGH
 АВТО|AUTO
 БЕЗ ЛИМИТА|UNCAPPED
 ОБЫЧНЫЙ|NORMAL
 МОЩНЫЙ|HIGH
 КАСТОМНЫЙ|CUSTOM
-СВОЙ FPS|CUSTOM FPS
-Кадры/сек:|Frames/sec:
 НИКНЕЙМ ПИЛОТА|PILOT NICKNAME
 Введите никнейм (до 16 симв.)|Enter nickname (up to 16 chars)
 СОХРАНИТЬ|SAVE
@@ -1011,8 +1012,6 @@ GOLD-ПРОТОКОЛ «МИДАС»|MIDAS GOLD PROTOCOL
 Звук и музыка включены|Sound and music on
 Тряска экрана включена|Screen shake on
 Тряска экрана выключена|Screen shake off
-Обычный режим: без ограничения FPS|Normal mode: Uncapped FPS
-Режим производительности: Мощный (120 FPS)|Performance mode: High (120 FPS)
 Код переноса создан и скопирован в буфер!|Transfer code created and copied to the clipboard!
 Код переноса создан — скопируйте его из поля!|Transfer code created. Copy it from the field.
 Вставьте код переноса в поле выше!|Paste your transfer code into the field above!
@@ -1361,7 +1360,6 @@ DEV КОНСОЛЬ|DEV CONSOLE
         [/^Онлайн работает! Пилот\(ов\) в сети: (\d+)$/, 'Connected! Pilots online: $1'],
         [/^Онлайн недоступен: (.+)\. Играем локально\.$/, (_, reason) => 'Online unavailable: ' + translate(reason) + '. Playing locally.'],
         [/^Не удалось отправить: (.+)$/, (_, reason) => 'Submission failed: ' + translate(reason)],
-        [/^Режим производительности: Кастомный \((\d+) FPS\)$/, 'Performance mode: Custom ($1 FPS)'],
         [/^Установлено: (\d+) кадров в секунду$/, 'Set to $1 frames per second'],
         [/^Серия входов: (\d+) дн\. подряд!$/, 'Login streak: $1 days in a row!'],
         [/^Никнейм «(.+)» сохранён!$/, 'Nickname “$1” saved!'],

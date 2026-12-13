@@ -10,6 +10,7 @@
         const LATE_GAME_BOSS_SCORE = 100000;
         const BOSS_RESPAWN_DELAY = 20;
         const BASE_OVERDRIVE_DURATION = 6;
+        const GRAPHICS_SCALES = Object.freeze({ low: 0.6, medium: 0.8, high: 1 });
 
         /**
          * Основной игровой движок NEON DRIFT
@@ -106,7 +107,6 @@
                 this.height = 0;
                 this.isCoarseDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
                 this.isMobileDevice = () => this.isCoarseDevice || this.width <= 768;
-                this.dpr = this.isCoarseDevice ? 1 : Math.min(window.devicePixelRatio || 1, 2);
                 try {
                     const ctxProto = Object.getPrototypeOf(this.ctx);
                     const sbDesc = ctxProto && Object.getOwnPropertyDescriptor(ctxProto, 'shadowBlur');
@@ -243,11 +243,19 @@
             }
 
             loadSettings() {
-                const defaults = { muted: false, shakeEnabled: true, lastMode: 'DRIVE', onlineVisible: true, perfMode: 'normal', customFps: 90, ...AUDIO_VOLUME_DEFAULTS };
+                const defaults = {
+                    muted: false, shakeEnabled: true, lastMode: 'DRIVE', onlineVisible: true,
+                    graphicsQuality: 'high', ...AUDIO_VOLUME_DEFAULTS
+                };
                 try {
                     const raw = localStorage.getItem('xpace_settings_v1');
                     if (!raw) return defaults;
                     const settings = { ...defaults, ...JSON.parse(raw) };
+                    delete settings.perfMode;
+                    delete settings.customFps;
+                    if (!Object.keys(GRAPHICS_SCALES).includes(settings.graphicsQuality)) {
+                        settings.graphicsQuality = defaults.graphicsQuality;
+                    }
                     for (const key of Object.keys(AUDIO_VOLUME_DEFAULTS)) settings[key] = normalizeSoundVolume(settings[key], defaults[key]);
                     return settings;
                 } catch (e) {
