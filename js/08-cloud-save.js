@@ -286,6 +286,22 @@
                 return this.fallbackUid;
             }
 
+            // Presence and capsule IDs also exist for guests. Ranking requires a signed-in Xpace account.
+            getRankedUid() {
+                const login = this.activeLocalLogin;
+                if (!login || this.normalizeLogin(login) !== login || this.isTesterProfile()) return null;
+                const current = this.auth?.currentUser;
+                if (current && !current.isAnonymous) {
+                    if (current.uid !== this.user?.uid || current.email !== login + '@xpace.local') return null;
+                } else {
+                    // Xpace also supports accounts registered locally or restored from the relay.
+                    if (this.user && !this.user.isAnonymous) return null;
+                    const account = this.loadAccountsVault()?.[login];
+                    if (!account?.passwordHash && !account?.legacyHash) return null;
+                }
+                return 'acc:' + login;
+            }
+
             loadLocal() {
                 const candidates = [];
                 let raw;
@@ -530,6 +546,8 @@
                         }
 
                         this.updateAuthUI(accountLogin);
+                        const game = window.__xpace;
+                        if (game?.cloud === this) game.checkDevUid(user).catch(() => {});
                         await this.pullFromCloud();
                     });
                 } catch (err) {
@@ -896,15 +914,16 @@
 
             isTesterProfile(payload) {
                 if (window.__xpace && window.__xpace.isAdminSession) return true;
-                if (!payload) return false;
-                if (payload.isDevTester) return true;
+                if (payload?.isDevTester || payload?.isDev) return true;
                 const acc = String(this.activeLocalLogin || '').toLowerCase();
                 return acc.startsWith('dev_') || acc.startsWith('test_') || acc.endsWith('_dev');
             }
 
             leaderboardEntry(payload, passLevel = payload.passLevel) {
+                const uid = this.getRankedUid();
+                if (!uid || this.isTesterProfile(payload)) return null;
                 return {
-                    uid: this.getLeaderboardUid(),
+                    uid,
                     previousGuestUid: payload.previousGuestUid || null,
                     nickname: payload.nickname || 'Пилот',
                     equippedTitle: payload.equippedTitle || 'novice',
@@ -918,9 +937,9 @@
             }
 
             async publishLeaderboardRecord(payload, passLevel, force = false) {
-                if (!payload || this.isTesterProfile(payload)) return false;
+                if (!payload) return false;
                 const entry = this.leaderboardEntry(payload, passLevel);
-                if (!entry.bestScore && !entry.bestExpeditionSectors) return false;
+                if (!entry || (!entry.bestScore && !entry.bestExpeditionSectors)) return false;
                 if (this.online) {
                     this.online.setIdentity({
                         uid: entry.uid,
@@ -938,24 +957,27 @@
                         const { uid, isAnonymous } = this.user;
                         const localAccount = isAnonymous && entry.uid.startsWith('acc:');
                         const lbRef = this.fb.doc(this.db, 'artifacts', this.appId, 'public', 'data', 'leaderboard', localAccount ? entry.uid : uid);
-                        await this.fb.runTransaction(this.db, async transaction => {
+                        const published = await this.fb.runTransaction(this.db, async transaction => {
                             const snapshot = await transaction.get(lbRef);
+                            if (this.auth?.currentUser?.uid !== uid || this.getRankedUid() !== entry.uid) return false;
                             const previous = snapshot.exists() ? snapshot.data() : {};
                             const previousOwner = previous.profileUid || previous.uid;
-                            const sameOwner = previousOwner === entry.uid || (previousOwner === uid &&
-                                (!isAnonymous || entry.uid === this.fallbackUid));
+                            const sameOwner = previousOwner === entry.uid || (!isAnonymous && previousOwner === uid);
                             const record = { ...entry, uid, profileUid: entry.uid, ...leaderboardBestScores(entry, sameOwner ? previous : {}) };
                             if (Object.keys(record).some(key => record[key] !== previous[key])) {
                                 transaction.set(lbRef, { ...record, updatedAt: Date.now() }, { merge: true });
                             }
+                            return true;
                         });
+                        if (!published) return false;
                         if (this.online) this.online.lastPushAt = Date.now();
                         return true;
                     } catch (e) {
                         if (this.online) this.online.lastError = e.message || 'Firestore';
                     }
                 }
-                return this.online ? this.online.maybePublishScore(entry, force) : false;
+                if (!this.online || this.getRankedUid() !== entry.uid) return false;
+                return this.online.maybePublishScore(entry, force);
             }
 
             async syncFirebaseProfile(payload) {
@@ -988,11 +1010,9 @@
             }
 
             getCachedLeaderboard(currentState, currentPassLevel) {
-                const localEntry = this.isTesterProfile(currentState) ? null : {
-                    ...this.leaderboardEntry(currentState, currentPassLevel),
-                    updatedAt: Date.now()
-                };
-                if (localEntry && this.user && (!this.user.isAnonymous || !this.activeLocalLogin)) {
+                const localEntry = this.leaderboardEntry(currentState, currentPassLevel);
+                if (localEntry) localEntry.updatedAt = Date.now();
+                if (localEntry && this.user && !this.user.isAnonymous) {
                     localEntry.legacyUid = this.user.uid;
                 }
 
@@ -1042,49 +1062,49 @@
                 }
 
                 this.leaderboardTriedCloud = canReadCloud;
-                // On a first visit the relay can fetch in parallel while Firestore connects.
-                const relay = this.online && (!canReadCloud || !this.online.board.length) ? this.online.probe(force) : null;
-                const result = this.refreshLeaderboard(canReadCloud, force, relay).then(source => {
-                    this.leaderboardSource = source;
+                // Read both sources even with a populated cache. Show the first answer,
+                // then repaint once both have merged their scores into the same board.
+                const relay = this.online?.probe(true).catch(() => false);
+                const cloud = canReadCloud ? this.refreshCloudLeaderboard().catch(() => false) : null;
+                const preview = cloud && relay ? Promise.race([cloud, relay]) : null;
+                const result = Promise.all([cloud, relay]).then(([cloudOk, relayOk]) => {
+                    this.leaderboardSource = cloudOk ? 'cloud' : relayOk ? 'relay' : 'local';
                     this.leaderboardCheckedAt = Date.now();
-                    return source;
+                    return this.leaderboardSource;
                 }).finally(() => {
                     this.leaderboardRefresh = null;
                 });
-                this.leaderboardRefresh = { result, preview: canReadCloud ? relay : null };
+                this.leaderboardRefresh = { result, preview };
                 return this.leaderboardRefresh;
             }
 
-            async refreshLeaderboard(canReadCloud, force, relay) {
-                if (canReadCloud) {
-                    try {
-                        const snapshot = await this.readLeaderboardSnapshot();
-                        const players = [];
-                        snapshot?.forEach(docSnap => {
-                            const d = docSnap.data();
-                            players.push({
-                                uid: d.profileUid || d.uid || docSnap.id,
-                                legacyUid: docSnap.id,
-                                previousGuestUid: d.previousGuestUid || null,
-                                nickname: d.nickname || `Пилот_${(d.uid || docSnap.id).slice(0, 5)}`,
-                                equippedTitle: d.equippedTitle || 'novice',
-                                equippedTheme: d.equippedTheme || 'default',
-                                equippedProfileFrame: d.equippedProfileFrame,
-                                ...leaderboardBestScores(d),
-                                ...collectionCounts(d),
-                                updatedAt: Number(d.updatedAt) || 0,
-                                dailyStreak: Number(d.dailyStreak) || 0,
-                                passLevel: Number(d.passLevel) || 1
-                            });
-                        });
-                        if (players.length) {
-                            if (this.online) this.online.rememberLeaderboard(players);
-                            else this.leaderboardRecords = mergeLeaderboardRecords(players);
-                        }
-                        if (snapshot && !snapshot.metadata.fromCache) return 'cloud';
-                    } catch (e) {}
+            async refreshCloudLeaderboard() {
+                const snapshot = await this.readLeaderboardSnapshot();
+                const players = [];
+                snapshot?.forEach(docSnap => {
+                    const d = docSnap.data();
+                    const uid = d.profileUid || d.uid || docSnap.id;
+                    if (!isRankedAccount(uid) || d.isDev || d.isDevTester) return;
+                    players.push({
+                        uid,
+                        legacyUid: docSnap.id,
+                        previousGuestUid: d.previousGuestUid || null,
+                        nickname: d.nickname || `Пилот_${(d.uid || docSnap.id).slice(0, 5)}`,
+                        equippedTitle: d.equippedTitle || 'novice',
+                        equippedTheme: d.equippedTheme || 'default',
+                        equippedProfileFrame: d.equippedProfileFrame,
+                        ...leaderboardBestScores(d),
+                        ...collectionCounts(d),
+                        updatedAt: Number(d.updatedAt) || 0,
+                        dailyStreak: Number(d.dailyStreak) || 0,
+                        passLevel: Number(d.passLevel) || 1
+                    });
+                });
+                if (players.length) {
+                    if (this.online) this.online.rememberLeaderboard(players);
+                    else this.leaderboardRecords = mergeLeaderboardRecords(players);
                 }
-                return await (relay ?? this.online?.probe(force)) ? 'relay' : 'local';
+                return Boolean(snapshot && !snapshot.metadata.fromCache);
             }
         }
 

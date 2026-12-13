@@ -11,6 +11,12 @@
         const BOSS_RESPAWN_DELAY = 20;
         const BASE_OVERDRIVE_DURATION = 6;
         const GRAPHICS_SCALES = Object.freeze({ low: 0.6, medium: 0.8, high: 1 });
+        const FPS_BUTTONS = Object.freeze({ normal: 'btnPerfNormal', high: 'btnPerfHigh', custom: 'btnPerfCustom' });
+
+        function normalizeCustomFps(value) {
+            const fps = Number(value);
+            return Number.isFinite(fps) && fps > 0 ? Math.max(15, Math.min(240, Math.round(fps))) : 90;
+        }
 
         /**
          * Основной игровой движок NEON DRIFT
@@ -245,14 +251,14 @@
             loadSettings() {
                 const defaults = {
                     muted: false, shakeEnabled: true, lastMode: 'DRIVE', onlineVisible: true,
-                    graphicsQuality: 'high', ...AUDIO_VOLUME_DEFAULTS
+                    graphicsQuality: 'high', perfMode: 'normal', customFps: 90, ...AUDIO_VOLUME_DEFAULTS
                 };
                 try {
                     const raw = localStorage.getItem('xpace_settings_v1');
                     if (!raw) return defaults;
                     const settings = { ...defaults, ...JSON.parse(raw) };
-                    delete settings.perfMode;
-                    delete settings.customFps;
+                    if (!Object.keys(FPS_BUTTONS).includes(settings.perfMode)) settings.perfMode = defaults.perfMode;
+                    settings.customFps = normalizeCustomFps(settings.customFps);
                     if (!Object.keys(GRAPHICS_SCALES).includes(settings.graphicsQuality)) {
                         settings.graphicsQuality = defaults.graphicsQuality;
                     }
@@ -345,6 +351,10 @@
                 const profile = this.pass.state;
                 if (this.cloud.isTesterProfile(profile)) {
                     this.showToast('Тестовые рекорды остаются в профиле разработчика.');
+                    return;
+                }
+                if (!this.cloud.getRankedUid()) {
+                    this.showToast('Чтобы попасть в топ, войдите в аккаунт или зарегистрируйтесь в настройках.');
                     return;
                 }
                 const scores = leaderboardBestScores(profile);

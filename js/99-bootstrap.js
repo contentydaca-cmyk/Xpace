@@ -21,6 +21,10 @@
                 return;
             }
             intro.hidden = false;
+            // Let WebView paint the menu behind the intro while input stays inert.
+            document.body.classList.add('xpace-menu-reveal');
+            const backdrop = document.getElementById('winterMenuBackdrop');
+            const menuReady = Promise.allSettled([backdrop?.decode?.(), document.fonts?.ready]);
 
             const fill = document.getElementById('xpaceIntroFill');
             const progress = document.getElementById('xpaceIntroProgress');
@@ -41,12 +45,16 @@
             let currentMessage = messages[0].text;
             let leaving = false;
 
-            function removeIntro() {
+            let fallbackTimer;
+            function removeIntro(event) {
+                if (event && (event.target !== intro || event.propertyName !== 'opacity')) return;
+                intro.removeEventListener('transitionend', removeIntro);
+                window.clearTimeout(fallbackTimer);
                 intro.remove();
                 onDone();
             }
 
-            function finishIntro() {
+            async function finishIntro() {
                 if (leaving) return;
                 leaving = true;
                 cancelAnimationFrame(animationFrame);
@@ -57,9 +65,17 @@
                 status.textContent = 'КАНАЛ ОТКРЫТ · ДОБРО ПОЖАЛОВАТЬ, ПИЛОТ';
                 intro.setAttribute('aria-busy', 'false');
                 intro.classList.add('is-complete');
-                onLeaving();
-                requestAnimationFrame(() => intro.classList.add('is-leaving'));
-                window.setTimeout(removeIntro, reducedMotion ? 180 : 720);
+                // A fast skip may happen before the first paint. Never block on a slow asset.
+                let readyTimer;
+                const timeout = new Promise(resolve => { readyTimer = window.setTimeout(resolve, 400); });
+                await Promise.race([menuReady, timeout]);
+                window.clearTimeout(readyTimer);
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    onLeaving();
+                    intro.addEventListener('transitionend', removeIntro);
+                    intro.classList.add('is-leaving');
+                    fallbackTimer = window.setTimeout(removeIntro, reducedMotion ? 240 : 560);
+                }));
             }
 
             function handleIntroKey(event) {
@@ -112,7 +128,6 @@
                     wrapper.inert = false;
                     document.body.classList.remove('xpace-booting', 'xpace-menu-reveal');
                 }, () => {
-                    document.body.classList.add('xpace-menu-reveal');
                     if (game.state === 'MENU') game.sound.startBgm('MENU');
                 });
             };

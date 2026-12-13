@@ -31,11 +31,15 @@
             };
         }
 
+        function isRankedAccount(uid) {
+            return typeof uid === 'string' && /^acc:[a-z0-9_.-]{3,}$/.test(uid);
+        }
+
         function mergeLeaderboardRecords(records) {
             const aliases = new Map();
             const byUid = new Map();
             // Apply newer public snapshots last. Missing fields in older clients are unknown.
-            const ordered = records.filter(rec => typeof rec?.uid === 'string' && rec.uid && !rec.isDev)
+            const ordered = records.filter(rec => isRankedAccount(rec?.uid) && !rec.isDev && !rec.isDevTester)
                 .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
             function link(alias, uid) {
                 if (typeof alias !== 'string' || !alias || alias === uid || alias.startsWith('acc:')) return;
@@ -86,6 +90,7 @@
             // Collapse exact legacy copies in the view only, retaining both source records.
             const groups = new Map();
             for (const rec of records) {
+                if (!isRankedAccount(rec?.uid)) continue;
                 const nick = identityKey(rec.nickname);
                 const ids = [rec.uid, rec.legacyUid, rec.previousGuestUid, ...(Array.isArray(rec.legacyUids) ? rec.legacyUids : [])];
                 const isKnownPilot = nick === pilotLogin || ids.some(matchesPilotId);
@@ -129,7 +134,7 @@
                 this.loadCache();
             }
 
-            // Постоянный сетевой ID устройства (нужен для presence и рекордов до входа в профиль)
+            // Гостевой ID нужен для счётчика игроков в сети.
             getLocalUid() {
                 try {
                     let uid = localStorage.getItem('xpace_online_uid_v1');
@@ -169,7 +174,7 @@
                     if (!raw) return;
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.board)) {
-                        this.board = parsed.board;
+                        this.board = this.deduplicateRecords(parsed.board);
                         this.lastSyncAt = Number(parsed.savedAt) || 0;
                     }
                 } catch (e) {}
@@ -270,11 +275,10 @@
                     const parsed = raw ? JSON.parse(raw) : null;
                     return {
                         nicks: Array.isArray(parsed && parsed.nicks) ? parsed.nicks : [],
-                        uids: Array.isArray(parsed && parsed.uids) ? parsed.uids : [],
-                        hideGuests: Boolean(parsed && parsed.hideGuests)
+                        uids: Array.isArray(parsed && parsed.uids) ? parsed.uids : []
                     };
                 } catch (e) {
-                    return { nicks: [], uids: [], hideGuests: false };
+                    return { nicks: [], uids: [] };
                 }
             }
 
@@ -285,11 +289,9 @@
             }
 
             isExcludedTesterRecord(rec, rules = this.getHiddenLeaderboardRules()) {
-                if (!rec) return true;
-                if (rec.isDev) return true;
+                if (!isRankedAccount(rec?.uid) || rec.isDev || rec.isDevTester) return true;
                 const u = String(rec.uid || '').toLowerCase();
                 if (u.startsWith('acc:dev_') || u.startsWith('acc:test_') || u.endsWith('_dev')) return true;
-                if (rules.hideGuests && !u.startsWith('acc:')) return true;
                 if (rules.uids.some(x => x.toLowerCase() === u)) return true;
                 const nickLower = String(rec.nickname || '').trim().toLowerCase();
                 if (nickLower && rules.nicks.some(x => x.toLowerCase() === nickLower)) return true;
@@ -306,8 +308,8 @@
                 const rawRecords = [];
                 entries.forEach(entry => {
                     if (!entry || entry.kind !== 'score') return;
-                    const uid = String(entry.uid || '').slice(0, 64);
-                    if (!uid) return;
+                    const uid = entry.uid;
+                    if (!isRankedAccount(uid) || entry.isDevTester) return;
                     const score = Math.max(0, Math.floor(Number(entry.score) || 0));
                     const sDrive = entry.scoreDrive !== undefined
                         ? Math.max(0, Math.floor(Number(entry.scoreDrive) || 0))
@@ -367,13 +369,14 @@
             }
 
             async publishScore(profile = {}) {
+                if (!isRankedAccount(profile.uid) || profile.uid !== window.__xpace?.cloud?.getRankedUid()) return false;
                 if (profile.isDevTester || profile.isDev || (window.__xpace && window.__xpace.isAdminSession)) {
                     return false;
                 }
                 const scores = leaderboardBestScores(profile);
                 const entry = {
                     kind: 'score',
-                    uid: String(profile.uid || this.identity.uid || this.getLocalUid()).slice(0, 64),
+                    uid: profile.uid,
                     nick: String(profile.nickname || this.identity.nickname || 'Пилот').slice(0, 16),
                     previousGuestUid: profile.previousGuestUid || null,
                     score: scores.bestScore,
@@ -391,7 +394,6 @@
                 const ok = await this.publish(entry);
                 if (ok) {
                     this.lastPushAt = Date.now();
-                    this.lastSyncAt = Date.now();
                     this.publishedScores.set(entry.uid, {
                         ...leaderboardBestScores(scores, this.publishedScores.get(entry.uid)),
                         ...collectionCounts(entry),
@@ -406,7 +408,8 @@
             async maybePublishScore(profile = {}, force = false) {
                 const scores = leaderboardBestScores(profile);
                 if (!scores.bestScore && !scores.bestExpeditionSectors) return false;
-                const uid = String(profile.uid || this.identity.uid || this.getLocalUid()).slice(0, 64);
+                const uid = profile.uid;
+                if (!isRankedAccount(uid)) return false;
                 const published = this.publishedScores.get(uid);
                 const grew = !published || Object.keys(scores).some(key => scores[key] > published[key]);
                 const collectionChanged = Object.entries(collectionCounts(profile)).some(([key, value]) => value !== published?.[key]);

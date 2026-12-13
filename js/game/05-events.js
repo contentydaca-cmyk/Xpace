@@ -272,6 +272,26 @@
                         this.renderGraphicsQuality();
                     });
                 }
+                for (const [perfMode, id] of Object.entries(FPS_BUTTONS)) {
+                    this.bindClick(id, () => {
+                        this.saveSettings({ perfMode });
+                        this.renderFpsLimit();
+                    });
+                }
+                const fpsRange = document.getElementById('customFpsRange');
+                const fpsNumber = document.getElementById('customFpsNumber');
+                fpsRange.addEventListener('input', () => {
+                    // Preview immediately, without writing storage on every pixel of a drag.
+                    this.settings.customFps = normalizeCustomFps(fpsRange.value);
+                    this.renderFpsLimit();
+                });
+                const commitFps = event => {
+                    const value = event.target.value || this.settings.customFps;
+                    this.saveSettings({ customFps: normalizeCustomFps(value) });
+                    this.renderFpsLimit();
+                };
+                fpsRange.addEventListener('change', commitFps);
+                fpsNumber.addEventListener('change', commitFps);
                 this.bindClick('btnSettingsOpenOnline', () => {
                     document.getElementById('settingsOverlay').classList.add('hidden');
                     this.openOnlineModal();
@@ -757,15 +777,8 @@
                     this.showToast(`[[xp:trash]] Аккаунт «${raw}» убран из Топ-20!`);
                 }, 'click');
 
-                this.bindClick('btnDevHideGuests', () => {
-                    const rules = this.online.getHiddenLeaderboardRules();
-                    rules.hideGuests = true;
-                    this.online.saveHiddenLeaderboardRules(rules);
-                    this.showToast('[[xp:broom]] Все старые гостевые профили скрыты из Топ-20!');
-                }, 'click');
-
                 this.bindClick('btnDevRestoreLb', () => {
-                    this.online.saveHiddenLeaderboardRules({ nicks: [], uids: [], hideGuests: false });
+                    this.online.saveHiddenLeaderboardRules({ nicks: [], uids: [] });
                     this.showToast('↺ Список скрытых игроков очищен!');
                 }, 'click');
 

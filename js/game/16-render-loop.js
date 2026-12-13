@@ -662,20 +662,44 @@
                 ctx.restore();
             },
 
+            getGameplayFps() {
+                if (this.settings.perfMode === 'custom') return this.settings.customFps;
+                return this.settings.perfMode === 'high' ? 120 : 0;
+            },
+
             loop(now) {
                 if (document.hidden) {
                     this.lastFrameTime = now;
+                    this.nextFrameTime = null;
                     return;
+                }
+                const limit = this.getGameplayFps();
+                if (this.frameTargetFps !== limit || this._lastStateCls !== this.state) {
+                    this.frameTargetFps = limit;
+                    this.nextFrameTime = null;
                 }
                 if (this._lastStateCls !== this.state) {
                     this._lastStateCls = this.state;
                     document.body.classList.toggle('xp-playing', this.state === 'PLAYING');
                 }
 
-                const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
+                if (limit) {
+                    // Keep the cadence on displays whose refresh rate isn't a multiple of the cap.
+                    const interval = 1000 / limit;
+                    const next = this.nextFrameTime ?? now;
+                    if (now + 0.1 < next) return;
+                    this.nextFrameTime = (now - next >= interval ? now : next) + interval;
+                }
+                const dt = Math.min(limit && limit <= 30 ? 0.1 : 0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
                 this.lastFrameTime = now;
 
-                this.update(dt);
+                // At 15 FPS a frame exceeds the 50 ms physics step. Keep game time intact.
+                if (dt > 0.05) {
+                    this.update(dt / 2);
+                    this.update(dt / 2);
+                } else {
+                    this.update(dt);
+                }
                 if (this.activeShopTab === 'MASKS' && !document.getElementById('hangarOverlay').classList.contains('hidden')) this.paintGarage(now);
                 else this.updateShipPreviews(now);
                 if (this.renderBlockingOverlays.every(overlay => overlay.classList.contains('hidden'))) this.draw();

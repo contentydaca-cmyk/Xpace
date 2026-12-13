@@ -286,8 +286,23 @@
                 }
             },
 
+            renderFpsLimit() {
+                const { perfMode, customFps } = this.settings;
+                for (const [mode, id] of Object.entries(FPS_BUTTONS)) {
+                    const button = document.getElementById(id);
+                    button.classList.toggle('active', mode === perfMode);
+                    button.setAttribute('aria-pressed', String(mode === perfMode));
+                }
+                const limit = this.getGameplayFps();
+                document.getElementById('settingsActiveFpsBadge').textContent = limit ? limit + ' FPS' : '∞';
+                document.getElementById('customFpsControls').classList.toggle('hidden', perfMode !== 'custom');
+                document.getElementById('customFpsRange').value = String(customFps);
+                document.getElementById('customFpsNumber').value = String(customFps);
+            },
+
             renderSettingsModal() {
                 this.renderGraphicsQuality();
+                this.renderFpsLimit();
                 const sndBtn = document.getElementById('btnSettingsSound');
                 if (sndBtn) {
                     const isMuted = Boolean(this.sound.muted);

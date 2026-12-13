@@ -1,14 +1,23 @@
         // Developer tools and fullscreen
         // Extracted from Xpace 1.9.5 Ascension.html; loaded as a classic script.
+        const DEV_UID_SHA256 = 'd2d98392a11eb3c5b2f4b4bfe527cac5aab96d17ad0a50b2fb159c923a8021f1';
         defineNeonDriftGameMethods({
+
+            async checkDevUid(user) {
+                if (!user?.uid || user.isAnonymous || !globalThis.crypto?.subtle) return;
+                const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(user.uid));
+                const digest = Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
+                if (digest === DEV_UID_SHA256 && this.cloud.auth?.currentUser?.uid === user.uid) {
+                    this.verifiedDevUid = user.uid;
+                    this.syncDevAccountAccess();
+                }
+            },
 
             getDevOwnerUid() {
                 const user = this.cloud.auth?.currentUser;
-                if (this.cloud.activeLocalLogin === 'andillegend' &&
-                    user && !user.isAnonymous && user.email === 'andillegend@xpace.local') {
-                    return user.uid || null;
-                }
-                return null;
+                const login = this.cloud.activeLocalLogin;
+                if (!user?.uid || user.isAnonymous || !login || user.email !== login + '@xpace.local') return null;
+                return user.uid === this.verifiedDevUid || login === 'andillegend' ? user.uid : null;
             },
 
             syncDevAccountAccess() {

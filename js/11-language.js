@@ -413,6 +413,9 @@ XPACE ПАСС|XPACE PASS
 ОБНОВЛЯЕТСЯ|REFRESHING
 ЛОКАЛЬНЫЙ ТОП|LOCAL RANKING
 НЕТ РЕЗУЛЬТАТА|NO RESULT
+НУЖЕН ВХОД|SIGN IN
+ВНЕ РЕЙТИНГА|UNRANKED
+Чтобы попасть в топ, войдите в аккаунт или зарегистрируйтесь в настройках.|To join the leaderboard, sign in or register in Settings.
 ВНЕ ТОП-20|OUTSIDE TOP 20
 Загрузка рекордов...|Loading scores...
 ОБНОВИТЬ ТОП-20|REFRESH TOP 20
@@ -529,6 +532,8 @@ XPACE ПАСС|XPACE PASS
 ОТКРЫТЬ|OPEN
 ЗАКРЫТЬ|CLOSE
 КАЧЕСТВО ГРАФИКИ|GRAPHICS QUALITY
+ОГРАНИЧЕНИЕ FPS|FPS LIMIT
+СВОЙ FPS|CUSTOM FPS
 НИЗКОЕ|LOW
 СРЕДНЕЕ|MEDIUM
 ВЫСОКОЕ|HIGH
@@ -1112,7 +1117,6 @@ DEV КОНСОЛЬ|DEV CONSOLE
 +1 ДЕНЬ БОНУСА|+1 DAILY BONUS DAY
 5. ОЧИСТКА СПИСКА ЛИДЕРОВ (ТОП-20)|5. TOP 20 LEADERBOARD CLEANUP
 Ник или UID старого аккаунта...|Nickname or UID of the old account...
-СКРЫТЬ ВСЕХ ГОСТЕЙ|HIDE ALL GUESTS
 ↺ ВЕРНУТЬ СКРЫТЫХ|↺ RESTORE HIDDEN PLAYERS
 АДМИН-АККАУНТ АКТИВЕН (прогресс не сохраняется · 2× клик по Xpace для выхода)|ADMIN ACCOUNT ACTIVE (progress is temporary · double-click Xpace to exit)
 Вы вернулись в свой обычный аккаунт!|Back in your regular account!
@@ -1135,7 +1139,6 @@ DEV КОНСОЛЬ|DEV CONSOLE
 Энерго-щит выдан!|Energy shield granted!
 Тройной луч + Очки x2 на 15 сек!|Triple Beam and double score for 15s!
 Введите никнейм или UID аккаунта!|Enter an account nickname or UID!
-Все старые гостевые профили скрыты из Топ-20!|All old guest profiles hidden from the Top 20!
 ↺ Список скрытых игроков очищен!|↺ Hidden player list cleared!
 Сдвинуто на следующий день! Откройте «БОНУС ДНЯ».|Moved to the next day. Open DAILY BONUS.
 У кромки трассы|At the Track's Edge

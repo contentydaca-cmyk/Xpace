@@ -739,7 +739,7 @@
             margin: 0;
             font-size: .68rem;
         }
-        #settingsRenderResolution {
+        #settingsRenderResolution, #settingsActiveFpsBadge {
             color: #8affeb;
             font: 800 .75rem var(--game-font);
             font-variant-numeric: tabular-nums;
@@ -749,6 +749,28 @@
             min-height: 44px;
             transition: color .14s ease, border-color .14s ease;
         }
+        .custom-fps-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 4.5rem;
+            align-items: center;
+            gap: 12px;
+        }
+        .custom-fps-row input {
+            min-width: 0;
+            min-height: 44px;
+            margin: 0;
+            accent-color: var(--hm-cyan);
+        }
+        #customFpsNumber {
+            border: 1px solid #64748b;
+            border-radius: 9px;
+            background: #080f21;
+            color: #8affeb;
+            text-align: center;
+            font: 800 1rem var(--game-font);
+            font-variant-numeric: tabular-nums;
+        }
+        .custom-fps-row input:focus-visible,
         .graphics-quality .btn-perf-mode:focus-visible {
             outline: 2px solid var(--text-main);
             outline-offset: 2px;

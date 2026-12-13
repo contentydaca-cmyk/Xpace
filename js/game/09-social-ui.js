@@ -105,7 +105,8 @@
                 const savedLocally = this.cloud.leaderboardSource === 'local';
                 const currentLvl = this.pass.getLevelInfo().level;
                 const rawPlayers = this.cloud.getCachedLeaderboard(this.pass.state, currentLvl);
-                const myUid = this.cloud.getLeaderboardUid();
+                const myUid = this.cloud.getRankedUid();
+                const tester = this.cloud.isTesterProfile(this.pass.state);
 
                 const rankedPlayers = visibleLeaderboardProfiles(rawPlayers, myUid)
                     .filter(p => Number(p[scoreKey]) > 0)
@@ -116,7 +117,9 @@
                 const rankStatus = document.getElementById('lbPersonalRankStatus');
                 if (rankEl) rankEl.textContent = myRank > 0 && myRank <= topPlayers.length && !(savedLocally && refreshing) ? `#${myRank}` : '—';
                 if (rankStatus) {
-                    rankStatus.textContent = refreshing ? 'ОБНОВЛЯЕТСЯ'
+                    rankStatus.textContent = tester ? 'ВНЕ РЕЙТИНГА'
+                        : !myUid ? 'НУЖЕН ВХОД'
+                        : refreshing ? 'ОБНОВЛЯЕТСЯ'
                         : savedLocally ? 'ЛОКАЛЬНЫЙ ТОП'
                         : !myRank ? 'НЕТ РЕЗУЛЬТАТА'
                         : myRank > topPlayers.length ? 'ВНЕ ТОП-20' : '';
@@ -124,7 +127,9 @@
 
                 if (statusEl) {
                     const status = refreshing ? ' · ОБНОВЛЕНИЕ' : savedLocally ? ' · ЛОКАЛЬНЫЕ ДАННЫЕ' : '';
-                    statusEl.textContent = `РЕЖИМ: ${modeTitle}${status}`;
+                    statusEl.textContent = !myUid && !tester
+                        ? 'Чтобы попасть в топ, войдите в аккаунт или зарегистрируйтесь в настройках.'
+                        : `РЕЖИМ: ${modeTitle}${status}`;
                 }
 
                 listEl.innerHTML = '';

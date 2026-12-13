@@ -24,10 +24,10 @@
     background: #05010f;
     color: #fff;
     opacity: 1;
-    visibility: visible;
-    transition: opacity 0.68s ease, visibility 0.68s ease;
+    will-change: opacity;
+    transition: opacity .42s ease-in-out;
 }
-.xpace-intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.xpace-intro.is-leaving { opacity: 0; pointer-events: none; }
 /* Midnight delivery: independent sky and terrain layers keep the center legible. */
 .xpace-intro__scene, .xpace-intro__vignette {
     position: absolute;
@@ -40,9 +40,7 @@
         radial-gradient(ellipse at 77% 17%, #28346e77, transparent 42%),
         radial-gradient(ellipse at 40% 85%, #635a9166, transparent 59%),
         linear-gradient(165deg, #060e23 5%, #0c1d40 56%, #272f60);
-    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.is-leaving .xpace-intro__scene { transform: scale(1.05); }
 .xpace-intro__stars {
     position: absolute;
     inset: 0 0 25%;
@@ -129,7 +127,6 @@
 @media (prefers-reduced-motion: reduce) {
     .xpace-intro__firework--second { opacity: .32; }
     .xpace-intro__courier { transform: translate(35%, 0); }
-    .is-leaving .xpace-intro__scene { transform: none; }
 }
 .xpace-intro__snow {
     --fall: 240px;
@@ -182,10 +179,8 @@
     width: min(760px, 100%);
     padding: 58px 20px 100px;
     text-align: center;
-    transition: opacity 0.5s ease, transform 0.68s cubic-bezier(0.2, 0.8, 0.2, 1);
     animation: xpaceIntroCore 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.is-leaving .xpace-intro__core { opacity: 0; transform: scale(1.08); }
 .xpace-intro__emblem { position: relative; display: grid; place-items: center; width: 190px; height: 158px; margin-bottom: 4px; }
 .xpace-intro__orbit {
     position: absolute;
@@ -409,7 +404,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .xpace-intro *, .xpace-intro *::before, .xpace-intro *::after { animation: none !important; }
-    .xpace-intro, .xpace-intro__scene, .xpace-intro__core { transition-duration: 0.15s !important; }
+    .xpace-intro { transition-duration: 0.15s !important; }
     .xpace-intro__title { letter-spacing: 0.12em; }
 }
 
