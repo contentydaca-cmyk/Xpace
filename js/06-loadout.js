@@ -35,7 +35,8 @@ for (const [index, first] of MASK_CATALOG.entries()) {
 }
 const getModule = id => MODULE_BY_ID.get(id) || CRAFTED_MODULE_BY_ID.get(id);
 const moduleParts = item => item?.parts || (item ? [item] : []);
-const powerCapacity = level => 60 + level * 10;
+// At maximum level, 150 power fits the strongest compatible pair of crafted modules and any super.
+const powerCapacity = level => 60 + level * 18;
 const slotOpen = (state, slot) => slot === 2 ? state.module1Paid && state.superSlotUnlocked : slot < state.moduleSlots;
 const installedPower = state => state.equippedModules.reduce((sum, id) => sum + (getModule(id)?.power || 0),
     slotOpen(state, 2) ? SUPER_BY_ID.get(state.equippedSuper)?.power || 0 : 0);

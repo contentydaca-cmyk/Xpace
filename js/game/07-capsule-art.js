@@ -200,16 +200,22 @@ function paintCapsuleRelease(ctx, palette, elapsed, centerY) {
 function createCapsulePainter(canvas, deep, preview = false) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    const width = canvas.clientWidth || canvas.width;
-    if (!preview) {
+    const width = preview ? 150 : canvas.clientWidth || canvas.width;
+    const viewHeight = preview ? 170 : 278;
+    const viewWidth = preview ? width : width < 360 ? 316 : 420;
+    const dpr = window.devicePixelRatio || 1;
+    if (preview) {
+        // Shop and account previews are drawn before the canvas has a layout size.
+        const density = Math.min(3, Math.max(2, dpr));
+        canvas.width = Math.round(viewWidth * density);
+        canvas.height = Math.round(viewHeight * density);
+    } else {
         const height = canvas.clientHeight || canvas.height;
-        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-        canvas.width = Math.max(1, Math.round(width * dpr));
-        canvas.height = Math.max(1, Math.round(height * dpr));
+        const density = Math.min(2, dpr);
+        canvas.width = Math.max(1, Math.round(width * density));
+        canvas.height = Math.max(1, Math.round(height * density));
     }
     const palette = deep ? CAPSULE_ART.deep : CAPSULE_ART.standard;
-    const viewHeight = preview ? 170 : 278;
-    const viewWidth = preview ? 150 : width < 360 ? 316 : 420;
     const scale = Math.min(canvas.width / viewWidth, canvas.height / viewHeight);
     const top = (canvas.height - viewHeight * scale) / 2;
     if (preview) return () => {

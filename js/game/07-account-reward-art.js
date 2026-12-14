@@ -50,7 +50,6 @@ function prepareAccountRewardTextures(dialog) {
         canvas.width = canvas.height = 160;
         if (paintAccountSpark(canvas)) accountRewardTextures.spark = canvas.toDataURL();
         for (const type of ['standard', 'deep']) {
-            canvas.width = 160;
             const paint = createCapsulePainter(canvas, type === 'deep', true);
             if (!paint) break;
             paint();

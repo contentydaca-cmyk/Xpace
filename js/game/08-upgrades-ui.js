@@ -453,7 +453,7 @@ function garagePowerBlock(state) {
                 <span>${used} / ${cap} <small>ед.</small> <b class="garage-power-percent">${percent}%</b></span>
                 ${price ? '' : '<small>Максимум</small>'}
             </div>
-            ${price ? `<button type="button" class="btn-ship-action buy${affordable ? '' : ' cant-afford'}" data-garage-action="power"><span class="garage-power-delta">+10</span>${xpPriceHTML(price)}</button>` : ''}
+            ${price ? `<button type="button" class="btn-ship-action buy${affordable ? '' : ' cant-afford'}" data-garage-action="power"><span class="garage-power-delta">+${powerCapacity(level + 1) - cap}</span>${xpPriceHTML(price)}</button>` : ''}
         </div>
     </div>`;
 }

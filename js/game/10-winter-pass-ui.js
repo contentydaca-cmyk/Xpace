@@ -407,7 +407,6 @@ defineNeonDriftGameMethods({
             art.append(canvas);
         } else if (reward.kind === 'capsule') {
             const canvas = document.createElement('canvas');
-            canvas.width = canvas.height = size;
             createCapsulePainter(canvas, reward.deep, true)?.();
             art.append(canvas);
         } else if (reward.kind === 'frame') {
