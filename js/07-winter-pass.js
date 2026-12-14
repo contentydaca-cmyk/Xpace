@@ -3,7 +3,7 @@ const WINTER_PASS = {
     startsAt: Date.parse('2026-12-12T00:00:00+04:00'),
     limits: [15, 25, 35, 45, 60],
     finalSnowflakes: 26,
-    snowflakeSparkValue: 2, exchangeSparkLimit: 2000,
+    snowflakeSparkValue: 5, exchangeSparkLimit: 2000,
     firstPickupAt: 6, pickupInterval: 12, pickupJitter: 4
 };
 const WINTER_DAY_MS = 86400000;
@@ -54,7 +54,25 @@ const WINTER_BONUS_ITEMS = {
     23: ['theme', 'Снежная мята', 'winter_mint'],
     48: ['title', 'За минуту до чуда', 'winter_wish']
 };
+const WINTER_LEGACY_EXCHANGE_RATE = 2;
+const WINTER_CAPSULE_OFFERS = WINTER_PASS.limits.flatMap((_, index) => {
+    const week = index + 1;
+    return [
+        { type: 'standard', name: 'Обычная капсула', price: 20, limit: 10, deep: false },
+        { type: 'deep', name: 'Усиленная капсула', price: 35, limit: 5, deep: true }
+    ].map(({ type, name, price, limit, deep }) => {
+        const id = `winter_capsule_${week}_${type}`;
+        const capsules = Array.from({ length: limit }, (_, slot) => ({
+            id: `${id}_${slot + 1}`, stat: 'winter', week, deep, price
+        }));
+        return { id, kind: 'capsule', week, name, price, deep, capsules };
+    });
+});
+const WINTER_CAPSULES = new Map(
+    WINTER_CAPSULE_OFFERS.flatMap(offer => offer.capsules.map(capsule => [capsule.id, capsule]))
+);
 const WINTER_SHOP = [
+    ...WINTER_CAPSULE_OFFERS,
     { id: 'winter_ice_fang', week: 1, kind: 'ship', price: 36, previousPrice: 12, legacyPrice: 8, name: 'Ледяной клык', description: 'Ледяные лезвия раздвигаются на ускорении.' },
     { id: 'winter_tinsel', week: 5, kind: 'ship', price: 42, previousPrice: 14, legacyPrice: 9, name: 'Золотая мишура', description: 'Позолоченные крылья-ленты раскрываются на ускорении.' },
     { id: 'winter_ice_crab', week: 2, kind: 'ship', price: 36, previousPrice: 12, legacyPrice: 8, name: 'Северный краб', description: 'Бирюзовые клешни раздвигаются при ускорении.' },
@@ -93,7 +111,8 @@ const WINTER_SHOP = [
 ];
 // Keep retired offers in save reconciliation, not on the seasonal storefront.
 const WINTER_SHOP_PURCHASE_HISTORY = [
-    ...WINTER_SHOP,
+    ...WINTER_SHOP.filter(offer => offer.kind !== 'capsule'),
+    ...WINTER_CAPSULES.values(),
     { id: 'winter_ink_grin', kind: 'ship', price: 63 }
 ];
 const WINTER_COSMETIC_COLLECTIONS = {
@@ -137,7 +156,7 @@ function winterQuestDefinition(id) {
 }
 
 function mergeWinterPass(first, second) {
-    const result = { id: WINTER_PASS.id, progress: {}, grants: {}, claimed: [], crafts: {}, shopPurchases: [], shopPaid: {}, shopCraftRecipe: null, exchangeSnowflakes: 0, pickedSnowflakes: 0 };
+    const result = { id: WINTER_PASS.id, progress: {}, grants: {}, claimed: [], crafts: {}, shopPurchases: [], shopPaid: {}, shopCraftRecipe: null, exchangeSnowflakes: 0, exchangeSnowflakesAtNewRate: 0, pickedSnowflakes: 0 };
     const purchases = new Set();
     for (const data of [first, second]) {
         if (data?.id !== WINTER_PASS.id) continue;
@@ -167,6 +186,7 @@ function mergeWinterPass(first, second) {
         }
         if (!result.shopCraftRecipe && typeof data.shopCraftRecipe === 'string') result.shopCraftRecipe = data.shopCraftRecipe;
         result.exchangeSnowflakes = Math.max(result.exchangeSnowflakes, winterExchangedSnowflakes(data));
+        result.exchangeSnowflakesAtNewRate = Math.max(result.exchangeSnowflakesAtNewRate, winterExchangedSnowflakes(data, true));
         result.pickedSnowflakes = Math.max(result.pickedSnowflakes, winterPickedSnowflakes(data));
     }
     result.claimed.sort((a, b) => a - b);
@@ -233,8 +253,8 @@ function winterSnowflakes(profile) {
     const earned = (state.claimed || []).reduce((sum, level) =>
         sum + (level === 60 ? WINTER_PASS.finalSnowflakes : (WINTER_SNOWFLAKE_BONUSES[level] || 0)), 0);
     const spent = WINTER_SHOP_PURCHASE_HISTORY.reduce((sum, offer) => sum + (state.shopPurchases?.includes(offer.id) ? winterShopPaid(state, offer) : 0), 0);
-    const exchanged = winterExchangedSnowflakes(state);
-    const testBudget = isWinterDevSession(profile) ? WINTER_SHOP.reduce((sum, item) => sum + item.price, 0) : 0;
+    const exchanged = winterExchangedSnowflakes(state) + winterExchangedSnowflakes(state, true);
+    const testBudget = isWinterDevSession(profile) ? WINTER_SHOP.reduce((sum, item) => sum + item.price * (item.capsules?.length || 1), 0) : 0;
     return Math.max(0, earned + winterQuestSnowflakes(state) + winterPickedSnowflakes(state) + testBudget - spent - exchanged);
 }
 
@@ -292,30 +312,60 @@ function winterShopCraftAvailable(profile) {
     return profile.winterPass?.id === WINTER_PASS.id && profile.winterPass.shopPurchases?.includes('winter_craft_1') && !profile.winterPass.shopCraftRecipe;
 }
 
+function winterCapsulePurchased(profile, id) {
+    return profile.winterPass?.id === WINTER_PASS.id && Boolean(profile.winterPass.shopPurchases?.includes(id));
+}
+
+function winterCapsuleStock(profile, offer) {
+    return offer.capsules.filter(capsule => !winterCapsulePurchased(profile, capsule.id));
+}
+
+function winterCapsuleWeekOpen(calendar, week) {
+    return calendar.active && (calendar.dev || calendar.week === week);
+}
+
 function buyWinterShopReward(profile, id, now = Date.now()) {
     const offer = WINTER_SHOP.find(item => item.id === id);
-    if (!offer || winterCalendar(now, profile).week < offer.week || winterSnowflakes(profile) < offer.price || winterShopOwned(profile, offer)) return null;
+    if (!offer || winterSnowflakes(profile) < offer.price) return null;
+    const calendar = winterCalendar(now, profile);
+    let purchaseId = id;
+    if (offer.kind === 'capsule') {
+        if (!winterCapsuleWeekOpen(calendar, offer.week)) return null;
+        purchaseId = winterCapsuleStock(profile, offer)[0]?.id;
+        if (!purchaseId) return null;
+    } else if (calendar.week < offer.week || winterShopOwned(profile, offer)) return null;
     const state = winterPassState(profile);
-    state.shopPurchases = [...(state.shopPurchases || []), id];
+    state.shopPurchases = [...(state.shopPurchases || []), purchaseId];
     if (offer.legacyPrice) state.shopPaid = { ...state.shopPaid, [id]: offer.price };
     grantWinterCosmetic(profile, offer);
     return offer;
 }
 
-function winterExchangedSnowflakes(state) {
-    const amount = Number(state?.exchangeSnowflakes);
-    return state?.id === WINTER_PASS.id && Number.isSafeInteger(amount) ? Math.max(0, Math.min(amount, WINTER_PASS.exchangeSparkLimit / WINTER_PASS.snowflakeSparkValue)) : 0;
+function winterExchangedSnowflakes(state, atNewRate = false) {
+    const amount = Number(atNewRate ? state?.exchangeSnowflakesAtNewRate : state?.exchangeSnowflakes);
+    const rate = atNewRate ? WINTER_PASS.snowflakeSparkValue : WINTER_LEGACY_EXCHANGE_RATE;
+    return state?.id === WINTER_PASS.id && Number.isSafeInteger(amount)
+        ? Math.max(0, Math.min(amount, Math.floor(WINTER_PASS.exchangeSparkLimit / rate))) : 0;
+}
+
+function winterExchangeSparks(state) {
+    return winterExchangedSnowflakes(state) * WINTER_LEGACY_EXCHANGE_RATE
+        + winterExchangedSnowflakes(state, true) * WINTER_PASS.snowflakeSparkValue;
+}
+
+function winterExchangeSparksRemaining(state) {
+    return Math.max(0, WINTER_PASS.exchangeSparkLimit - winterExchangeSparks(state));
 }
 
 function winterExchangeAvailable(profile) {
-    const used = winterExchangedSnowflakes(profile.winterPass);
-    return Math.min(winterSnowflakes(profile), WINTER_PASS.exchangeSparkLimit / WINTER_PASS.snowflakeSparkValue - used);
+    const affordable = Math.floor(winterExchangeSparksRemaining(profile.winterPass) / WINTER_PASS.snowflakeSparkValue);
+    return Math.min(winterSnowflakes(profile), affordable);
 }
 
 function exchangeWinterSnowflakes(profile, amount, now = Date.now()) {
     if (!winterCalendar(now, profile).week || !Number.isSafeInteger(amount) || amount < 1 || amount > winterExchangeAvailable(profile)) return 0;
     const state = winterPassState(profile);
-    state.exchangeSnowflakes = winterExchangedSnowflakes(state) + amount;
+    state.exchangeSnowflakesAtNewRate = winterExchangedSnowflakes(state, true) + amount;
     const sparks = amount * WINTER_PASS.snowflakeSparkValue;
     profile.sparks += sparks;
     return sparks;
@@ -411,7 +461,7 @@ function sparksWithWinterRewards(balance, merged, snapshot) {
     return merged.claimed.reduce((sum, level) => {
         const reward = winterReward(level);
         return sum + (credited.has(level) ? 0 : winterRewardSparks(reward));
-    }, balance + Math.max(0, winterExchangedSnowflakes(merged) - winterExchangedSnowflakes(snapshot)) * WINTER_PASS.snowflakeSparkValue);
+    }, balance + Math.max(0, winterExchangeSparks(merged) - winterExchangeSparks(snapshot)));
 }
 const winterCountdownText = (target, now = Date.now()) => {
     const seconds = Math.max(0, Math.ceil((target - now) / 1000));

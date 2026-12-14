@@ -43,13 +43,18 @@ function dailyCapsule(state) {
     return { id: state.capsuleRunDay ? 'daily-' + state.capsuleRunDay : '', stat: 'daily', deep: false };
 }
 
+function purchasedWinterCapsules(state) {
+    return [...WINTER_CAPSULES.values()].filter(capsule => winterCapsulePurchased(state, capsule.id));
+}
+
 function capsuleReady(state, capsule) {
     if (!capsule.id || Object.hasOwn(state.openedCapsules || {}, capsule.id)) return false;
+    if (capsule.stat === 'winter') return winterCapsulePurchased(state, capsule.id);
     return capsule.stat === 'daily' || capsuleProgress(state, capsule.stat) >= capsule.target;
 }
 
 function availableCapsuleCount(state) {
-    return [...CAPSULE_MILESTONES, dailyCapsule(state)].filter(capsule => capsuleReady(state, capsule)).length;
+    return [...CAPSULE_MILESTONES, dailyCapsule(state), ...purchasedWinterCapsules(state)].filter(capsule => capsuleReady(state, capsule)).length;
 }
 
 function mergeCapsuleProgress(older = {}, newer = {}) {
@@ -60,7 +65,7 @@ function mergeCapsuleProgress(older = {}, newer = {}) {
     for (const snapshot of [older, newer]) {
         for (const [id, sparks] of Object.entries(snapshot.openedCapsules || {})) {
             const daily = id.startsWith('daily-') && day(id.slice(6));
-            if (!daily && !CAPSULE_MILESTONES.some(capsule => capsule.id === id)) continue;
+            if (!daily && !WINTER_CAPSULES.has(id) && !CAPSULE_MILESTONES.some(capsule => capsule.id === id)) continue;
             if (!Number.isInteger(sparks) || sparks < 0 || sparks > CAPSULE_DROP_TABLE.deep.sparks[1]) continue;
             openedCapsules[id] = sparks;
             if (daily) dailyIds.add(id);
@@ -91,7 +96,7 @@ function capsuleRandom(seed) {
 
 function openRewardCapsule(state, id, pilotId) {
     const daily = dailyCapsule(state);
-    const capsule = id === daily.id ? daily : CAPSULE_MILESTONES.find(entry => entry.id === id);
+    const capsule = id === daily.id ? daily : WINTER_CAPSULES.get(id) || CAPSULE_MILESTONES.find(entry => entry.id === id);
     if (!capsule || !capsuleReady(state, capsule)) return null;
 
     // Reopening the same entitlement on another device draws the same underlying item.

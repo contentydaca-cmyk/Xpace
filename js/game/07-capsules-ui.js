@@ -13,7 +13,10 @@ const CAPSULE_EXCLUSIVE_ICONS = { ship: 'rocket', trail: 'sparkle', frame: 'id-c
 defineNeonDriftGameMethods({
     renderContractSections() {
         const capsules = this.contractSection === 'capsules';
-        document.getElementById('contractsOverlay').dataset.section = capsules ? 'capsules' : 'contracts';
+        const overlay = document.getElementById('contractsOverlay');
+        const nextSection = capsules ? 'capsules' : 'contracts';
+        const sectionChanged = overlay.dataset.section && overlay.dataset.section !== nextSection;
+        overlay.dataset.section = nextSection;
         const count = availableCapsuleCount(this.pass.state);
         const badge = document.getElementById('capsulesTabCount');
         badge.textContent = String(count);
@@ -28,6 +31,13 @@ defineNeonDriftGameMethods({
             document.getElementById('btnClaimAllContracts').classList.add('hidden');
             this.renderCapsules();
         }
+        if (sectionChanged && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const panel = document.getElementById(capsules ? 'capsuleScroll' : 'contractScroll');
+            panel.animate([
+                { opacity: 0, transform: `translateY(12px) scale(.985)`, filter: 'blur(3px)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' }
+            ], { duration: 380, easing: 'cubic-bezier(.2,.75,.25,1)' });
+        }
         return capsules;
     },
 
@@ -40,11 +50,14 @@ defineNeonDriftGameMethods({
         const openButton = (capsule, label, hero = false) =>
             `<button type="button" class="capsule-open-button${hero ? ' capsule-open-primary' : ''}" data-open-capsule="${capsule.id}"
                 aria-label="Вскрыть капсулу: ${label}">${hero ? '[[xp:bolt]] ' : ''}ОТКРЫТЬ</button>`;
+        const winterCapsules = purchasedWinterCapsules(state);
         const sources = [
             { id: 'score', label: 'Очки за вылет', icon: 'target', mode: 'Драйв и Зачистка', metric: 'Рекорд' },
             { id: 'sectors', label: 'Секторы за вылет', icon: 'globe', mode: 'Экспедиция', metric: 'Рекорд' },
             { id: 'contracts', label: 'Контракты', icon: 'trophy', mode: 'Полученные награды за контракты', metric: 'Засчитано' },
-            { id: 'account', label: 'Уровни аккаунта', icon: 'id-card', mode: 'Постоянный прогресс пилота', metric: 'Уровень' }
+            { id: 'account', label: 'Уровни аккаунта', icon: 'id-card', mode: 'Постоянный прогресс пилота', metric: 'Уровень' },
+            ...(winterCapsules.length ? [{ id: 'winter', label: 'Зимний магазин', icon: 'gift',
+                entries: winterCapsules, metric: 'Можно открыть' }] : [])
         ].map(source => {
             const entries = source.entries || CAPSULE_MILESTONES.filter(capsule => capsule.stat === source.id);
             return { ...source, entries, ready: entries.filter(capsule => capsuleReady(state, capsule)).length };
@@ -53,11 +66,12 @@ defineNeonDriftGameMethods({
             || sources.find(source => source.ready > 0) || sources[0];
         this.capsuleSource = active.id;
         const row = (capsule, value) => {
-            const title = capsuleNumber(capsule.target);
+            const title = capsule.stat === 'winter' ? `Неделя ${capsule.week}` : capsuleNumber(capsule.target);
             const progress = Math.max(0, Math.min(value, capsule.target));
             const opened = Object.hasOwn(state.openedCapsules, capsule.id);
             const ready = capsuleReady(state, capsule);
-            const action = ready ? openButton(capsule, title) : `<span class="capsule-row-status">[[xp:${opened ? 'check' : 'lock'}]] <span>${opened ? 'Открыта' : 'Закрыта'}</span></span>`;
+            const action = ready ? openButton(capsule, capsule.stat === 'winter'
+                ? `${capsule.deep ? 'Усиленная' : 'Обычная'}, ${title.toLowerCase()}` : title) : `<span class="capsule-row-status">[[xp:${opened ? 'check' : 'lock'}]] <span>${opened ? 'Открыта' : 'Закрыта'}</span></span>`;
             return `<li class="capsule-row" data-deep="${capsule.deep}" data-ready="${ready}" data-opened="${opened}">
                 <span class="capsule-socket" aria-hidden="true">[[xp:gift]]</span>
                 <div class="capsule-row-copy"><strong>${title}</strong><small>${capsule.deep ? 'Усиленная' : 'Стандартная'}</small></div>
@@ -69,10 +83,10 @@ defineNeonDriftGameMethods({
             </li>`;
         };
         const panel = source => {
-            const value = capsuleProgress(state, source.id);
+            const value = source.id === 'winter' ? source.ready : capsuleProgress(state, source.id);
             return `<section class="capsule-pane" id="capsule-pane-${source.id}" data-capsule-pane="${source.id}" aria-labelledby="capsule-title-${source.id}"${source === active ? '' : ' hidden'}>
                 <header class="capsule-pane-header">
-                    <div><p>${source.mode}</p><h3 id="capsule-title-${source.id}">${source.label}</h3></div>
+                    <div>${source.mode ? `<p>${source.mode}</p>` : ''}<h3 id="capsule-title-${source.id}">${source.label}</h3></div>
                     <div class="capsule-record"><small>${source.metric}</small><strong>${capsuleNumber(value)}</strong></div>
                 </header>
                 <ol class="capsule-track" role="list">${source.entries.map(capsule => row(capsule, value)).join('')}</ol>

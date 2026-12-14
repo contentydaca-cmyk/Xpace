@@ -185,7 +185,7 @@ defineNeonDriftGameMethods({
         const shop = document.getElementById('brawlWinterShopViewport');
         document.getElementById('passSparksBalance').textContent = profile.sparks;
         document.getElementById('winterSnowCount').textContent = winterSnowflakes(profile);
-        document.getElementById('winterPassSnow').title = `1 снежинка = ${WINTER_PASS.snowflakeSparkValue} искры`;
+        document.getElementById('winterPassSnow').title = `1 снежинка = ${WINTER_PASS.snowflakeSparkValue} искр`;
         document.getElementById('passModalLevelNum').textContent = info.level;
         document.getElementById('winterPassLimit').textContent = info.week
             ? `Неделя ${info.week} из 5 · до ур. ${info.limit}` : '60 уровней · 5 недель';
@@ -306,9 +306,9 @@ defineNeonDriftGameMethods({
         const exchange = document.createElement('div');
         exchange.className = 'winter-snow-exchange';
         const { snowflakeSparkValue: rate, exchangeSparkLimit: limit } = WINTER_PASS;
-        const remaining = limit - winterExchangedSnowflakes(winter) * rate;
+        const remaining = winterExchangeSparksRemaining(winter);
         const maxExchange = info.week ? winterExchangeAvailable(profile) : 0;
-        exchange.innerHTML = `<span>1 снежинка = ${rate} искры</span><span class="winter-exchange-limit">Остаток лимита: ${winterNumber.format(remaining)} / ${winterNumber.format(limit)} искр</span><input type="number" min="1" max="${Math.max(1, maxExchange)}" step="1" value="1" aria-label="Количество снежинок"><button type="button">Обменять</button>`;
+        exchange.innerHTML = `<span>1 снежинка = ${rate} искр</span><span class="winter-exchange-limit">Остаток лимита: ${winterNumber.format(remaining)} / ${winterNumber.format(limit)} искр</span><input type="number" min="1" max="${Math.max(1, maxExchange)}" step="1" value="1" aria-label="Количество снежинок"><button type="button">Обменять</button>`;
         const exchangeButton = exchange.querySelector('button');
         const input = exchange.querySelector('input');
         input.disabled = !maxExchange;
@@ -340,6 +340,9 @@ defineNeonDriftGameMethods({
         const shelf = document.createElement('div');
         shelf.className = 'winter-shop-shelf';
         for (const offer of offers) {
+            const capsule = offer.kind === 'capsule';
+            const stock = capsule ? winterCapsuleStock(profile, offer).length : 0;
+            const capsuleWeekClosed = capsule && !winterCapsuleWeekOpen(info, offer.week);
             const purchased = winterShopOwned(profile, offer);
             const card = document.createElement('article');
             card.className = 'winter-shop-item';
@@ -348,12 +351,12 @@ defineNeonDriftGameMethods({
             card.dataset.kind = offer.kind;
             card.dataset.purchased = String(purchased);
             card.innerHTML = `<div class="winter-shop-art" aria-hidden="true"></div>
-                <div class="winter-shop-item-text"><h3>${offer.name}</h3><p>${offer.description}</p></div>`;
+                <div class="winter-shop-item-text"><h3>${offer.name}</h3><p>${capsule ? `Осталось ${stock} из ${offer.capsules.length} на неделю` : offer.description}</p></div>`;
             const art = card.querySelector('.winter-shop-art');
             this.renderWinterArt(art, offer, 140);
             const type = document.createElement('small');
             type.textContent = { ship: 'Скин', trail: 'След', frame: 'Рамка', theme: 'Цвет профиля', title: 'Титул', craft: 'Крафт' }[offer.kind];
-            card.querySelector('.winter-shop-item-text').prepend(type);
+            if (!capsule) card.querySelector('.winter-shop-item-text').prepend(type);
             const action = document.createElement('div');
             action.className = 'winter-shop-action';
             const price = document.createElement('span');
@@ -365,16 +368,18 @@ defineNeonDriftGameMethods({
             button.className = 'winter-shop-buy';
             const slot = WINTER_EQUIPMENT[offer.kind];
             const equipped = slot && profile[slot] === offer.id;
-            button.textContent = purchased ? (!slot ? 'Куплено' : equipped ? 'Выбрано' : 'Надеть')
+            button.textContent = capsuleWeekClosed ? 'Неделя завершена' : capsule && !stock ? 'Лимит исчерпан'
+                : purchased ? (!slot ? 'Куплено' : equipped ? 'Выбрано' : 'Надеть')
                 : balance >= offer.price ? 'Купить' : 'Не хватает ' + (offer.price - balance);
-            button.disabled = purchased ? !slot || equipped : balance < offer.price;
+            button.disabled = capsuleWeekClosed || (capsule && !stock) || (purchased ? !slot || equipped : balance < offer.price);
             if (!button.disabled) button.addEventListener('click', () => {
                 const state = this.pass.state;
                 if (purchased ? !equipWinterItem(state, offer) : !buyWinterShopReward(state, offer.id)) return;
                 this.pass.triggerSave(true);
                 if (purchased) this.sound.playUiClick();
                 else this.sound.playQuestComplete();
-                this.showToast((purchased ? 'Выбрано · ' : 'Куплено · ') + offer.name);
+                this.showToast(capsule ? `${offer.name} · Открой в разделе «Капсулы»`
+                    : (purchased ? 'Выбрано · ' : 'Куплено · ') + offer.name);
                 this.renderPassModal();
                 this.updateAllUI();
                 container.querySelector('[data-item="' + offer.id + '"] button')?.focus({ preventScroll: true });
@@ -399,6 +404,11 @@ defineNeonDriftGameMethods({
             canvas.dataset.modelScale = size >= 140 ? '1.52' : '1.28';
             canvas.width = canvas.height = size;
             this.drawShipPreview(canvas, SHIP_CATALOG.find(ship => ship.id === reward.id));
+            art.append(canvas);
+        } else if (reward.kind === 'capsule') {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            createCapsulePainter(canvas, reward.deep, true)?.();
             art.append(canvas);
         } else if (reward.kind === 'frame') {
             const preview = document.createElement('div');
